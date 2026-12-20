@@ -50,6 +50,13 @@ The package has `"type": "module"` and an `exports` map with one `default` condi
 runner handles ESM dependencies. Test runners that do not
 handle ESM in `node_modules` need to be configured for it.
 
+### Peer dependency `vue` is `^3.2.0` (was `^3`)
+
+The library needs Vue 3.2.0 or newer: its compiled templates use helpers that Vue added in 3.2.0. On Vue 3.0
+and 3.1 the package could not be imported in v2 either, so no working setup changes. Package managers now warn
+(or fail, in strict mode) when Vue is older. Upgrade Vue to 3.2 or newer
+([ADR 0007](../adr/0007-minimum-vue-version-and-closed-package.md)).
+
 ### ES2016 output, no bundled polyfills
 
 v2 bundled Babel output with core-js polyfills. v3 is plain ES2016, the same syntax level as Vue 3's own browser
@@ -63,7 +70,7 @@ The built file can now also be loaded on the server without a DOM (v2 threw `doc
 
 `exports` closes the package: only `vue-ellipse-progress` and `vue-ellipse-progress/package.json` can be imported.
 Deep imports such as `vue-ellipse-progress/dist/veprogress.umd.min.js` stop working (the file is gone anyway).
-CDN URLs are not affected by `exports`.
+CDN URLs are not affected by `exports`. See [ADR 0007](../adr/0007-minimum-vue-version-and-closed-package.md).
 
 ## Deprecations
 

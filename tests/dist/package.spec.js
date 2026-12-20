@@ -126,6 +126,10 @@ describe("built package", () => {
       expect(Object.keys(pkg.peerDependencies)).toEqual(["vue"]);
     });
 
+    it("requires Vue 3.2 or newer, the first version with the helpers the templates import", () => {
+      expect(pkg.peerDependencies.vue).toBe("^3.2.0");
+    });
+
     it("imports only vue at runtime", () => {
       const code = readFileSync(distFile, "utf8");
       // static imports (also side-effect and multi-line ones), re-exports and dynamic imports
