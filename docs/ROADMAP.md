@@ -10,8 +10,8 @@ integrated on `dev`.
 
 | # | Phase | Status |
 | --- | --- | --- |
-| 1 | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Implemented 2026-12-20, report below, waiting for the owner's approval |
-| 2 | Tooling: build, lint, format, type check, CI, package outputs | Plan approved 2026-12-20, starts after phase 1 |
+| 1 | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below |
+| 2 | Tooling: build, lint, format, type check, CI, package outputs | In progress: PR 2.1 (#302) merged 2026-12-20 |
 | 3 | TypeScript and public types | Not started |
 | 4 | Props and reactivity redesign | Not started |
 | 5 | Release preparation: migration guide, docs site, pre-releases | Not started |
@@ -54,11 +54,11 @@ Done:
 
 Deferred, with where it is handled:
 
-- `vue` in `devDependencies` is still `^3.4.38` (locked at 3.4.38), while ADR 0002 targets 3.5. Raised in
-  PR 2.1 together with the build swap, so the tests run against the version the library is built with.
+- `vue` in `devDependencies` is still `^3.4.38` (locked at 3.4.38), while ADR 0002 targets 3.5. Raised to
+  `^3.5.48` in PR 2.1 (#302) together with the build swap.
 - `engines` is not set. Vite+ needs Node 22.18 or newer; the requirement is documented in `AGENTS.md` and
-  `CONTRIBUTING.md`. Adding `engines` affects consumers of the published package, so it is decided with the
-  package metadata in PR 2.1.
+  `CONTRIBUTING.md`. Adding `engines` affects consumers of the published package, so it was decided with the
+  package metadata in PR 2.1 (#302): no `engines` field, the library runs in browsers; contributors' Node is pinned by `.node-version`.
 - Linking pull requests to the owner's GitHub project board is not possible from the agent environment
   (project APIs are blocked); done by hand for now.
 
