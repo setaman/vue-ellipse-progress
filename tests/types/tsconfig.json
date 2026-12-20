@@ -1,0 +1,12 @@
+{
+  // Source-level type tests (ADR 0011, point 4): plain `.test-d.ts` files that `tsc` compiles, Vitest does not run
+  // them. They import the sources, so the settings are those of the library, with `vite-plus/test` for `expectTypeOf`.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": { "@/*": ["../../src/*"] }
+  },
+  "contentMappers": [
+    { "package": "@vue/content-mapper", "extensions": [".vue"], "include": ["../../src/**/*"] }
+  ],
+  "include": ["./**/*.ts", "../../src/**/*"]
+}

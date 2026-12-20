@@ -45,7 +45,7 @@ Vite+ does not run on older Node versions.
 | Install                    | `pnpm install` (CI: `pnpm install --frozen-lockfile`)                                                     |
 | Dev server (playground)    | `pnpm dev`                                                                                                |
 | Lint and format            | `pnpm check` (Oxfmt and Oxlint, `vp check`); fix: `pnpm check:fix`. Single tools: `pnpm lint`, `pnpm fmt` |
-| Type check                 | `pnpm typecheck` (`tsc --noEmit --runExternalCode`, TypeScript 7 with `@vue/content-mapper`, ADR 0004)    |
+| Type check                 | `pnpm typecheck` (`tsc --noEmit --runExternalCode` on three configurations, see below; ADR 0004, 0012)    |
 | Unit tests                 | `pnpm test` (Vitest through Vite+); watch mode: `pnpm exec vp test --project unit`                        |
 | Build                      | `pnpm build` (`vp pack` writes `dist/veprogress.js`)                                                      |
 | Tests of the built package | `pnpm build && pnpm test:dist`                                                                            |
@@ -54,8 +54,10 @@ Vite+ does not run on older Node versions.
 
 Type tooling (ADR 0004): `typescript` and `@vue/content-mapper` are pinned to exact versions, because the mapper is
 an alpha, and upgraded on purpose (`pnpm-workspace.yaml` excludes that version from the release-age policy). Never
-use `vue-tsc`, it does not run on TypeScript 7. `tsconfig.json` has `checkJs` off while the sources are JavaScript: a
-JavaScript file is type-checked when it starts with `// @ts-check`. `vp check` does not type-check; only
+use `vue-tsc`, it does not run on TypeScript 7. Three configurations: `tsconfig.json` (library sources, ES2016 and DOM,
+no Node types), `tsconfig.node.json` (`vite.config.ts`, `build/`, `tests/helper.js`) and `tests/types/tsconfig.json`
+(type tests, compiled only). `checkJs` is off while components are JavaScript: a JavaScript file is type-checked when it
+starts with `// @ts-check`. Never put `isolatedDeclarations` into one of them (ADR 0011). `vp check` does not type-check; only
 `pnpm typecheck` does. Editors: the Vue extension keeps working on TypeScript 6 until the v4 tooling is released; `pnpm typecheck` is the authority. The fallback if the mapper blocks work is in the ADR.
 
 CI (`.github/workflows/build-test.yml`) installs through `voidzero-dev/setup-vp` (exact tag, Vite+ and pnpm
@@ -67,6 +69,15 @@ Run `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:dist` 
 `pnpm run publish-beta`: the owner publishes. Git hooks live in `.vite-hooks` (installed by `vp config` through
 `pnpm install`): pre-commit runs `vp staged`, which runs `vp check --fix` on staged files, commit-msg runs
 commitlint. Keep this table in sync when the tooling changes.
+
+## Types (phase 3, ADR 0010 to 0012)
+
+- `src/types.ts` is the public type contract and `src/keywords.ts` the keyword lists behind it. A change to either is
+  a public API change (rules above). Internal types live in `src/components/internal.ts`.
+- `src/components/interface.ts` keeps the runtime prop declarations (`type`, `default`, `validator`); its `PropType`
+  annotations must agree with `VeProgressProps`. `tests/types/props.test-d.ts` fails the type check when they do not.
+- Phase 3 converts files in place: a fix for the type checker is an annotation or a cast, never a different runtime
+  expression. Do not restructure, and do not edit the unit tests. Mark an unavoidable escape with `// phase 4:`.
 
 ## Agent skills
 

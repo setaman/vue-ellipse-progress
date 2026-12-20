@@ -1,6 +1,18 @@
+import type { CSSProperties } from "vue";
 import { getNumberIfValid, isValidNumber } from "@/utils";
+import type { VeProgressDot, VeProgressLoader } from "../types";
+import type {
+  ParsedAnimation,
+  ParsedCircleOptions,
+  ParsedDash,
+  ParsedDot,
+  ParsedLineMode,
+  ParsedLinePosition,
+  ParsedLoader,
+  RawCircleOptions,
+} from "./internal";
 
-export const lineModeParser = (lineMode, multiple) => {
+export const lineModeParser = (lineMode: string, multiple?: boolean): ParsedLineMode => {
   const lineModeConfig = lineMode.trim().split(" ");
   const mode = multiple ? "multiple" : lineModeConfig[0];
   return {
@@ -9,7 +21,7 @@ export const lineModeParser = (lineMode, multiple) => {
   };
 };
 
-export const animationParser = (animation) => {
+export const animationParser = (animation: string): ParsedAnimation => {
   const animationConfig = animation.trim().split(" ");
   const duration = isValidNumber(animationConfig[1]) ? parseFloat(animationConfig[1]) : 1000;
   const delay = isValidNumber(animationConfig[2]) ? parseFloat(animationConfig[2]) : 400;
@@ -20,7 +32,7 @@ export const animationParser = (animation) => {
   };
 };
 
-export const dashParser = (dash) => {
+export const dashParser = (dash: string): ParsedDash => {
   const dashConfig = dash.trim().split(" ");
   const isStrict = dashConfig[0] === "strict";
   if (!isStrict) {
@@ -32,10 +44,10 @@ export const dashParser = (dash) => {
   };
 };
 
-export const dotParser = (dot, circleSize) => {
-  let dotSize = 0;
+export const dotParser = (dot: VeProgressDot, circleSize: number): ParsedDot => {
+  let dotSize: number | string = 0;
   let dotColor = "white";
-  let styles = {};
+  let styles: CSSProperties = {};
   if (typeof dot !== "object") {
     const dotConfig = dot.toString().trim().split(" ");
     dotSize = isValidNumber(dotConfig[0]) ? dotConfig[0] : 0;
@@ -51,12 +63,13 @@ export const dotParser = (dot, circleSize) => {
   };
 };
 
-export const calcThickness = (thickness, circleSize) => {
-  const value = parseFloat(thickness);
+export const calcThickness = (thickness: number | string, circleSize: number): number => {
+  // `parseFloat` coerces a number to a string
+  const value = parseFloat(thickness as string);
   return thickness.toString().includes("%") ? (value * circleSize) / 100 : value;
 };
 
-export const linePositionParser = (linePosition) => {
+export const linePositionParser = (linePosition: string): ParsedLinePosition => {
   const [position, offset] = linePosition.toString().split(" ");
   return {
     position,
@@ -64,7 +77,7 @@ export const linePositionParser = (linePosition) => {
   };
 };
 
-export const loaderParser = (loader, options) => ({
+export const loaderParser = (loader: VeProgressLoader, options: RawCircleOptions): ParsedLoader => ({
   ...loader,
   color: loader.color || options.color,
   line: loader.line || options.line,
@@ -72,7 +85,7 @@ export const loaderParser = (loader, options) => ({
   thickness: calcThickness(loader.thickness || options.thickness, options.size),
 });
 
-export const parseOptions = (options) => ({
+export const parseOptions = (options: RawCircleOptions): ParsedCircleOptions => ({
   ...options,
   thickness: calcThickness(options.thickness, options.size),
   emptyThickness: calcThickness(options.emptyThickness, options.size),

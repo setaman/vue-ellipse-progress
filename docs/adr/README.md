@@ -14,6 +14,6 @@ Decision, Consequences and Alternatives considered. An accepted ADR is not edite
 | [0007](0007-minimum-vue-version-and-closed-package.md)       | Minimum Vue version 3.2 and a closed package                                      | Accepted                               |
 | [0008](0008-default-lint-and-format-config.md)               | Default lint and format configuration                                             | Accepted                               |
 | [0009](0009-ci-on-node-26.md)                                | CI runs on Node 26 only                                                           | Accepted                               |
-| [0010](0010-public-type-contract.md)                         | Public type contract                                                              | Proposed                               |
-| [0011](0011-hand-written-component-type-and-declarations.md) | Hand-written component type, isolated declarations and type tests                 | Proposed                               |
-| [0012](0012-typescript-sources-in-place.md)                  | Convert the sources to TypeScript in place and keep the runtime prop declarations | Proposed                               |
+| [0010](0010-public-type-contract.md)                         | Public type contract                                                              | Accepted                               |
+| [0011](0011-hand-written-component-type-and-declarations.md) | Hand-written component type, isolated declarations and type tests                 | Accepted                               |
+| [0012](0012-typescript-sources-in-place.md)                  | Convert the sources to TypeScript in place and keep the runtime prop declarations | Accepted                               |

@@ -8,13 +8,13 @@ integrated on `dev`.
 
 ## Phases
 
-| #   | Phase                                                                              | Status                                                                   |
-| --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                               |
-| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                               |
-| 3   | TypeScript and public types                                                        | Researched, ADRs 0010 to 0012 proposed, plan below, waiting for approval |
-| 4   | Props and reactivity redesign                                                      | Not started                                                              |
-| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                              |
+| #   | Phase                                                                              | Status                                                           |
+| --- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                       |
+| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                       |
+| 3   | TypeScript and public types                                                        | Plan approved 2026-12-20 (ADR 0010 to 0012), in progress: PR 3.1 |
+| 4   | Props and reactivity redesign                                                      | Not started                                                      |
+| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                      |
 
 Each phase has a research step (ADRs in status Proposed, a plan) and an implementation step (small pull
 requests against `dev`, each leaving checks green). A phase starts after the previous one is approved.
@@ -125,13 +125,13 @@ Findings:
 
 ## Phase 3: TypeScript and public types (plan)
 
-Researched on 2026-12-20. Decisions are proposed in [ADR 0010 to 0012](adr/README.md) and wait for the owner's
-approval; no source file changes before that. In short: the public types are hand-written in `src/types.ts`
+Researched on 2026-12-20. The decisions are in [ADR 0010 to 0012](adr/README.md), accepted by the owner on
+2026-12-20. In short: the public types are hand-written in `src/types.ts`
 and follow what v2 accepts (shorthand strings check the keyword and leave the rest open), the published
 declaration is a small hand-written component type instead of generated output (3.9 kB against 204.5 kB, and
 it works on Vue 3.2 to 3.5 where the generated one needs 3.5), and the sources are converted to strict
 TypeScript in place with the runtime prop declarations and validators kept. No runtime change. One type-level
-narrowing needs approval with ADR 0010: entries of `data` are typed like the root props, while v2 does not
+narrowing was approved with ADR 0010: entries of `data` are typed like the root props, while v2 does not
 check them at all.
 
 Tool versions checked against npm on 2026-12-20, unchanged since phase 2: `typescript` 7.1.2,

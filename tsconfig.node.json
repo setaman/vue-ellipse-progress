@@ -1,0 +1,26 @@
+{
+  // Type check of the config, the build scripts and the test helper, which run on Node (ADR 0012). The helper
+  // imports library sources, so those are checked here as well, with the Node types.
+  "compilerOptions": {
+    "target": "ES2016",
+    "lib": ["ES2016", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    // The scripts in build/ run through Node's type stripping, which cannot handle enums and the like
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
+    "allowJs": true,
+    "checkJs": false,
+    "types": ["node"],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  // The helper imports the sources, which can reach `.vue` files
+  "contentMappers": [
+    { "package": "@vue/content-mapper", "extensions": [".vue"], "include": ["src/**/*"] }
+  ],
+  "include": ["vite.config.ts", "build/**/*.ts", "tests/helper.js"]
+}
