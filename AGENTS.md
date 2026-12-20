@@ -5,8 +5,8 @@ Guidance for coding agents working in this repository. Keep it in sync with the 
 ## What this is
 
 `vue-ellipse-progress` is a published Vue 3 component library (animated circle progress bars). `master` is the
-released v2 line. v3 is being built on `dev`: modern toolchain (Vite+), strict TypeScript, a redesigned
-Composition API internals. Read [docs/ROADMAP.md](docs/ROADMAP.md) for the current phase and
+released v2 line. v3 is being built on `dev`: modern toolchain (Vite+), strict TypeScript, redesigned
+internals on the Composition API. Read [docs/ROADMAP.md](docs/ROADMAP.md) for the current phase and
 [docs/architecture.md](docs/architecture.md) for how the code works.
 
 ## The public API is a contract
@@ -16,10 +16,11 @@ Everything a user can depend on is public API: package entry points and export n
 default, every slot and its scope, the `ep-*` class names and `--ep-*` custom properties.
 
 - v2.2.0 is the compatibility baseline. Follow semver.
-- Do not change public API without an approved decision. A change needs an ADR, an "API impact" section in the
+- Do not change public API without the owner's explicit approval. A change needs an ADR, an "API impact" section in the
   PR, an entry in `docs/migration/v2-to-v3.md` and a `!` or `BREAKING CHANGE:` marker in the commit.
 - A replaced API keeps working, gets `@deprecated` JSDoc and a dev-only console warning.
-- Never publish to npm, create tags or releases. The owner releases and merges.
+- Never publish to npm (do not run `npm run publish-beta`), create tags or releases. The owner releases and merges.
+- The library has no runtime dependencies. `vue` is the only peer dependency.
 
 ## Workflow
 
