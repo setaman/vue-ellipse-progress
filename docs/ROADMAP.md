@@ -10,8 +10,8 @@ integrated on `dev`.
 
 | # | Phase | Status |
 | --- | --- | --- |
-| 1 | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Plan approved 2026-12-20, implementation next |
-| 2 | Tooling: build, lint, format, type check, CI, package outputs | Plan approved 2026-12-20, starts after phase 1 |
+| 1 | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below |
+| 2 | Tooling: build, lint, format, type check, CI, package outputs | In progress: PR 2.1 (#302) merged 2026-12-20 |
 | 3 | TypeScript and public types | Not started |
 | 4 | Props and reactivity redesign | Not started |
 | 5 | Release preparation: migration guide, docs site, pre-releases | Not started |
@@ -39,6 +39,39 @@ of its own).
 | 1.2 | Add Vite+ for tests only. Port the 11 spec files to Vitest 5 with happy-dom: `expect` from `vite-plus/test`, the 7 `done` callbacks become async. Remove Mocha and Chai. CI moves from Node 20 to 24, which Vite+ requires, and runs on every pull request instead of only when `src/**` changes, so this and the following tooling PRs are checked. Source files and the Vue CLI build stay untouched | The same 459 cases pass under `vp test`; lint and the Vue CLI build still pass |
 
 Every changed or removed test is listed with its reason in the pull request.
+
+#### Phase 1 report (2026-12-20)
+
+Done:
+
+- PR 1.1 (#299, with the ADRs and roadmap in #298): `docs/architecture.md` (checked against the source),
+  `docs/migration/v2-to-v3.md` frame, `AGENTS.md`, the Vue agent skills from the earlier branch (dead links
+  and empty files in `vue-best-practices` fixed). `dev` now contains `master`.
+- PR 1.2 (#300): the 11 spec files run under `vp test run` with happy-dom, 459 of 459 cases pass, source
+  unchanged. The 7 `done` tests are async with identical delays and assertions. Mocha, Chai and the Mocha
+  plugin are removed. CI runs on Node 24, on every pull request against `master`, `dev` and `v2-dev` and on
+  pushes to them, without the `src/**` path filter. Lint and the Vue CLI build pass.
+
+Deferred, with where it is handled:
+
+- `vue` in `devDependencies` is still `^3.4.38` (locked at 3.4.38), while ADR 0002 targets 3.5. Raised to
+  `^3.5.48` in PR 2.1 (#302) together with the build swap.
+- `engines` is not set. Vite+ needs Node 22.18 or newer; the requirement is documented in `AGENTS.md` and
+  `CONTRIBUTING.md`. Adding `engines` affects consumers of the published package, so it was decided with the
+  package metadata in PR 2.1 (#302): no `engines` field, the library runs in browsers; contributors' Node is pinned by `.node-version`.
+- Linking pull requests to the owner's GitHub project board is not possible from the agent environment
+  (project APIs are blocked); done by hand for now.
+
+Findings:
+
+- The v2 Vue CLI build imported `regenerator-runtime/runtime.js` from the project root and only found it
+  through a transitive dependency of `@vue/cli-plugin-unit-mocha`. It is now an explicit dev dependency until
+  Babel is removed in PR 2.1.
+- Adding `vite-plus` made npm raise `sass`, `terser` and `postcss` (`sass` and `terser` are optional peers of
+  Vite, `postcss` is a dependency of it), so the Vue CLI
+  bundle changed from 128,922 to 128,827 bytes. The build is replaced in PR 2.1.
+- `src/styles/animations.scss` is not imported anywhere. It duplicates the keyframes in
+  `CircleContainer.vue`. Remove it in phase 4 when the animation code is reworked.
 
 ### Phase 2: Tooling
 
