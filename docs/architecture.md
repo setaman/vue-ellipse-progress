@@ -41,7 +41,7 @@ parsed in `components/optionsParser.js`.
    `legendClass`, `angle`, `legendFormatter` and the booleans have no validator).
 2. **Circles list.** `circlesData` is `[$props]` for a single circle. When `data` has more than one entry it is
    one object per entry: the global props, overridden by the entry, with `multiple: true`, `emptyThickness`
-   locked to `thickness` and `data` removed.
+   set to the entry's `thickness` (the global one if the entry has none or it is not numeric) and `data` removed.
 3. **Parsing.** `normalizedCircles` runs `parseOptions` for every circle, in order. It adds `index`,
    `globalThickness`, `globalDot`, `globalGap` and `previousCircles` (gap, thickness and dot of the circles
    before it). `parseOptions` turns the shorthand strings into objects:
