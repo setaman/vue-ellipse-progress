@@ -44,7 +44,7 @@ The tooling is being replaced in phases 1 and 2. Until then:
 | Install | `npm ci` |
 | Dev server (demo) | `npm run serve` |
 | Lint | `npm run lint` |
-| Unit tests | `npm run test` |
+| Unit tests | `npm run test` (Vitest via Vite+, `vp test run`); watch mode: `npx vp test` |
 | Build | `npm run build` |
 
 The commands change with the tooling PRs of phases 1 and 2; update this table in the same PR.
