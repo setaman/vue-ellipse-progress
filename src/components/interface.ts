@@ -23,6 +23,7 @@ const colorConfig = (defaultColor = "transparent") => ({
   default: defaultColor,
   validator: (value: unknown): boolean => {
     if (typeof value === "string") {
+      // phase 4: return a boolean
       return value as unknown as boolean;
     }
     if (typeof value === "object" && (value as VeProgressGradient).colors) {
@@ -39,6 +40,7 @@ const validateLoaderProps = (loaderOptions: Record<string, unknown>): boolean =>
     }
     // Looks up the validator of the prop with the same name, `options` is declared below. Not every prop has a
     // validator (`data`), which would throw here, as it did in v2.
+    // phase 4: validate the loader options without the untyped lookup
     return (options as unknown as Record<string, { validator(value: unknown): unknown }>)[option].validator(
       loaderOptions[option],
     );
@@ -57,7 +59,7 @@ const linePosition = {
 
 const options = {
   data: {
-    type: Array as PropType<VeProgressData[]>,
+    type: Array as PropType<readonly VeProgressData[]>,
     required: false,
     default: () => [],
   },

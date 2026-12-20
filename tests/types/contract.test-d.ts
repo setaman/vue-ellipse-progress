@@ -136,3 +136,9 @@ export type {
   loaderUnknownKey,
   loaderLine,
 };
+
+// read-only arrays, as `as const` data and frozen stores produce them
+const frozenGradient = { colors: [{ color: "red", offset: 0 }], radial: true } as const;
+declare const frozenData: readonly VeProgressData[];
+const readonlyOk: VeProgressProps = { color: frozenGradient, data: frozenData };
+void readonlyOk;

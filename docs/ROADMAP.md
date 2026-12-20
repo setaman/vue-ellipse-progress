@@ -188,6 +188,14 @@ typed props (ADR 0012).
   `styles.transitionDuration` in the `Circle` and `HalfCircle` templates and `baseStyles["animation-duration"]`
   in the `circle-progress` slot scope are always `undefined`; `globalDotSize` in `CircleDot` is dead code;
   `null` throws for 14 of the 30 props and `loading: null` warns from the internal counter (list in ADR 0010).
+- PR 3.1 review, more v2 behaviour for phase 4: `progress: null` hides the legend value but the circle is not in the
+  "no data" state (the mixin turns it into `0`), other than ADR 0010 says in its context; `legend: 0` shows the
+  progress and a loader `opacity: 0` becomes `0.55` (falsy checks); `dash` is applied to the empty line only; the
+  colour validator returns the string instead of a boolean; `legendFormatter` output is inserted with `v-html`
+  without sanitising when it looks like markup.
+- For PR 3.3: `src/types.ts` imports `src/keywords.ts`, so the declaration build covers three files, not the two
+  that ADR 0011 names. The unprefixed helper types in `src/types.ts` (`AnimationType`, `LineCap`, `LineModeType`,
+  `LinePositionType`) are not exported by the entry.
 - The README build badge pointed to a workflow file that does not exist (`build.yml`). Fixed in PR 2.3, it points
   to `build-test.yml` now.
 - `.github/workflows/stale.yml` uses `actions/stale@v3`, a version from 2020 that runs on a retired Node runtime.

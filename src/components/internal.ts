@@ -72,6 +72,10 @@ export interface PreviousCircle {
  * The input of `parseOptions`: the props of one circle as `VueEllipseProgress.vue` builds them in
  * `normalizedCircles` (the root props, or the root props overridden by one entry of `data`), plus the global
  * values and the circles before this one. The props with a default are required here.
+ *
+ * `null`, which the public types allow for `size`, `line` and `gap` because v2 does not throw on it, is not
+ * modelled for `size`, `line` and `globalGap`: the code relies on coercion there (`null` counts as `0` in the
+ * arithmetic). The root component passes its props across this boundary as they are.
  */
 export interface RawCircleOptions extends VeProgressProps {
   /** Position of the circle, `0` for the first one. */

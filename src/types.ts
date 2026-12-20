@@ -30,7 +30,7 @@ export type VeProgressLinePosition = LinePositionType | `${LinePositionType} ${s
 /** A gradient, used instead of a plain colour. */
 export interface VeProgressGradient {
   /** The colour stops, from the start of the gradient to its end. */
-  colors: {
+  colors: readonly {
     /** Any CSS colour. */
     color: string;
     /** Position of the stop in percent, without the `%` sign: `0` to `100`. */
@@ -53,8 +53,11 @@ export type VeProgressDot = number | string | (CSSProperties & { size: number | 
 export interface VeProgressLoader {
   /** Line thickness in pixels or percent of the circle size. */
   thickness?: number | string;
+  /** Colour of the loader line: any CSS colour or a gradient. */
   color?: string | VeProgressGradient;
+  /** Position of the loader line relative to the empty line. */
   lineMode?: VeProgressLineMode;
+  /** Shape of the loader line ends. */
   line?: LineCap;
   /** Opacity of the loader line from `0` to `1`. @default 0.55 */
   opacity?: number | string;
@@ -64,7 +67,7 @@ export interface VeProgressLoader {
 
 /** State of the animated legend counter. Passed to the default slot and to `legendFormatter`. */
 export interface VeProgressCounterTick {
-  /** The value shown now, as a number with the decimals of the legend. */
+  /** The value shown now as a number: `parseFloat` of `currentFormattedValue`. */
   currentValue: number;
   /** The value shown now, formatted like the `legend` (delimiter, decimals, leading zeros). */
   currentFormattedValue: string;
@@ -94,12 +97,14 @@ export interface VeProgressCounterTick {
 
 /**
  * One entry of the `data` prop: every prop except `data`. An entry overrides the props of the component for
- * its circle. The legend props have no effect in an entry, because the legend is hidden for several circles.
+ * its circle. Some props have no effect when the component renders several circles: the legend props (the
+ * legend value is hidden), `emptyThickness` (the empty line gets the thickness of the progress line) and
+ * `lineMode` (the circles are placed by `gap`).
  */
 export interface VeProgressData {
   /**
-   * Progress in percent from `-100` to `100`. Without a valid number (`null`, `undefined`) the circle is in its
-   * "no data" state.
+   * Progress in percent from `-100` to `100`. Without a valid number (`null`, `undefined`) the progress line is
+   * empty and the legend value is hidden.
    */
   progress?: number | null;
   /**
@@ -146,8 +151,8 @@ export interface VeProgressData {
   /** Shows the circle without progress and legend. @default false */
   noData?: boolean | null;
   /**
-   * Dashes of the lines: `"strict <count> <spacing>"` for evenly distributed dashes (spacing from `0` to `1`),
-   * or any `stroke-dasharray` value. @default ""
+   * Dashes of the empty line: `"strict <count> <spacing>"` for evenly distributed dashes (spacing from `0` to
+   * `1`), or any `stroke-dasharray` value. @default ""
    */
   dash?: string;
   /** Draws a half circle. @default false */
@@ -161,8 +166,10 @@ export interface VeProgressData {
   /** Mirrors the circle, so that the progress runs counterclockwise. @default false */
   reverse?: boolean | null;
   /**
-   * Formats the legend. Called with the state of the counter on every step. The result is shown as text, or
-   * inserted as HTML when it is a string that contains markup. When set, the default slot is not rendered.
+   * Formats the legend. Called with the state of the counter on every step, and the result is shown as text.
+   * If the formatter returns a string with markup for a zeroed counter state, its results are inserted as HTML
+   * without sanitising, so do not build that markup from untrusted input. When set, the default slot is not
+   * rendered.
    */
   legendFormatter?: ((counterTick: VeProgressCounterTick) => unknown) | null;
   /** Options of the loading indicator. @default {} */
@@ -175,7 +182,7 @@ export interface VeProgressProps extends VeProgressData {
    * Several circles in one component. Each entry overrides the props of the component for its circle. Used
    * when it has more than one entry. @default []
    */
-  data?: VeProgressData[];
+  data?: readonly VeProgressData[];
 }
 
 /** The slots of the `ve-progress` component. */

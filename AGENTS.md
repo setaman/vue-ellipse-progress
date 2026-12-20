@@ -75,7 +75,8 @@ commitlint. Keep this table in sync when the tooling changes.
 - `src/types.ts` is the public type contract and `src/keywords.ts` the keyword lists behind it. A change to either is
   a public API change (rules above). Internal types live in `src/components/internal.ts`.
 - `src/components/interface.ts` keeps the runtime prop declarations (`type`, `default`, `validator`); its `PropType`
-  annotations must agree with `VeProgressProps`. `tests/types/props.test-d.ts` fails the type check when they do not.
+  annotations must agree with `VeProgressProps`. `tests/types/props.test-d.ts` fails the type check when a prop is
+  missing on one side or its type differs. It cannot see `required` or the validators.
 - Phase 3 converts files in place: a fix for the type checker is an annotation or a cast, never a different runtime
   expression. Do not restructure, and do not edit the unit tests. Mark an unavoidable escape with `// phase 4:`.
 
