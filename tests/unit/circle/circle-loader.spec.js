@@ -12,28 +12,28 @@ const loaderTests = (selector, half = false) => {
       expect(
         localFactory({ half })
           .findComponent(half ? HalfCircleLoader : CircleLoader)
-          .exists()
+          .exists(),
       ).to.be.false;
     });
     it("do not renders loader component in loading und noData states", () => {
       expect(
         localFactory({ half, loading: true, noData: true })
           .findComponent(half ? HalfCircleLoader : CircleLoader)
-          .exists()
+          .exists(),
       ).to.be.false;
     });
     it("renders loader component in loading mod", () => {
       expect(
         localFactory({ half, loading: true })
           .findComponent(half ? HalfCircleLoader : CircleLoader)
-          .exists()
+          .exists(),
       ).to.be.true;
     });
     it("renders loader component in determinate mod", () => {
       expect(
         localFactory({ half, determinate: true })
           .findComponent(half ? HalfCircleLoader : CircleLoader)
-          .exists()
+          .exists(),
       ).to.be.true;
     });
     it("has a loading animation class", () => {
@@ -83,7 +83,7 @@ const loaderTests = (selector, half = false) => {
       expect(
         localFactory({ half, loading: true, loader: { color: "green" } })
           .find(selector)
-          .element.getAttribute("stroke")
+          .element.getAttribute("stroke"),
       ).to.equal("green");
     });
     it("applies gradient color", () => {
@@ -101,7 +101,7 @@ const loaderTests = (selector, half = false) => {
           },
         })
           .find(selector)
-          .element.getAttribute("stroke")
+          .element.getAttribute("stroke"),
       ).to.contain("url(#ep-loader-gradient-");
     });
   });
@@ -110,7 +110,7 @@ const loaderTests = (selector, half = false) => {
       expect(
         localFactory({ half, loading: true, loader: { thickness: 15 } })
           .find(selector)
-          .element.getAttribute("stroke-width")
+          .element.getAttribute("stroke-width"),
       ).to.equal("15");
     });
   });
@@ -118,14 +118,14 @@ const loaderTests = (selector, half = false) => {
     it("has default 0.55 opacity", () => {
       expect(
         localFactory({ half, loading: true }).find(`.ep-${half ? "half-" : ""}circle--loader__container`).element.style
-          .opacity
+          .opacity,
       ).to.equal("0.55");
     });
     it("applies opacity value correctly", () => {
       expect(
         localFactory({ half, loading: true, loader: { opacity: 0.3 } }).find(
-          `.ep-${half ? "half-" : ""}circle--loader__container`
-        ).element.style.opacity
+          `.ep-${half ? "half-" : ""}circle--loader__container`,
+        ).element.style.opacity,
       ).to.equal("0.3");
     });
   });
@@ -134,7 +134,7 @@ const loaderTests = (selector, half = false) => {
       expect(
         localFactory({ half, loading: true, loader: { line: "butt" } })
           .find(`.ep-${half ? "half-" : ""}circle--loader`)
-          .element.getAttribute("stroke-linecap")
+          .element.getAttribute("stroke-linecap"),
       ).to.equal("butt");
     });
   });

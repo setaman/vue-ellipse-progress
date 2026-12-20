@@ -40,15 +40,15 @@ default, every slot and its scope, the `ep-*` class names and `--ep-*` custom pr
 Node 22.22.1, 24.11 or 26 and newer, not 23 or 25 (`.node-version` pins 26, CI runs 24) and pnpm (pinned by `packageManager`) are required:
 Vite+ does not run on older Node versions.
 
-| Task | Command |
-| --- | --- |
-| Install | `pnpm install` (CI: `pnpm install --frozen-lockfile`) |
-| Dev server (playground) | `pnpm dev` |
-| Lint and format | `pnpm check` (Oxfmt and Oxlint, `vp check`); fix: `pnpm check:fix`. Single tools: `pnpm lint`, `pnpm fmt` |
-| Unit tests | `pnpm test` (Vitest through Vite+); watch mode: `pnpm exec vp test --project unit` |
-| Build | `pnpm build` (`vp pack` writes `dist/veprogress.js`) |
-| Tests of the built package | `pnpm build && pnpm test:dist` |
-| Package lint | `pnpm publint` (after `pnpm build`) |
+| Task                       | Command                                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Install                    | `pnpm install` (CI: `pnpm install --frozen-lockfile`)                                                     |
+| Dev server (playground)    | `pnpm dev`                                                                                                |
+| Lint and format            | `pnpm check` (Oxfmt and Oxlint, `vp check`); fix: `pnpm check:fix`. Single tools: `pnpm lint`, `pnpm fmt` |
+| Unit tests                 | `pnpm test` (Vitest through Vite+); watch mode: `pnpm exec vp test --project unit`                        |
+| Build                      | `pnpm build` (`vp pack` writes `dist/veprogress.js`)                                                      |
+| Tests of the built package | `pnpm build && pnpm test:dist`                                                                            |
+| Package lint               | `pnpm publint` (after `pnpm build`)                                                                       |
 
 Run `pnpm check`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint` before every PR. Never run
 `pnpm run publish-beta`: the owner publishes. Git hooks live in `.vite-hooks` (installed by `vp config` through
@@ -61,9 +61,9 @@ table in the same PR.
 Skills live in `.agents/skills/` (single source). `.claude/skills` is a symlink to it, never copy skills into
 `.claude/`.
 
-| Skill | Upstream | Local structure |
-| --- | --- | --- |
-| `vue` | [antfu/skills](https://github.com/antfu/skills) `skills/vue` | Mirrors upstream 1:1 |
+| Skill                | Upstream                                                                          | Local structure                                                             |
+| -------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `vue`                | [antfu/skills](https://github.com/antfu/skills) `skills/vue`                      | Mirrors upstream 1:1                                                        |
 | `vue-best-practices` | [vuejs-ai/skills](https://github.com/vuejs-ai/skills) `skills/vue-best-practices` | Distilled: only plugin and app-configuration guidance, refs in `reference/` |
 
 ### Updating skills

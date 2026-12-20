@@ -42,7 +42,7 @@ describe("built package without a DOM", () => {
 
   it("does not allow deep imports into the package", () => {
     expect(() => inNode('await import("vue-ellipse-progress/dist/veprogress.js")')).toThrow(
-      /ERR_PACKAGE_PATH_NOT_EXPORTED/
+      /ERR_PACKAGE_PATH_NOT_EXPORTED/,
     );
   });
 });

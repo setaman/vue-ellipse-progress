@@ -2,14 +2,45 @@
   "name": "vue-ellipse-progress",
   "version": "2.2.0",
   "private": false,
-  "license": "MIT",
   "description": "A Vue.js component to create beautiful animated circle progress bars",
+  "keywords": [
+    "animated",
+    "bar",
+    "chart",
+    "circle",
+    "elipse",
+    "half circle",
+    "oval",
+    "progress",
+    "vue",
+    "vue2",
+    "vue3"
+  ],
+  "homepage": "https://setaman.github.io/vue-ellipse-progress-docs/",
+  "bugs": "https://github.com/setaman/vue-ellipse-progress/issues",
+  "license": "MIT",
   "author": {
     "name": "Sergej Atamantschuk",
     "email": "sergejatam@gmail.com"
   },
+  "repository": "github:setaman/vue-ellipse-progress",
+  "files": [
+    "dist"
+  ],
   "type": "module",
-  "packageManager": "pnpm@12.30.1",
+  "sideEffects": [
+    "./dist/veprogress.js"
+  ],
+  "main": "./dist/veprogress.js",
+  "module": "./dist/veprogress.js",
+  "unpkg": "./dist/veprogress.js",
+  "jsdelivr": "./dist/veprogress.js",
+  "exports": {
+    ".": {
+      "default": "./dist/veprogress.js"
+    },
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "dev": "vp dev",
     "build": "vp pack",
@@ -25,22 +56,6 @@
     "prepare": "vp config",
     "publish-beta": "pnpm run check && pnpm run test && pnpm run build && pnpm run test:dist && pnpm run publint && pnpm publish --tag beta"
   },
-  "main": "./dist/veprogress.js",
-  "module": "./dist/veprogress.js",
-  "unpkg": "./dist/veprogress.js",
-  "jsdelivr": "./dist/veprogress.js",
-  "exports": {
-    ".": {
-      "default": "./dist/veprogress.js"
-    },
-    "./package.json": "./package.json"
-  },
-  "sideEffects": [
-    "./dist/veprogress.js"
-  ],
-  "files": [
-    "dist"
-  ],
   "devDependencies": {
     "@commitlint/cli": "^19.5.0",
     "@commitlint/config-conventional": "^19.5.0",
@@ -59,26 +74,11 @@
     "vue": "^3.2.0"
   },
   "auto-changelog": {
-    "unreleased": false,
-    "commitLimit": false,
     "breakingPattern": ".!:.",
+    "commitLimit": false,
+    "package": false,
     "startingVersion": "v2.0.0-alpha.4",
-    "package": false
+    "unreleased": false
   },
-  "bugs": "https://github.com/setaman/vue-ellipse-progress/issues",
-  "homepage": "https://setaman.github.io/vue-ellipse-progress-docs/",
-  "keywords": [
-    "vue",
-    "vue2",
-    "vue3",
-    "circle",
-    "half circle",
-    "oval",
-    "elipse",
-    "chart",
-    "animated",
-    "progress",
-    "bar"
-  ],
-  "repository": "github:setaman/vue-ellipse-progress"
+  "packageManager": "pnpm@12.30.1"
 }

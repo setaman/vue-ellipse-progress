@@ -78,7 +78,7 @@ export default {
     },
     isHTML() {
       return /<[a-z/][\s\S]*>/i.test(
-        ((this.legendFormatter && this.legendFormatter(defaultCounterTick)) || "").toString().trim()
+        ((this.legendFormatter && this.legendFormatter(defaultCounterTick)) || "").toString().trim(),
       );
     },
     circlesData() {

@@ -26,7 +26,9 @@ work unchanged and still need no CSS import.
 <!-- v2 -->
 <script src="https://unpkg.com/vue@3"></script>
 <script src="https://cdn.jsdelivr.net/npm/vue-ellipse-progress/dist/veprogress.umd.min.js"></script>
-<script>Vue.createApp(App).use(veprogress).mount("#app");</script>
+<script>
+  Vue.createApp(App).use(veprogress).mount("#app");
+</script>
 
 <!-- v3 -->
 <script type="importmap">

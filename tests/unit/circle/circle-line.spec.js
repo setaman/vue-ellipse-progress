@@ -24,17 +24,17 @@ const baseRadius = size / 2;
 describe("#line", () => {
   it("renders 'round' line type correctly ", () => {
     expect(
-      localFactory({ line: "round" }).find("circle.ep-circle--progress").element.getAttribute("stroke-linecap")
+      localFactory({ line: "round" }).find("circle.ep-circle--progress").element.getAttribute("stroke-linecap"),
     ).to.equal("round");
   });
   it("renders 'butt' line type correctly ", () => {
     expect(
-      localFactory({ line: "butt" }).find("circle.ep-circle--progress").element.getAttribute("stroke-linecap")
+      localFactory({ line: "butt" }).find("circle.ep-circle--progress").element.getAttribute("stroke-linecap"),
     ).to.equal("butt");
   });
   it("renders 'square' line type correctly ", () => {
     expect(
-      localFactory({ line: "square" }).find("circle.ep-circle--progress").element.getAttribute("stroke-linecap")
+      localFactory({ line: "square" }).find("circle.ep-circle--progress").element.getAttribute("stroke-linecap"),
     ).to.equal("square");
   });
 });

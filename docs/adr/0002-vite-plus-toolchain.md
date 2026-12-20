@@ -13,17 +13,17 @@ Vite+ (`vite-plus`, MIT) bundles the VoidZero tools behind one CLI (`vp`) and on
 (`vite.config.ts`). It reached 1.0 on 2026-09-28 and has shipped roughly weekly since. Versions on npm on
 2026-12-19:
 
-| Tool | Version | Role | Maturity |
-| --- | --- | --- | --- |
-| `vite-plus` | 1.11.1 | CLI, config, task runner, git hooks | Stable 1.x |
-| Vite | 8.4.4 | Dev server (playground) | Stable |
-| Rolldown | 1.5.1 | Bundler under Vite and tsdown | Stable |
-| tsdown | 0.23.10 (bundled) | Library build, `vp pack` | Pre-1.0, shipped inside stable Vite+ |
-| Vitest | 5.1.2 | Tests, `vp test` | Stable |
-| Oxlint | 1.98.0 | Lint, `vp lint` | Stable |
-| Oxfmt | 0.83.0 | Format, `vp fmt` | Pre-1.0, shipped inside stable Vite+ |
-| tsrs | 7.1.0-rc.5 (bundled) | Type-aware lint and type check inside `vp check` | See ADR 0004 |
-| Vue | 3.5.48 | Build and test target | Stable. 3.6 is at rc.20 |
+| Tool        | Version              | Role                                             | Maturity                             |
+| ----------- | -------------------- | ------------------------------------------------ | ------------------------------------ |
+| `vite-plus` | 1.11.1               | CLI, config, task runner, git hooks              | Stable 1.x                           |
+| Vite        | 8.4.4                | Dev server (playground)                          | Stable                               |
+| Rolldown    | 1.5.1                | Bundler under Vite and tsdown                    | Stable                               |
+| tsdown      | 0.23.10 (bundled)    | Library build, `vp pack`                         | Pre-1.0, shipped inside stable Vite+ |
+| Vitest      | 5.1.2                | Tests, `vp test`                                 | Stable                               |
+| Oxlint      | 1.98.0               | Lint, `vp lint`                                  | Stable                               |
+| Oxfmt       | 0.83.0               | Format, `vp fmt`                                 | Pre-1.0, shipped inside stable Vite+ |
+| tsrs        | 7.1.0-rc.5 (bundled) | Type-aware lint and type check inside `vp check` | See ADR 0004                         |
+| Vue         | 3.5.48               | Build and test target                            | Stable. 3.6 is at rc.20              |
 
 Vite+ requires Node `^22.18.0 || ^24.11.0 || >=26.0.0`. Node 26 and 24 are the current LTS lines.
 

@@ -45,7 +45,7 @@ describe("#dot", () => {
         dot: { size: 10, background: "red", border: "2px solid green" },
         animation: "default 0 1000",
       },
-      CircleDot
+      CircleDot,
     ).find("span.ep-circle--progress__dot");
     expect(wrapper.element.style.background).to.equal("red");
     expect(wrapper.element.style.border).to.equal("2px solid green");
@@ -54,7 +54,7 @@ describe("#dot", () => {
   it(`do not apply custom height to dot`, async () => {
     const wrapper = localFactory(
       { progress, dot: { size: 10, height: "20px" }, animation: "default 0 1000" },
-      CircleDot
+      CircleDot,
     ).find("span.ep-circle--progress__dot");
     expect(wrapper.element.style.height).to.equal("10px");
   });

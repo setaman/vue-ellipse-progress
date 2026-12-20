@@ -22,7 +22,7 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
         thickness,
         emptyThickness: thickness,
         animation: "default 0 0",
-      })
+      }),
     );
     it("calculates the progress circle stroke offset correctly", () => {
       const radius = size / 2 - thickness / 2;
@@ -67,7 +67,7 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
         parseRawOptions({
           progress,
           size,
-        })
+        }),
       );
 
       const circleProgressWrapper = wrapper.find("circle.ep-circle--progress");
@@ -94,7 +94,7 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
           progress,
           thickness,
           emptyThickness: thickness,
-        })
+        }),
       );
 
       expect(wrapper.vm.circumference).to.equal(circumference);
@@ -113,7 +113,7 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
         half: true,
         animation: "default 0 0",
       }),
-      HalfCircle
+      HalfCircle,
     );
 
     const radius = size / 2 - thickness / 2;
@@ -147,7 +147,7 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
         parseRawOptions({
           progress: 50,
           dash,
-        })
+        }),
       );
 
       const circleEmptyWrapper = wrapper.find("circle.ep-circle--empty");
@@ -283,7 +283,7 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
         const circleGap = circleData.gap !== undefined ? circleData.gap : globalGap;
         const circleThickness = calcThickness(
           circleData.thickness !== undefined ? circleData.thickness : globalThickness,
-          size
+          size,
         );
         const circleDot = dotParser(circleData.dot !== undefined ? circleData.dot : globalDot, size).size;
 

@@ -46,18 +46,19 @@ parsed in `components/optionsParser.js`.
    `globalThickness`, `globalDot`, `globalGap` and `previousCircles` (gap, thickness and dot of the circles
    before it). `parseOptions` turns the shorthand strings into objects:
 
-   | Prop | Shorthand | Parsed |
-   | --- | --- | --- |
-   | `lineMode` | `"in 10"` | `{ mode, offset }`, mode `"multiple"` when several circles |
-   | `linePosition`, `emptyLinePosition` | `"out 5"` | `{ position, offset }` |
-   | `animation` | `"rs 700 300"` | `{ type, duration, delay }`, defaults 1000 and 400, negatives become 0 |
-   | `dash` | `"strict 10 0.5"` | `{ count, spacing }`; any other string passes through as `stroke-dasharray` |
-   | `dot` | `"10 red"` or an object | `{ ...styles, size, color }`; for an object the parsed `color` is always `"white"`, the object's own keys apply through the spread in `CircleDot` |
-   | `thickness`, `emptyThickness`, dot size | `"5%"` or `8` | pixels (percent of `size`) |
-   | `loader` | object | colour, line, lineMode and thickness filled from the circle's options |
+   | Prop                                    | Shorthand               | Parsed                                                                                                                                            |
+   | --------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `lineMode`                              | `"in 10"`               | `{ mode, offset }`, mode `"multiple"` when several circles                                                                                        |
+   | `linePosition`, `emptyLinePosition`     | `"out 5"`               | `{ position, offset }`                                                                                                                            |
+   | `animation`                             | `"rs 700 300"`          | `{ type, duration, delay }`, defaults 1000 and 400, negatives become 0                                                                            |
+   | `dash`                                  | `"strict 10 0.5"`       | `{ count, spacing }`; any other string passes through as `stroke-dasharray`                                                                       |
+   | `dot`                                   | `"10 red"` or an object | `{ ...styles, size, color }`; for an object the parsed `color` is always `"white"`, the object's own keys apply through the spread in `CircleDot` |
+   | `thickness`, `emptyThickness`, dot size | `"5%"` or `8`           | pixels (percent of `size`)                                                                                                                        |
+   | `loader`                                | object                  | colour, line, lineMode and thickness filled from the circle's options                                                                             |
 
    The whole list is recomputed whenever any prop changes, because `normalizedCircles` reads `$props` as a
    whole.
+
 4. **Circle container.** `CircleContainer` gets one parsed options object. It adds a `uid` (the Vue instance
    uid), renders the `<svg>`, one `<gradient>` per colour that is a gradient object, and picks `Circle` or
    `HalfCircle`. `CircleDot` renders next to the SVG when `dot.size` is set.
