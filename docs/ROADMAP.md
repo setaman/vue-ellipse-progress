@@ -8,13 +8,13 @@ integrated on `dev`.
 
 ## Phases
 
-| #   | Phase                                                                              | Status                                                                                  |
-| --- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                                              |
-| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Implemented in four PRs (#302, #303, #304 and #305), report below, waiting for approval |
-| 3   | TypeScript and public types                                                        | Not started                                                                             |
-| 4   | Props and reactivity redesign                                                      | Not started                                                                             |
-| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                                             |
+| #   | Phase                                                                              | Status                                                                   |
+| --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                               |
+| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                               |
+| 3   | TypeScript and public types                                                        | Researched, ADRs 0010 to 0012 proposed, plan below, waiting for approval |
+| 4   | Props and reactivity redesign                                                      | Not started                                                              |
+| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                              |
 
 Each phase has a research step (ADRs in status Proposed, a plan) and an implementation step (small pull
 requests against `dev`, each leaving checks green). A phase starts after the previous one is approved.
@@ -123,16 +123,41 @@ Findings:
   `tsconfig` without the Node types, so that the build target is enforced for the library code.
 - See "Findings outside the current scope" for the changed job names, `stale.yml` and the lint warnings.
 
+## Phase 3: TypeScript and public types (plan)
+
+Researched on 2026-12-20. Decisions are proposed in [ADR 0010 to 0012](adr/README.md) and wait for the owner's
+approval; no source file changes before that. In short: the public types are hand-written in `src/types.ts`
+and follow what v2 accepts (shorthand strings check the keyword and leave the rest open), the published
+declaration is a small hand-written component type instead of generated output (3.9 kB against 204.5 kB, and
+it works on Vue 3.2 to 3.5 where the generated one needs 3.5), and the sources are converted to strict
+TypeScript in place with the runtime prop declarations and validators kept. No runtime change. One type-level
+narrowing needs approval with ADR 0010: entries of `data` are typed like the root props, while v2 does not
+check them at all.
+
+Tool versions checked against npm on 2026-12-20, unchanged since phase 2: `typescript` 7.1.2,
+`@vue/content-mapper` 4.0.0-alpha.15, `vite-plus` 1.11.1, `vue` 3.5.48, `vue-tsc` 3.4.3 (consumers' editors),
+`@arethetypeswrong/cli` 0.18.6 (new in PR 3.3).
+
+| PR  | Content                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Done when                                                                                                               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| 3.1 | `src/types.ts` (the contract of ADR 0010), `interface.ts` typed against it with unchanged validators, `utils`, `optionsParser` and `radiusCalculation` in TypeScript with named types for the parsed options. Type-check configurations split (ADR 0012)                                                                                                                                                                                                                       | `pnpm typecheck` covers the converted files; 459 unit tests pass unedited; size of the built file reported              |
+| 3.2 | The 10 components, the mixin and the entry (`src/plugin.ts`) in TypeScript, structure unchanged, fixes type-only. JavaScript is no longer allowed in the library `tsconfig.json`. Playground converted as far as needed. Source-level type test: the component's props match `VeProgressProps`                                                                                                                                                                                 | No JavaScript left in the shipped sources; escapes marked `// phase 4:` and counted; tests pass unedited; size reported |
+| 3.3 | Declarations: hand-written component type, `tsconfig.build.json` and `dts` in `vp pack`, `types` in `package.json`, the fix in `build/inline-styles.ts`, `pnpm test:types` against the built file including a `.vue` fixture, `@arethetypeswrong/cli` in CI, the check of the `vue` imports in the declaration (ADR 0011). Migration guide and README: types are included, static number attributes, how to type a custom component name; note for the docs site. Phase report | `publint`, `attw` and the type tests pass in CI                                                                         |
+
+Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and commands it changes.
+
 ## Open questions
 
-| Question                                                                                                                                         | Needed by                           | Note                                                                                                                                                                                                                                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| How users switch off the automatic style insertion when they load `style.css` themselves                                                         | Before the `style.css` export lands | PR 2.1 inserts the styles automatically (one `<style data-vep-css="<hash>">` in `document.head`, skipped without a `document`) and does not export `style.css` yet, see Deferred. The attribute is not public API. The switch needs a deliberate design, for example a documented marker element, and an owner decision, because it becomes public API |
-| Quality of declarations generated through the Vue content mapper (internal `__VLS_*` types in the output)                                        | Phase 3                             | Decides between the mapper and the `vue-tsc` fallback for declarations (ADR 0004)                                                                                                                                                                                                                                                                      |
-| Runtime prop definitions and validators next to typed props. v2 prints dev warnings from validators, and type-only `defineProps` would drop them | Phase 3                             | Part of the public behaviour                                                                                                                                                                                                                                                                                                                           |
-| Real-browser tests for the CSS animations (Vitest browser mode with Playwright)                                                                  | Phase 4                             | The DOM emulation cannot observe animations                                                                                                                                                                                                                                                                                                            |
-| Pages that load the unversioned jsDelivr URL of the removed UMD file get a 404 when v3 becomes `latest`                                          | Phase 5                             | Options: announce it in a last 2.x release and README with the advice to pin `@2`; ship a small file at the old path that logs an error with a link to the migration guide                                                                                                                                                                             |
-| Changelog and release tooling. `auto-changelog` stays for now; Vite+ plans a `vp release` command                                                | Phase 5                             | Version scheme and dist-tags are decided in ADR 0006. The owner releases                                                                                                                                                                                                                                                                               |
+| Question                                                                                                | Needed by                           | Note                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| How users switch off the automatic style insertion when they load `style.css` themselves                | Before the `style.css` export lands | PR 2.1 inserts the styles automatically (one `<style data-vep-css="<hash>">` in `document.head`, skipped without a `document`) and does not export `style.css` yet, see Deferred. The attribute is not public API. The switch needs a deliberate design, for example a documented marker element, and an owner decision, because it becomes public API |
+| Real-browser tests for the CSS animations (Vitest browser mode with Playwright)                         | Phase 4                             | The DOM emulation cannot observe animations                                                                                                                                                                                                                                                                                                            |
+| Pages that load the unversioned jsDelivr URL of the removed UMD file get a 404 when v3 becomes `latest` | Phase 5                             | Options: announce it in a last 2.x release and README with the advice to pin `@2`; ship a small file at the old path that logs an error with a link to the migration guide                                                                                                                                                                             |
+| Changelog and release tooling. `auto-changelog` stays for now; Vite+ plans a `vp release` command       | Phase 5                             | Version scheme and dist-tags are decided in ADR 0006. The owner releases                                                                                                                                                                                                                                                                               |
+
+Answered by the phase 3 research: the declarations generated through the content mapper are not published, a
+hand-written component type is (ADR 0011); the runtime prop declarations and their validators stay next to the
+typed props (ADR 0012).
 
 ## Deferred
 
@@ -156,6 +181,13 @@ Findings:
   types must keep it optional unless a break is approved (phase 3).
 - The `circle-progress` slot (experimental in 2.2.0) exposes the internal parsed options object. Its
   contract has to be decided before the internals are redesigned (phase 4).
+- Phase 3 research, behaviour of v2 that phase 4 should look at: the `circle-progress` slot exists only for the
+  full circle (`HalfCircle` has no slot); a `strict` dash with count or spacing 0 renders
+  `stroke-dasharray="[object Object]"` on the empty circle; a string `angle` such as `"45"` is concatenated in
+  `CircleDot` (`rotate(4590deg)`); a gradient stop with `offset: 0` works but fails the validator;
+  `styles.transitionDuration` in the `Circle` and `HalfCircle` templates and `baseStyles["animation-duration"]`
+  in the `circle-progress` slot scope are always `undefined`; `globalDotSize` in `CircleDot` is dead code;
+  `null` throws for 14 of the 30 props and `loading: null` warns from the internal counter (list in ADR 0010).
 - The README build badge pointed to a workflow file that does not exist (`build.yml`). Fixed in PR 2.3, it points
   to `build-test.yml` now.
 - `.github/workflows/stale.yml` uses `actions/stale@v3`, a version from 2020 that runs on a retired Node runtime.
