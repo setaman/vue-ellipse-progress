@@ -1,6 +1,6 @@
 {
   "name": "vue-ellipse-progress",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "private": false,
   "description": "A Vue.js component to create beautiful animated circle progress bars",
   "author": {
@@ -55,7 +55,7 @@
     "package": false
   },
   "bugs": "https://github.com/setaman/vue-ellipse-progress/issues",
-  "homepage": "https://vue-ellipse-progress-demo.netlify.app/#/",
+  "homepage": "https://setaman.github.io/vue-ellipse-progress-docs/",
   "keywords": [
     "vue",
     "vue2",
