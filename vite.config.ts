@@ -23,7 +23,8 @@ export default defineConfig({
     ],
   },
   // Linter (Oxlint). Carries over eslint:recommended and the script rules of vue3-essential from the v2 ESLint
-  // config (the vue plugin's script rules are part of its correctness category). Vue templates are not linted,
+  // config as far as Oxlint has them (the vue plugin's script rules are part of its correctness category).
+  // Not carried over: `no-unused-vars` in .vue files, and the vue/* rules listed in docs/ROADMAP.md. Vue templates are not linted,
   // see docs/adr/0005-oxlint-and-oxfmt.md.
   lint: {
     plugins: ["oxc", "vue", "vitest", "import"],
@@ -31,6 +32,16 @@ export default defineConfig({
     // tests/unit is the ported v2 suite with Chai-style assertions (`expect(x).to.be.true`); it was not linted in v2
     ignorePatterns: ["dist/**", "src/App.vue", "tests/unit/**"],
     env: { browser: true, es2021: true, node: true },
+    // compiler macros of <script setup> (phase 3 and later)
+    globals: {
+      defineProps: "readonly",
+      defineEmits: "readonly",
+      defineExpose: "readonly",
+      defineOptions: "readonly",
+      defineSlots: "readonly",
+      defineModel: "readonly",
+      withDefaults: "readonly",
+    },
     rules: {
       "no-console": "warn",
       "no-debugger": "error",

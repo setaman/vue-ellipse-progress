@@ -58,15 +58,16 @@ Deferred, with where it is handled:
   `^3.5.48` in PR 2.1 (#302) together with the build swap.
 - `engines` is not set. Vite+ needs Node 22.18 or newer; the requirement is documented in `AGENTS.md` and
   `CONTRIBUTING.md`. Adding `engines` affects consumers of the published package, so it was decided with the
-  package metadata in PR 2.1 (#302): no `engines` field, the library runs in browsers; contributors' Node is pinned by `.node-version`.
+  package metadata in PR 2.1 (#302): no `engines` field, the library runs in browsers; contributors' Node is
+  pinned by `.node-version`.
 - Linking pull requests to the owner's GitHub project board is not possible from the agent environment
   (project APIs are blocked); done by hand for now.
 
 Findings:
 
 - The v2 Vue CLI build imported `regenerator-runtime/runtime.js` from the project root and only found it
-  through a transitive dependency of `@vue/cli-plugin-unit-mocha`. It is now an explicit dev dependency until
-  Babel is removed in PR 2.1.
+  through a transitive dependency of `@vue/cli-plugin-unit-mocha`. It was an explicit dev dependency until
+  Babel was removed in PR 2.1.
 - Adding `vite-plus` made npm raise `sass`, `terser` and `postcss` (`sass` and `terser` are optional peers of
   Vite, `postcss` is a dependency of it), so the Vue CLI
   bundle changed from 128,922 to 128,827 bytes. The build is replaced in PR 2.1.
@@ -114,6 +115,13 @@ comes before 2.2, so the reformatting commit does not collide with the build cha
   tests either; the Vitest plugin objects to the Chai-style assertions of the ported suite). Revisit both
   when the tests are modernised. The `eslint` entries in `.codeclimate.yml` and `.coderabbit.yaml` are stale now;
   they belong to external services the owner configures.
+- PR 2.2, rules of the v2 ESLint config that Oxlint cannot enforce (ADR 0005, decision 2): `no-unused-vars` in
+  `.vue` files (Oxlint skips the rule there; it works in `.js`), the script-level `vue/no-mutating-props`,
+  `vue/no-ref-as-operand`, `vue/no-setup-props-destructure`, `vue/require-valid-default-prop`,
+  `vue/no-deprecated-dollar-listeners-api` and `vue/no-deprecated-dollar-scopedslots-api`, and every template
+  rule of `vue3-essential`. Mutating props is the one that matters for the phase 4 rewrite. `no-delete-var` and
+  `no-with` need no rule: they are syntax errors in modules. Warnings (for example `no-console`) do not fail
+  `vp check`, as in v2 outside production.
 - The CI workflow runs only when `src/**` changes, so changes to tests, config or dependencies are not
   checked. Fixed in PR 1.2.
 - The `progress` prop is declared with `require` instead of `required`, so it is optional at runtime. v3

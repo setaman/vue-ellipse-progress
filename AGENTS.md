@@ -37,7 +37,7 @@ default, every slot and its scope, the `ep-*` class names and `--ep-*` custom pr
 
 ## Commands
 
-Node 22.18, 24.11 or 26 and newer, not 23 or 25 (`.node-version` pins 26, CI runs 24) and pnpm (pinned by `packageManager`) are required:
+Node 22.22.1, 24.11 or 26 and newer, not 23 or 25 (`.node-version` pins 26, CI runs 24) and pnpm (pinned by `packageManager`) are required:
 Vite+ does not run on older Node versions.
 
 | Task | Command |
@@ -51,8 +51,9 @@ Vite+ does not run on older Node versions.
 | Package lint | `pnpm publint` (after `pnpm build`) |
 
 Run `pnpm check`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint` before every PR. Never run
-`pnpm run publish-beta`: the owner publishes. Git hooks live in `.vite-hooks` (installed by `vp config` through `pnpm install`): pre-commit runs `vp staged`, which
-runs `vp check --fix` on staged files, commit-msg runs commitlint. The commands change with the tooling PRs of phase 2; update this
+`pnpm run publish-beta`: the owner publishes. Git hooks live in `.vite-hooks` (installed by `vp config` through
+`pnpm install`): pre-commit runs `vp staged`, which runs `vp check --fix` on staged files, commit-msg runs
+commitlint. The commands change with the tooling PRs of phase 2; update this
 table in the same PR.
 
 ## Agent skills

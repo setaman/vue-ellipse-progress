@@ -75,7 +75,7 @@ documentation is updated, and functionality is verified on the [documentation ](
 Before all that, changes remain in beta.
 
 #### Run for local development
-The project uses [Vite+](https://viteplus.dev) and [pnpm](https://pnpm.io) with Node 22.18+, 24.11+ or 26+. Execute the following commands to start development locally:
+The project uses [Vite+](https://viteplus.dev) and [pnpm](https://pnpm.io) with Node 22.22.1+, 24.11+ or 26+. Execute the following commands to start development locally:
 ```
 pnpm install
 pnpm dev

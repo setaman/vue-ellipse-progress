@@ -17,8 +17,10 @@ However, before you submit your pull request consider the following guidelines:
 - Your commit messages must follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification.
 - Code is formatted with Oxfmt and linted with Oxlint (`pnpm check`, or `pnpm check:fix` to fix what can be fixed).
  A pre-commit hook runs the checks on the files you commit. The repository was reformatted once; to hide that
- commit in `git blame` run `git config blame.ignoreRevsFile .git-blame-ignore-revs`. 
-- Use Node 22.18, 24.11 or 26 and newer (Vite+ does not run on 23, 25 or older versions) and [pnpm](https://pnpm.io); `pnpm install` sets everything up.
+ commit in `git blame` run `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+ If your clone was set up before the hooks moved from Husky to `.vite-hooks`, run `pnpm exec vp hooks enable
+ --replace-husky` once, otherwise the old hooks path stays and no hook runs. 
+- Use Node 22.22.1, 24.11 or 26 and newer (Vite+ and its commit hook do not run on 23, 25 or older versions) and [pnpm](https://pnpm.io); `pnpm install` sets everything up.
 - Before submitting run `pnpm check`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint`.
 - Run the full unit test suite before submitting and make sure all tests pass.
 - If the PR introduces a new feature or fixes an issue, please add/update/extend the appropriate test case. Also, make sure to update
