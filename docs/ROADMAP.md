@@ -8,13 +8,13 @@ integrated on `dev`.
 
 ## Phases
 
-| #   | Phase                                                                              | Status                                                                                    |
-| --- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                                                |
-| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Implemented in four PRs (#302, #303, #304 and PR 2.4), report below, waiting for approval |
-| 3   | TypeScript and public types                                                        | Not started                                                                               |
-| 4   | Props and reactivity redesign                                                      | Not started                                                                               |
-| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                                               |
+| #   | Phase                                                                              | Status                                                                                  |
+| --- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                                              |
+| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Implemented in four PRs (#302, #303, #304 and #305), report below, waiting for approval |
+| 3   | TypeScript and public types                                                        | Not started                                                                             |
+| 4   | Props and reactivity redesign                                                      | Not started                                                                             |
+| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                                             |
 
 Each phase has a research step (ADRs in status Proposed, a plan) and an implementation step (small pull
 requests against `dev`, each leaving checks green). A phase starts after the previous one is approved.
@@ -98,7 +98,7 @@ Done:
   `.git-blame-ignore-revs`), `vp staged` and `.vite-hooks` instead of Husky, ESLint and Prettier removed.
 - PR 2.3 (#304): CI through `setup-vp` on Node 24 and 26, a bundle size report in the job summary (against v2.2.0
   and the base branch), a non-blocking job against `vue@rc`.
-- PR 2.4: `tsconfig.json`, TypeScript 7.1.2, `@vue/content-mapper` 4.0.0-alpha.15 (exact), `pnpm typecheck` in CI.
+- PR 2.4 (#305): `tsconfig.json`, TypeScript 7.1.2, `@vue/content-mapper` 4.0.0-alpha.15 (exact), `pnpm typecheck` in CI.
   It covers `vite.config.ts`, `build/*.ts` and `tests/helper.js` (`// @ts-check` plus JSDoc types, no behaviour
   change), and the content mapper parses every `.vue` file in `src`. Checked on purpose: a type error in a
   `<script setup lang="ts">` block and an unknown name in its template are both reported, and `vp pack`, `vp test`
