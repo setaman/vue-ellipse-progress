@@ -215,6 +215,14 @@ typed props (ADR 0012).
   the mixin, a `.ts` file, uses `defineComponent`. The built file differs from the one before in that wrapper and
   its import, the `data-v-*` scope ids (they follow the source text and are not public API) and two path
   comments. Phase 4 has to keep this in mind when it moves to `<script setup>`.
+- PR 3.2, a race in the unit test setup: one CI run failed with `ReferenceError: cancelAnimationFrame is not
+  defined` after all 459 tests had passed, and passed when it was run again. `container.spec.js` replaces
+  `requestAnimationFrame` by a polyfill on Node's `setTimeout`, the specs mount their components in the `describe`
+  bodies and never unmount them, and `Counter` keeps requesting frames until its animation ends, also after an
+  unmount. When the file is done, the test environment removes `cancelAnimationFrame` from the globals, and a
+  frame timer that is still pending then throws. Not reproduced in 100 local runs (Node 22 and 26, this branch and
+  `dev`). To fix when the unit tests are modernised (ADR 0008): stop the pending frames at the end of a spec file.
+  For phase 4: the counter should cancel its frame when it is unmounted.
 - For PR 3.3: the playground (`src/App.vue`) has two `@vue-expect-error` comments. The one on its first
   `<ve-progress>` is there because the global component is not typed yet; it has to go when the
   `GlobalComponents` declaration lands. The other covers a mistake of the playground (`size.height`).
