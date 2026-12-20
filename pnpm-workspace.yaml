@@ -1,3 +1,6 @@
 allowBuilds:
   "@parcel/watcher": false
 # pnpm settings. The repository is a single package, not a workspace.
+# @vue/content-mapper is an alpha that is adopted by an ADR (docs/adr/0004). Exact version, upgraded on purpose.
+minimumReleaseAgeExclude:
+  - "@vue/content-mapper@4.0.0-alpha.15"

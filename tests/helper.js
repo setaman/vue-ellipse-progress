@@ -1,14 +1,17 @@
+// @ts-check
+// Type-checked by `pnpm typecheck` (the sources are still JavaScript, so the types here stay loose, see ADR 0004).
 import { mount } from "@vue/test-utils";
 import interfaceProps from "@/components/interface";
 import { parseOptions } from "@/components/optionsParser";
 
+/** @type {Record<string, any>} */
 const defaultProps = {
   progress: 50,
   index: 0,
   id: 0,
 };
 for (const prop in interfaceProps) {
-  defaultProps[prop] = interfaceProps[prop].default;
+  defaultProps[prop] = /** @type {Record<string, any>} */ (interfaceProps)[prop].default;
 }
 defaultProps.progress = 50;
 defaultProps.index = 0;
@@ -105,16 +108,25 @@ export const defaultCounterTick = {
 
 export { mockProps };
 
-export const wait = (ms = 400) => new Promise((resolve) => setTimeout(() => resolve(), ms));
+/** @param {number} [ms] */
+export const wait = (ms = 400) => new Promise((resolve) => setTimeout(() => resolve(undefined), ms));
 
+/**
+ * @param {import("@vue/test-utils").VueWrapper<any>} wrapper
+ * @param {Record<string, any>} [props]
+ */
 export const setCircleProps = async (wrapper, props = {}) => {
   return wrapper.setProps({ options: { ...wrapper.props("options"), ...props } });
 };
 
+/** @param {Record<string, any>} [props] */
 export const parseRawOptions = (props) => {
   return parseOptions({ ...defaultProps, ...props });
 };
 
+/**
+ * @param {{ container: import("vue").Component, props?: Record<string, any>, isCircleFactory?: boolean }} options
+ */
 export const factory = ({ container, props = {}, isCircleFactory = true }) => {
   const propsData = isCircleFactory ? { options: { ...mockProps, ...props } } : props;
   return mount(container, {

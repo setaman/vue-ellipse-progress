@@ -93,4 +93,4 @@ pnpm install
 pnpm dev
 ```
 
-Other commands: `pnpm test` (unit tests), `pnpm build` then `pnpm test:dist` (build and test the built package), `pnpm check` (format and lint).
+Other commands: `pnpm test` (unit tests), `pnpm build` then `pnpm test:dist` (build and test the built package), `pnpm check` (format and lint), `pnpm typecheck` (TypeScript 7 with the Vue content mapper).
