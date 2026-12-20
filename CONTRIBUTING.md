@@ -15,9 +15,10 @@ However, before you submit your pull request consider the following guidelines:
 - When issuing PRs that change **code**, make your changes in a new git branch based on **`dev`**. Do not merge any 
  code changes in the `master`! 
 - Your commit messages must follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification.
-- Follow the [Airbnb JavaScript Style Guide](https://github.com/airbnb/javascript). Always run `npm run lint` to 
+- Follow the [Airbnb JavaScript Style Guide](https://github.com/airbnb/javascript). Always run `pnpm lint` to 
 check for possible code style problems. 
-- Use Node 22.18 or newer (the test runner, Vite+, does not run on older versions).
+- Use Node 22.18 or newer (Vite+ does not run on older versions) and [pnpm](https://pnpm.io); `pnpm install` sets everything up.
+- Before submitting run `pnpm lint`, `pnpm test`, `pnpm build` and `pnpm test:dist`.
 - Run the full unit test suite before submitting and make sure all tests pass.
 - If the PR introduces a new feature or fixes an issue, please add/update/extend the appropriate test case. Also, make sure to update
  the documentation.

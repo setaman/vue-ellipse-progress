@@ -85,16 +85,34 @@ Class names (`ep-*`) and custom properties (`--ep-*`) are public API, see the pr
 
 Styles are SCSS blocks in the single-file components: `CircleContainer.vue` is unscoped, `VueEllipseProgress`,
 `Circle` and some others are scoped, `Counter` and `Gradient` have none. `src/styles/animations.scss` is not
-imported anywhere; it is a stale duplicate of the keyframes. The Vue CLI build injects them at runtime (`css.extract: false`), so there is
-no CSS file to import.
+imported anywhere; it is a stale duplicate of the keyframes.
 
-## Build and tests (v2 tooling)
+The build extracts the CSS and `build/inline-styles.ts` folds it back into the entry chunk of
+`dist/veprogress.js`. When the module is evaluated in a browser it inserts one `<style id="vue-ellipse-progress-css">`
+element into `document.head`, unless that element exists already. Without a `document` (server rendering) it does
+nothing. So there is no CSS file to import ([ADR 0003](adr/0003-package-outputs-and-styles.md)).
 
-- Build: `vue-cli-service build --target lib --formats umd-min --name veprogress ./src/plugin.js` writes
-  `dist/veprogress.umd.min.js`.
-- Tests: Vitest 5 through Vite+ (`vp test run`), with `@vue/test-utils` and happy-dom, configured in
-  `vite.config.mts`. 11 spec files in `tests/unit`, helpers in `tests/helper.js`. `expect`, `describe` and `it`
-  are imported from `vite-plus/test`.
-- Lint: ESLint 7 and Prettier through `vue-cli-service lint`.
+## Build, tests and tooling
 
-The target stack replaces all of this, see [ROADMAP.md](ROADMAP.md) and the [ADRs](adr/README.md).
+Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/0002-vite-plus-toolchain.md)).
+
+- Build: `pnpm build` (`vp pack`, tsdown on Rolldown) compiles `src/plugin.js` with `unplugin-vue` and
+  `sass-embedded` to one file, `dist/veprogress.js`: ESM, syntax level ES2016, not minified, `vue` is the only
+  import ([ADR 0003](adr/0003-package-outputs-and-styles.md)). The styles are folded in by
+  `build/inline-styles.ts`.
+- Package entry: `package.json` is `"type": "module"` with an `exports` map; `main`, `module`, `unpkg` and
+  `jsdelivr` point to the built file, `sideEffects` lists it because it inserts the styles. There is no `engines`
+  field: the library runs in browsers, and contributors' Node version is pinned by `.node-version`.
+- Playground: `pnpm dev` (`vp dev`) serves `index.html`, `src/main.js` and `src/App.vue`. They are not part of the
+  package.
+- Unit tests: `pnpm test`, Vitest 5 with `@vue/test-utils` and happy-dom, the `unit` project in `vite.config.ts`.
+  11 spec files in `tests/unit`, helpers in `tests/helper.js`. `expect`, `describe` and `it` come from
+  `vite-plus/test`.
+- Tests of the built package: `pnpm test:dist` (the `dist` project, run after `pnpm build`). `tests/dist` loads
+  `dist/veprogress.js` and checks the exports, that the styles are inserted exactly once without a CSS import,
+  server rendering without a DOM, and the package metadata. `pnpm publint` lints the package.
+- Lint: ESLint 7 and Prettier (`pnpm lint`) until PR 2.2 replaces them with Oxlint and Oxfmt
+  ([ADR 0005](adr/0005-oxlint-and-oxfmt.md)). Husky runs lint and commitlint through pnpm.
+
+The rest of the target stack lands in the next phase 2 PRs, see [ROADMAP.md](ROADMAP.md) and the
+[ADRs](adr/README.md).

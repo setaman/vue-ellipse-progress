@@ -49,14 +49,23 @@ You also have the option to import the component directly:
 import { VeProgress } from "vue-ellipse-progress";
 ```
 
+The package is an ES module. The styles are part of the JavaScript, so there is no CSS file to import.
+
 ### CDN
-To use the component without a build tool you can customize and get the `veprogress.umd.min.js` file from [JSDelivr](https://www.jsdelivr.com/package/npm/vue-ellipse-progress).
-Just add the following line to your HTML and initialize the component as plugin:
+To use the component without a build tool, load it as an ES module from [JSDelivr](https://www.jsdelivr.com/package/npm/vue-ellipse-progress)
+and map `vue` to a browser build with an import map:
 ```html
-<script src="https://cdn.jsdelivr.net/npm/vue-ellipse-progress/dist/veprogress.umd.min.js"></script>
-...
-createApp(App).use(veprogress);
+<script type="importmap">
+  { "imports": { "vue": "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.js" } }
+</script>
+<script type="module">
+  import { createApp } from "vue";
+  import veProgress from "https://cdn.jsdelivr.net/npm/vue-ellipse-progress@3/dist/veprogress.js";
+  createApp({}).use(veProgress).mount("#app");
+</script>
 ```
+The `veprogress.umd.min.js` file and the `veprogress` global of v2 are gone, see the
+[migration guide](docs/migration/v2-to-v3.md). Pin the version: unversioned URLs follow `latest`.
 
 ## Development
 
@@ -66,8 +75,9 @@ documentation is updated, and functionality is verified on the [documentation ](
 Before all that, changes remain in beta.
 
 #### Run for local development
-The project was initialized with Vue CLI. Execute the following commands to start development locally:
+The project uses [Vite+](https://viteplus.dev) and [pnpm](https://pnpm.io) with Node 22.18 or newer. Execute the following commands to start development locally:
 ```
-npm i
-npm run serve
+pnpm install
+pnpm dev
 ```
+Other commands: `pnpm test` (unit tests), `pnpm build` then `pnpm test:dist` (build and test the built package), `pnpm lint`.
