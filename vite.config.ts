@@ -52,7 +52,7 @@ export default defineConfig({
     ],
   },
   pack: {
-    entry: { veprogress: "src/plugin.js" },
+    entry: { veprogress: "src/plugin.ts" },
     format: "esm",
     platform: "neutral",
     target: "es2016",

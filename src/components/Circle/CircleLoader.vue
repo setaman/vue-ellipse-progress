@@ -24,10 +24,13 @@
   </g>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from "vue";
 import CircleMixin from "./circleMixin";
+import type { VeProgressGradient } from "@/types";
+import type { ParsedLoaderOptions } from "../internal";
 
-export default {
+export default defineComponent({
   name: "CircleLoader",
   mixins: [CircleMixin],
   computed: {
@@ -37,22 +40,22 @@ export default {
     circumference() {
       return this.radius * 2 * Math.PI;
     },
-    opacity() {
+    opacity(this: { options: ParsedLoaderOptions }): number {
       return this.options.opacity && this.options.opacity >= 0 ? this.options.opacity : 0.55;
     },
-    animationDuration() {
+    animationDuration(this: { options: ParsedLoaderOptions }): number {
       return this.options.duration && this.options.duration >= 0 ? this.options.duration : 1000;
     },
     animationDurationStyle() {
       return `${this.animationDuration * 2}ms, ${this.animationDuration}ms`;
     },
-    loaderColor() {
-      return Array.isArray(this.options.loader.color.colors)
+    loaderColor(): string {
+      return Array.isArray((this.options.loader.color as VeProgressGradient).colors)
         ? `url(#ep-loader-gradient-${this.options.uid})`
-        : this.options.color;
+        : (this.options.color as string);
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss"></style>

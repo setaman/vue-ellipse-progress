@@ -1,5 +1,5 @@
 // @ts-check
-// Type-checked by `pnpm typecheck` (the sources are still JavaScript, so the types here stay loose, see ADR 0004).
+// Type-checked by `pnpm typecheck`. The unit tests that use it are JavaScript, so the types here stay loose (ADR 0012).
 import { mount } from "@vue/test-utils";
 import interfaceProps from "@/components/interface";
 import { parseOptions } from "@/components/optionsParser";

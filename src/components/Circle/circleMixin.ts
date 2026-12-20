@@ -1,13 +1,17 @@
+import { defineComponent } from "vue";
+import type { PropType } from "vue";
 import { emptyRadius, fillRadius, radius } from "@/components/Circle/radiusCalculation";
 import { isValidNumber } from "@/utils";
+import type { VeProgressGradient } from "@/types";
+import type { CircleMixinHost, CircleStyles, ParsedCircleOptions, ParsedDashParts } from "../internal";
 
-const wait = (ms = 400) => new Promise((resolve) => setTimeout(() => resolve(), ms));
+const wait = (ms = 400) => new Promise<void>((resolve) => setTimeout(() => resolve(), ms));
 
-export default {
+export default defineComponent({
   name: "CircleMixin",
   props: {
     options: {
-      type: Object,
+      type: Object as PropType<ParsedCircleOptions>,
       required: true,
     },
   },
@@ -17,11 +21,12 @@ export default {
   }),
   computed: {
     progress() {
-      return parseFloat(this.options.progress || 0);
+      // phase 4: `progress` is a number, parse it once in the options parser instead of coercing here
+      return parseFloat((this.options.progress || 0) as unknown as string);
     },
 
     progressOffset() {
-      return this.calculateProgressOffset(this.circumference);
+      return this.calculateProgressOffset((this as unknown as CircleMixinHost).circumference);
     },
 
     radius() {
@@ -53,38 +58,40 @@ export default {
       return `${this.options.animation.duration}ms`;
     },
 
-    color() {
-      return Array.isArray(this.options.color.colors)
+    color(): string {
+      return Array.isArray((this.options.color as VeProgressGradient).colors)
         ? `url(#ep-progress-gradient-${this.options.uid})`
-        : this.options.color;
+        : (this.options.color as string);
     },
-    emptyColor() {
-      return Array.isArray(this.options.emptyColor.colors)
+    emptyColor(): string {
+      return Array.isArray((this.options.emptyColor as VeProgressGradient).colors)
         ? `url(#ep-empty-gradient-${this.options.uid})`
-        : this.options.emptyColor;
+        : (this.options.emptyColor as string);
     },
-    colorFill() {
-      return Array.isArray(this.options.colorFill.colors)
+    colorFill(): string {
+      return Array.isArray((this.options.colorFill as VeProgressGradient).colors)
         ? `url(#ep-progress-fill-gradient-${this.options.uid})`
-        : this.options.colorFill;
+        : (this.options.colorFill as string);
     },
-    emptyColorFill() {
-      return Array.isArray(this.options.emptyColorFill.colors)
+    emptyColorFill(): string {
+      return Array.isArray((this.options.emptyColorFill as VeProgressGradient).colors)
         ? `url(#ep-empty-fill-gradient-${this.options.uid})`
-        : this.options.emptyColorFill;
+        : (this.options.emptyColorFill as string);
     },
 
-    angle() {
-      return isValidNumber(this.options.angle) ? this.options.angle : -90;
+    angle(): number {
+      // phase 4: `angle` can be a string (`"45"`), parse it to a number in the options parser
+      return isValidNumber(this.options.angle) ? (this.options.angle as number) : -90;
     },
 
     transformOrigin() {
       return "50% 50%";
     },
 
-    emptyDasharray() {
-      if (!this.options.dash.count || !this.options.dash.spacing) {
-        return this.options.dash;
+    emptyDasharray(): string {
+      if (!(this.options.dash as ParsedDashParts).count || !(this.options.dash as ParsedDashParts).spacing) {
+        // phase 4: this is an object for a strict dash with a zero count or spacing, return a string
+        return this.options.dash as string;
       }
       return `${2 * Math.PI * this.emptyRadius * this.getDashPercent()},
               ${2 * Math.PI * this.emptyRadius * this.getDashSpacingPercent()}`.trim();
@@ -93,17 +100,17 @@ export default {
     strokeDashOffset() {
       return this.dataIsAvailable && !this.options.loading && this.isInitialized
         ? this.progressOffset
-        : this.circumference;
+        : (this as unknown as CircleMixinHost).circumference;
     },
 
-    styles() {
+    styles(): CircleStyles {
       return {
         transition: `${this.animationDuration}, opacity 0.3s`,
         strokeDashoffset: this.strokeDashOffset,
         transitionTimingFunction: "ease-in-out",
         transformOrigin: this.transformOrigin,
         opacity: this.options.loading || !this.dataIsAvailable ? 0 : 1,
-        "--ep-circumference": this.circumference,
+        "--ep-circumference": (this as unknown as CircleMixinHost).circumference,
         "--ep-negative-circumference": this.getNegativeCircumference(),
         "--ep-double-circumference": this.getDoubleCircumference(),
         "--ep-stroke-offset": this.progressOffset,
@@ -111,7 +118,7 @@ export default {
         "--ep-bounce-out-stroke-offset": this.getBounceOutOffset(),
         "--ep-bounce-in-stroke-offset": this.getBounceInOffset(),
         "--ep-reverse-stroke-offset": this.getReverseOffset(),
-        "--ep-loading-stroke-offset": this.circumference * 0.2,
+        "--ep-loading-stroke-offset": (this as unknown as CircleMixinHost).circumference * 0.2,
         "animation-duration": this.animationDuration,
       };
     },
@@ -121,26 +128,28 @@ export default {
     },
   },
   methods: {
-    calculateProgressOffset(pathLength) {
+    calculateProgressOffset(pathLength: number) {
       const offset = pathLength - (this.progress / 100) * pathLength;
       if (Math.abs(pathLength - offset) < 1) return pathLength - 0.5;
       return offset;
     },
     getDashSpacingPercent() {
-      return this.options.dash.spacing / this.options.dash.count;
+      return (this.options.dash as ParsedDashParts).spacing / (this.options.dash as ParsedDashParts).count;
     },
     getDashPercent() {
-      return (1 - this.options.dash.spacing) / this.options.dash.count;
+      return (1 - (this.options.dash as ParsedDashParts).spacing) / (this.options.dash as ParsedDashParts).count;
     },
     /* Animations helper Methods */
     getNegativeCircumference() {
-      return this.circumference * -1;
+      return (this as unknown as CircleMixinHost).circumference * -1;
     },
     getDoubleCircumference() {
-      return this.circumference * 2;
+      return (this as unknown as CircleMixinHost).circumference * 2;
     },
     getLoopOffset() {
-      return this.getNegativeCircumference() - (this.circumference - this.progressOffset);
+      return (
+        this.getNegativeCircumference() - ((this as unknown as CircleMixinHost).circumference - this.progressOffset)
+      );
     },
     getReverseOffset() {
       return this.getDoubleCircumference() + this.progressOffset;
@@ -149,7 +158,9 @@ export default {
       return this.progressOffset < 100 ? 0 : this.progressOffset - 100;
     },
     getBounceInOffset() {
-      return this.circumference - this.progressOffset < 100 ? this.progressOffset : this.progressOffset + 100;
+      return (this as unknown as CircleMixinHost).circumference - this.progressOffset < 100
+        ? this.progressOffset
+        : this.progressOffset + 100;
     },
     toggleIsAnimationPlaying() {
       this.$nextTick(() => {
@@ -158,7 +169,7 @@ export default {
     },
   },
   async mounted() {
-    const circle = this.$refs.circleProgress;
+    const circle = this.$refs.circleProgress as Element | undefined;
     if (circle) {
       // this is only required for older MacOS/IOS versions and Safari. On Apple system the transition is triggered
       // right after initial animation causing the progress line rendered twice. So we track animation state to
@@ -173,10 +184,10 @@ export default {
     this.isInitialized = true;
   },
   unmounted() {
-    const circle = this.$refs.circleProgress;
+    const circle = this.$refs.circleProgress as Element | undefined;
     if (circle) {
       circle.removeEventListener("animationstart", this.toggleIsAnimationPlaying, false);
       circle.removeEventListener("animationend", this.toggleIsAnimationPlaying, false);
     }
   },
-};
+});

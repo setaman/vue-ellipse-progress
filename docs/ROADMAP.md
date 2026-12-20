@@ -12,7 +12,7 @@ integrated on `dev`.
 | --- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                       |
 | 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                       |
-| 3   | TypeScript and public types                                                        | Plan approved 2026-12-20 (ADR 0010 to 0012), in progress: PR 3.1 |
+| 3   | TypeScript and public types                                                        | Plan approved 2026-12-20 (ADR 0010 to 0012), in progress: PR 3.2 |
 | 4   | Props and reactivity redesign                                                      | Not started                                                      |
 | 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                      |
 
@@ -194,6 +194,24 @@ typed props (ADR 0012).
   colour validator returns the string instead of a boolean; `legendFormatter` output is inserted with `v-html`
   without sanitising when it looks like markup. That check (`isHTML`) calls the formatter once with
   `defaultCounterTick`, not with each tick, so markup returned only for later ticks is shown as text.
+- PR 3.2: the shipped sources carry 11 `// phase 4:` escapes (`grep -rn "phase 4:" src`): the two validators of
+  PR 3.1, `progress`, `angle` and `emptyDasharray` in the mixin (coercion, a string angle, the dash object), the
+  dead `globalDotSize`, `raf` in `Counter` (`null` until the first frame, passed to `cancelAnimationFrame` as it
+  is), the `parseOptions` call in the root component (`null` for `size`, `line` and `gap`), and three types in
+  `components/internal.ts` (`CircleMixinHost` for the `circumference` the mixin reads from its consumers,
+  `ParsedLoaderOptions` for the second shape of `options`, `CircleStyles` for the two keys that are never set).
+  More v2 behaviour for phase 4: `Gradient.vue` renders `area-hidden="true"`, a typo of `aria-hidden` (kept, and
+  the reason why `gradientComponent` is typed as `string`); `loaderColor` and `halfLoaderColor` return
+  `options.color`, which works only because the loader colour replaces the circle colour in the options the
+  loaders get.
+- PR 3.2, compiled output: with `defineComponent` the Vue compiler no longer sees which template names are props,
+  data or options, so the built render functions read 64 bindings through the instance proxy (`_ctx.x`) where they
+  read `$props.x` or `$options.x` before. Same values, one proxy lookup more per read. The unit tests pass
+  unedited and the server-rendered markup of the built file is the same as before on Vue 3.2.0. `<script setup>`
+  in phase 4 brings the direct bindings back. The `data-v-*` scope ids of the built file change with the source
+  text of a component; they are not public API.
+- For PR 3.3: the playground (`src/App.vue`) has a `@vue-expect-error` comment on its first `<ve-progress>`,
+  because the global component is not typed yet. It has to go when the `GlobalComponents` declaration lands.
 - For PR 3.3: `src/types.ts` imports `src/keywords.ts`, so the declaration build covers three files, not the two
   that ADR 0011 names. The unprefixed helper types in `src/types.ts` (`AnimationType`, `LineCap`, `LineModeType`,
   `LinePositionType`) are not exported by the entry.

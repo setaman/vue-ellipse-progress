@@ -3,11 +3,31 @@
     <svg class="ep-svg" :height="options.size" :width="options.size" xmlns="http://www.w3.org/2000/svg">
       <g class="ep-circle--container">
         <defs>
-          <gradient v-if="isColorGradient" :color="options.color" type="progress" :uid="uid" />
-          <gradient v-if="isColorFillGradient" :color="options.colorFill" type="progress-fill" :uid="uid" />
-          <gradient v-if="isEmptyColorGradient" :color="options.emptyColor" type="empty" :uid="uid" />
-          <gradient v-if="isEmptyColorFillGradient" :color="options.emptyColorFill" type="empty-fill" :uid="uid" />
-          <gradient v-if="isLoaderColorGradient" :color="options.loader.color" type="loader" :uid="uid" />
+          <gradient v-if="isColorGradient" :color="options.color as VeProgressGradient" type="progress" :uid="uid" />
+          <gradient
+            v-if="isColorFillGradient"
+            :color="options.colorFill as VeProgressGradient"
+            type="progress-fill"
+            :uid="uid"
+          />
+          <gradient
+            v-if="isEmptyColorGradient"
+            :color="options.emptyColor as VeProgressGradient"
+            type="empty"
+            :uid="uid"
+          />
+          <gradient
+            v-if="isEmptyColorFillGradient"
+            :color="options.emptyColorFill as VeProgressGradient"
+            type="empty-fill"
+            :uid="uid"
+          />
+          <gradient
+            v-if="isLoaderColorGradient"
+            :color="options.loader.color as VeProgressGradient"
+            type="loader"
+            :uid="uid"
+          />
         </defs>
         <component :is="circleType" :options="computedOptions">
           <template #circle-progress="{ attrs }">
@@ -20,18 +40,22 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from "vue";
+import type { PropType } from "vue";
+import type { VeProgressGradient } from "@/types";
+import type { ParsedCircleOptions } from "../internal";
 import Gradient from "../Gradient.vue";
 import HalfCircleProgress from "./HalfCircle.vue";
 import CircleProgress from "./Circle.vue";
 import CircleDot from "./CircleDot.vue";
 
-export default {
+export default defineComponent({
   name: "CircleContainer",
   components: { CircleDot, CircleProgress, HalfCircleProgress, Gradient },
   props: {
     options: {
-      type: Object,
+      type: Object as PropType<ParsedCircleOptions>,
       required: true,
     },
   },
@@ -46,25 +70,25 @@ export default {
       return this.options.half ? "half-circle-progress" : "circle-progress";
     },
     isColorGradient() {
-      return Array.isArray(this.options.color.colors);
+      return Array.isArray((this.options.color as VeProgressGradient).colors);
     },
     isColorFillGradient() {
-      return Array.isArray(this.options.colorFill.colors);
+      return Array.isArray((this.options.colorFill as VeProgressGradient).colors);
     },
     isEmptyColorGradient() {
-      return Array.isArray(this.options.emptyColor.colors);
+      return Array.isArray((this.options.emptyColor as VeProgressGradient).colors);
     },
     isEmptyColorFillGradient() {
-      return Array.isArray(this.options.emptyColorFill.colors);
+      return Array.isArray((this.options.emptyColorFill as VeProgressGradient).colors);
     },
     isLoaderColorGradient() {
-      return Array.isArray(this.options.loader.color.colors);
+      return Array.isArray((this.options.loader.color as VeProgressGradient).colors);
     },
     uid() {
       return this.$.uid;
     },
   },
-};
+});
 </script>
 <style lang="scss">
 .ep-svg-container {

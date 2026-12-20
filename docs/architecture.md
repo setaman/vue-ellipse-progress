@@ -6,12 +6,12 @@ change.
 
 ## Entry point
 
-`src/plugin.js` exports the plugin and the component:
+`src/plugin.ts` exports the plugin and the component:
 
 - default export `install(app, name = "ve-progress")`, which registers the component under `name`,
 - named exports `VeProgress` (the component) and `install`.
 
-`src/main.js` and `src/App.vue` are the demo page, not part of the package. Vue is a peer dependency
+`src/main.ts` and `src/App.vue` are the demo page, not part of the package. Vue is a peer dependency
 (`^3`).
 
 ## Component tree
@@ -30,7 +30,7 @@ VueEllipseProgress.vue            root: wrapper, legend, option normalisation
 └── Counter.vue                   animated legend number
 ```
 
-`Circle`, `HalfCircle`, `CircleLoader`, `HalfCircleLoader` and `CircleDot` share `Circle/circleMixin.js`. Radius maths lives in
+`Circle`, `HalfCircle`, `CircleLoader`, `HalfCircleLoader` and `CircleDot` share `Circle/circleMixin.ts`. Radius maths lives in
 `Circle/radiusCalculation.ts`. Props are declared in `components/interface.ts`; string-shorthand props are
 parsed in `components/optionsParser.ts`.
 
@@ -38,8 +38,9 @@ parsed in `components/optionsParser.ts`.
 [ADR 0010](adr/0010-public-type-contract.md)); the runtime prop declarations in `interface.ts` are typed against
 it. `src/keywords.ts` holds the keyword lists of the string props, used by the types and by the validators.
 `components/internal.ts` has the types of the internal data: the options of one circle before and after parsing.
-The plain modules are TypeScript; the components and the mixin are still JavaScript until the next pull request
-of phase 3 ([ADR 0012](adr/0012-typescript-sources-in-place.md)).
+All sources are strict TypeScript, converted in place and without restructuring: the components are still Options
+API (`defineComponent`) and the mixin is a `defineComponent` too ([ADR 0012](adr/0012-typescript-sources-in-place.md)).
+The few places where the v2 structure cannot be typed honestly carry a cast with a `// phase 4:` comment.
 
 ## From props to SVG
 
@@ -106,14 +107,14 @@ the same build adds nothing, while another version brings its own, differently s
 
 Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/0002-vite-plus-toolchain.md)).
 
-- Build: `pnpm build` (`vp pack`, tsdown on Rolldown) compiles `src/plugin.js` with `unplugin-vue` and
+- Build: `pnpm build` (`vp pack`, tsdown on Rolldown) compiles `src/plugin.ts` with `unplugin-vue` and
   `sass-embedded` to one file, `dist/veprogress.js`: ESM, syntax level ES2016, not minified, `vue` is the only
   import ([ADR 0003](adr/0003-package-outputs-and-styles.md)). The styles are folded in by
   `build/inline-styles.ts`.
 - Package entry: `package.json` is `"type": "module"` with an `exports` map; `main`, `module`, `unpkg` and
   `jsdelivr` point to the built file, `sideEffects` lists it because it inserts the styles. There is no `engines`
   field: the library runs in browsers, and contributors' Node version is pinned by `.node-version`.
-- Playground: `pnpm dev` (`vp dev`) serves `index.html`, `src/main.js` and `src/App.vue`. They are not part of the
+- Playground: `pnpm dev` (`vp dev`) serves `index.html`, `src/main.ts` and `src/App.vue`. They are not part of the
   package.
 - Unit tests: `pnpm test`, Vitest 5 with `@vue/test-utils` and happy-dom, the `unit` project in `vite.config.ts`.
   11 spec files in `tests/unit`, helpers in `tests/helper.js`. `expect`, `describe` and `it` come from
@@ -126,8 +127,8 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
   [ADR 0004](adr/0004-typescript-7-and-vue-type-checking.md)) on three configurations: `tsconfig.json` for the
   library sources (ES2016 and DOM, no Node types), `tsconfig.node.json` for `vite.config.ts`, `build/` and
   `tests/helper.js`, and `tests/types/tsconfig.json` for the type tests. The type tests in `tests/types` are
-  compiled, not run: they check that the runtime prop declarations agree with `VeProgressProps` and which values
-  the public types accept and reject.
+  compiled, not run: they check that the runtime prop declarations and the props type of the real component agree
+  with `VeProgressProps`, and which values the public types accept and reject.
 - Format and lint: `pnpm check` (`vp check`) runs Oxfmt and Oxlint with their default configuration
   ([ADR 0008](adr/0008-default-lint-and-format-config.md)); the `fmt` and `lint` blocks of `vite.config.ts` only
   ignore generated and mirrored files and add the `vue` plugin, which lints the `<script>` of `.vue` files (not

@@ -1,5 +1,6 @@
 <template>
   <div id="app">
+    <!-- @vue-expect-error `size` is a number, `size.height` is a mistake of the playground -->
     <div class="ep-test-card" :style="{ maxHeight: size.height + 2000 + 'px' }">
       <div>
         <label for="progress"> Progress </label>
@@ -44,11 +45,12 @@
         <input type="checkbox" v-model="circles[3].loading" />
       </div>-->
       <div style="border: 1px solid red; display: inline-block">
+        <!-- @vue-expect-error `ve-progress` is registered globally by the plugin, the types do not know it yet -->
         <ve-progress
           :progress="progress"
           animation="default 0 0"
           :legend="120"
-          :legend-formatter="({ currentValue }) => `Formatted: ${currentValue}`"
+          :legend-formatter="({ currentValue }: VeProgressCounterTick) => `Formatted: ${currentValue}`"
         >
         </ve-progress>
 
@@ -205,10 +207,12 @@
     </div>
   </div>
 </template>
-<script>
+<script lang="ts">
+import { defineComponent } from "vue";
+import type { VeProgressCounterTick } from "@/types";
 // import { VeProgress } from "@/plugin";
 
-export default {
+export default defineComponent({
   name: "app",
   // components: { VeProgress },
   data: () => ({
@@ -228,7 +232,7 @@ export default {
         color: "blue",
         reverse: false,
       },
-    ],
+    ] as { progress: number; color: string; reverse?: boolean; determinate?: boolean }[],
     determinate: false,
     loading: false,
     noData: false,
@@ -236,7 +240,7 @@ export default {
     timerProgress: 0,
     sec: 0,
     tasksDone: 125,
-    tasksDoneValue: 0,
+    tasksDoneValue: 0 as number | string,
     size: 300,
     emptyColorFill: {
       colors: [
@@ -308,17 +312,17 @@ export default {
     },
   },
   methods: {
-    logStuff(stuff) {
+    logStuff(stuff: unknown) {
       console.log(stuff);
     },
-    formattedPrice(value) {
+    formattedPrice(value: number) {
       console.log(value);
       return new Intl.NumberFormat("de-DE", {
         style: "currency",
         currency: "EUR",
       }).format(value);
     },
-    customFormatter(c) {
+    customFormatter(c: VeProgressCounterTick) {
       // console.log(c);
       const f = "0000";
       const f2 = "00";
@@ -355,9 +359,9 @@ export default {
   },
   mounted() {
     // this.runTimer();
-    console.log("=>customPath", this.$refs.customPath?.getTotalLength());
+    console.log("=>customPath", (this.$refs.customPath as SVGPathElement | undefined)?.getTotalLength());
   },
-};
+});
 </script>
 
 <style lang="scss">

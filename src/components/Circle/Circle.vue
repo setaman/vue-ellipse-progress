@@ -73,12 +73,13 @@
   </g>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from "vue";
 import CircleMixin from "./circleMixin";
 import FadeInTransition from "../FadeInTransition.vue";
 import CircleLoader from "./CircleLoader.vue";
 
-export default {
+export default defineComponent({
   name: "CircleProgress",
   components: { CircleLoader, FadeInTransition },
   mixins: [CircleMixin],
@@ -117,7 +118,7 @@ export default {
       };
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss">

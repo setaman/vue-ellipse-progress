@@ -61,12 +61,13 @@
     </path>
   </g>
 </template>
-<script>
+<script lang="ts">
+import { defineComponent } from "vue";
 import CircleMixin from "./circleMixin";
 import FadeInTransition from "../FadeInTransition.vue";
 import HalfCircleLoader from "./HalfCircleLoader.vue";
 
-export default {
+export default defineComponent({
   name: "HalfCircleProgress",
   components: { HalfCircleLoader, FadeInTransition },
   mixins: [CircleMixin],
@@ -88,14 +89,14 @@ export default {
     },
   },
   methods: {
-    getPosition(radius) {
+    getPosition(radius: number) {
       return this.options.size / 2 - radius;
     },
-    getPath(radius) {
+    getPath(radius: number) {
       return ` M ${this.getPosition(radius)}, ${this.options.size / 2} a ${radius},${radius} 0 1,1 ${radius * 2},0`;
     },
   },
-};
+});
 </script>
 
 <style scoped lang="scss">
