@@ -50,13 +50,13 @@ const base = values.base && existsSync(values.base) ? measure(values.base) : und
 const lines = [
   "### Bundle size",
   "",
-  "Percentages compare with v2.2.0, and with the base branch where one is shown.",
+  "Percentages compare with v2.2.0. The difference to the base branch, where one is shown, is given in bytes.",
   "",
   "| Build | Raw | Gzip | Brotli |",
   "| --- | --- | --- | --- |",
   `| v2.2.0 \`veprogress.umd.min.js\` | ${cells(V2_2_0)} |`,
 ];
-if (base) lines.push(`| base branch \`${values.file}\` | ${cells(base, V2_2_0)} |`);
+if (base) lines.push(`| base branch \`${values.base}\` | ${cells(base, V2_2_0)} |`);
 lines.push(`| this build \`${values.file}\` | ${cells(current, V2_2_0)} |`);
 if (base) {
   lines.push(
