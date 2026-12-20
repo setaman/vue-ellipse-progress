@@ -192,7 +192,8 @@ typed props (ADR 0012).
   "no data" state (the mixin turns it into `0`), other than ADR 0010 says in its context; `legend: 0` shows the
   progress and a loader `opacity: 0` becomes `0.55` (falsy checks); `dash` is applied to the empty line only; the
   colour validator returns the string instead of a boolean; `legendFormatter` output is inserted with `v-html`
-  without sanitising when it looks like markup.
+  without sanitising when it looks like markup. That check (`isHTML`) calls the formatter once with
+  `defaultCounterTick`, not with each tick, so markup returned only for later ticks is shown as text.
 - For PR 3.3: `src/types.ts` imports `src/keywords.ts`, so the declaration build covers three files, not the two
   that ADR 0011 names. The unprefixed helper types in `src/types.ts` (`AnimationType`, `LineCap`, `LineModeType`,
   `LinePositionType`) are not exported by the entry.
