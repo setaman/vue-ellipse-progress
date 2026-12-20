@@ -37,7 +37,7 @@ default, every slot and its scope, the `ep-*` class names and `--ep-*` custom pr
 
 ## Commands
 
-Node 22.22.1, 24.11 or 26 and newer, not 23 or 25 (`.node-version` pins 26, CI runs 24 and 26) and pnpm (pinned by `packageManager`) are required:
+Node 22.22.1, 24.11 or 26 and newer, not 23 or 25 (`.node-version` pins 26, CI uses the same file) and pnpm (pinned by `packageManager`) are required:
 Vite+ does not run on older Node versions.
 
 | Task                       | Command                                                                                                   |
@@ -53,9 +53,8 @@ Vite+ does not run on older Node versions.
 
 CI (`.github/workflows/build-test.yml`) installs through `voidzero-dev/setup-vp` (exact tag, Vite+ and pnpm
 versions come from `package.json`) and runs `pnpm check`, `pnpm test`, `pnpm build`, `pnpm test:dist` and
-`pnpm publint` on Node 24 and 26. Two more jobs never block a pull request: `Bundle size` writes the size
-against v2.2.0 and the base branch into the job summary, and `Vue release candidate` runs tests and build
-against `vue@rc`.
+`pnpm publint` on Node 26 (`.node-version`, ADR 0009). The `Bundle size` job never blocks a pull request: it
+writes the size against v2.2.0 and the base branch into the job summary.
 
 Run `pnpm check`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint` before every PR. Never run
 `pnpm run publish-beta`: the owner publishes. Git hooks live in `.vite-hooks` (installed by `vp config` through

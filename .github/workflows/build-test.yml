@@ -20,23 +20,17 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Node 24 and 26 are the LTS lines that Vite+ supports (ADR 0002). setup-vp installs the Vite+ version
-  # pinned in package.json, and pnpm from `packageManager`. setup-vp is pinned to an exact tag because its
-  # moving `v1` tag is frozen.
+  # Node 26 as in `.node-version` (ADR 0009). setup-vp installs the Vite+ version pinned in package.json, and
+  # pnpm from `packageManager`. setup-vp is pinned to an exact tag because its moving `v1` tag is frozen.
   build-test:
-    name: Build and test (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node: [24, 26]
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: voidzero-dev/setup-vp@v1.23.1
         with:
-          node-version: ${{ matrix.node }}
+          node-version-file: .node-version
           cache: true
           run-install: |
             - args: ['--frozen-lockfile']
@@ -63,7 +57,7 @@ jobs:
           persist-credentials: false
       - uses: voidzero-dev/setup-vp@v1.23.1
         with:
-          node-version: 24
+          node-version-file: .node-version
           cache: true
           run-install: |
             - args: ['--frozen-lockfile']
@@ -96,32 +90,3 @@ jobs:
             fi
           fi
           cat "$GITHUB_STEP_SUMMARY"
-
-  # Early warning for Vue 3.6, which is a release candidate. The library is built and tested against the
-  # latest stable Vue (ADR 0002). A failure here is information and never blocks.
-  vue-rc:
-    name: Vue release candidate (non-blocking)
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: voidzero-dev/setup-vp@v1.23.1
-        with:
-          node-version: 24
-          cache: true
-          # The release candidate packages must not end up in the cache that the other jobs share.
-          cache-save: false
-          run-install: |
-            - args: ['--frozen-lockfile']
-      - name: Use the Vue release candidate
-        run: |
-          pnpm add --save-dev vue@rc --no-lockfile
-          node -p "'vue ' + require('vue/package.json').version"
-      - name: Unit tests
-        run: pnpm test
-      - name: Build
-        run: pnpm build
-      - name: Tests of the built package
-        run: pnpm test:dist
