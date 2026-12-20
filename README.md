@@ -65,7 +65,7 @@ and map `vue` to a browser build with an import map:
 </script>
 ```
 The `veprogress.umd.min.js` file and the `veprogress` global of v2 are gone, see the
-[migration guide](docs/migration/v2-to-v3.md). Pin the version: unversioned URLs follow `latest`.
+[migration guide](https://github.com/setaman/vue-ellipse-progress/blob/dev/docs/migration/v2-to-v3.md). Pin the version: unversioned URLs follow `latest`.
 
 ## Development
 
@@ -75,7 +75,7 @@ documentation is updated, and functionality is verified on the [documentation ](
 Before all that, changes remain in beta.
 
 #### Run for local development
-The project uses [Vite+](https://viteplus.dev) and [pnpm](https://pnpm.io) with Node 22.18 or newer. Execute the following commands to start development locally:
+The project uses [Vite+](https://viteplus.dev) and [pnpm](https://pnpm.io) with Node 22.18+, 24.11+ or 26+. Execute the following commands to start development locally:
 ```
 pnpm install
 pnpm dev

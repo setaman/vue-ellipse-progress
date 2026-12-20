@@ -53,8 +53,11 @@ handle ESM in `node_modules` need to be configured for it.
 ### ES2016 output, no bundled polyfills
 
 v2 bundled Babel output with core-js polyfills. v3 is plain ES2016, the same syntax level as Vue 3's own browser
-builds, and ships no polyfills (the build went from 37.5 kB to about 11.7 kB gzip). Browsers that run Vue 3 are
-not affected.
+builds, and ships no polyfills (the build went from 37.5 kB to about 11.7 kB gzip). The CSS also no longer
+carries vendor prefixes such as `-webkit-transform` and `-webkit-keyframes` that v2 added through Autoprefixer.
+Browsers that run Vue 3 are not affected.
+
+The built file can now also be loaded on the server without a DOM (v2 threw `document is not defined`).
 
 ### Deep imports into `dist`
 

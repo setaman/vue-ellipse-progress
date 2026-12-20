@@ -88,9 +88,10 @@ Styles are SCSS blocks in the single-file components: `CircleContainer.vue` is u
 imported anywhere; it is a stale duplicate of the keyframes.
 
 The build extracts the CSS and `build/inline-styles.ts` folds it back into the entry chunk of
-`dist/veprogress.js`. When the module is evaluated in a browser it inserts one `<style id="vue-ellipse-progress-css">`
-element into `document.head`, unless that element exists already. Without a `document` (server rendering) it does
-nothing. So there is no CSS file to import ([ADR 0003](adr/0003-package-outputs-and-styles.md)).
+`dist/veprogress.js`. When the module is evaluated in a browser it inserts one `<style data-vep-css="<hash>">`
+element into `document.head`, unless an element with the same hash of the CSS exists already (so a second copy of
+the same build adds nothing, while another version brings its own, differently scoped styles). Without a
+`document` (server rendering) it does nothing. The attribute is an implementation detail, not public API. So there is no CSS file to import ([ADR 0003](adr/0003-package-outputs-and-styles.md)).
 
 ## Build, tests and tooling
 
@@ -109,8 +110,9 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
   11 spec files in `tests/unit`, helpers in `tests/helper.js`. `expect`, `describe` and `it` come from
   `vite-plus/test`.
 - Tests of the built package: `pnpm test:dist` (the `dist` project, run after `pnpm build`). `tests/dist` loads
-  `dist/veprogress.js` and checks the exports, that the styles are inserted exactly once without a CSS import,
-  server rendering without a DOM, and the package metadata. `pnpm publint` lints the package.
+  `dist/veprogress.js` and checks the exports, that the styles are inserted exactly once without a CSS import
+  (and match the components' scope ids), server rendering without a DOM, resolution through the `exports` map in
+  Node, closed deep imports and the package metadata. `pnpm publint` lints the package.
 - Lint: ESLint 7 and Prettier (`pnpm lint`) until PR 2.2 replaces them with Oxlint and Oxfmt
   ([ADR 0005](adr/0005-oxlint-and-oxfmt.md)). Husky runs lint and commitlint through pnpm.
 

@@ -20,7 +20,7 @@
     "publint": "publint",
     "changelog": "auto-changelog --template changelog-template.hbs",
     "prepare": "husky",
-    "publish-beta": "pnpm run lint && pnpm run test && pnpm run build && pnpm run test:dist && pnpm publish --tag beta"
+    "publish-beta": "pnpm run lint && pnpm run test && pnpm run build && pnpm run test:dist && pnpm run publint && pnpm publish --tag beta"
   },
   "main": "./dist/veprogress.js",
   "module": "./dist/veprogress.js",

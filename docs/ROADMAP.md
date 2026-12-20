@@ -57,7 +57,7 @@ comes before 2.2, so the reformatting commit does not collide with the build cha
 | Question | Needed by | Note |
 | --- | --- | --- |
 | Lowest supported Vue 3 version. v2 declares `vue: ^3` | Owner decision | Measured in PR 2.1 against the built file: it works with Vue 3.2.0 to 3.5.48 (client mount and server rendering) and fails at import on 3.0.11 and 3.1.5, because the compiled templates import `createElementBlock` and `createElementVNode`, added in Vue 3.2.0. The v2.2.0 file imports the same helpers, so v2 never worked on 3.0 and 3.1 either. Recommendation: declare `^3.2.0` as the peer range, which only states the truth, but raising a peer range counts as a break and needs approval. Not changed in PR 2.1 |
-| How users switch off the automatic style insertion when they load `style.css` themselves | Before the `style.css` export lands | PR 2.1 inserts the styles automatically (one `<style id="vue-ellipse-progress-css">` in `document.head`, skipped without a `document`) and does not export `style.css` yet. Option to decide with the export: users who load the CSS themselves add an element with that id before the library loads, because the insertion skips when the id exists, which needs no new API. A CSP-strict setup also needs the file, so the export and the switch land together |
+| How users switch off the automatic style insertion when they load `style.css` themselves | Before the `style.css` export lands | PR 2.1 inserts the styles automatically (one `<style data-vep-css="<hash>">` in `document.head`, skipped without a `document`) and does not export `style.css` yet, see Deferred. The attribute is not public API. The switch needs a deliberate design, for example a documented marker element, and an owner decision, because it becomes public API |
 | Quality of declarations generated through the Vue content mapper (internal `__VLS_*` types in the output) | Phase 3 | Decides between the mapper and the `vue-tsc` fallback for declarations (ADR 0004) |
 | Runtime prop definitions and validators next to typed props. v2 prints dev warnings from validators, and type-only `defineProps` would drop them | Phase 3 | Part of the public behaviour |
 | Real-browser tests for the CSS animations (Vitest browser mode with Playwright) | Phase 4 | The DOM emulation cannot observe animations |
@@ -71,6 +71,8 @@ comes before 2.2, so the reformatting commit does not collide with the build cha
 | Type check and type-aware lint rules inside `vp check` | Vite+ 1.11 cannot run content mappers in its lint path | When Vite+ supports it |
 | Vue template linting | Oxlint lints only the `<script>` blocks of `.vue` files | When Oxlint supports templates |
 | Vue 3.6 (Vapor mode) | Pre-release (rc.20) | When 3.6 is stable |
+| `./style.css` export (ADR 0003, point 3) | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it | With the style switch-off decision, phase 2 or 3 |
+| Bundle size report in CI (ADR 0003, point 6) | PR 2.1 reports the size in its description; the CI step belongs to the CI rework | PR 2.3 |
 | `tsrs` as the compiler | First stable release on 2026-12-18 | With the `vp check` item above |
 
 ## Findings outside the current scope

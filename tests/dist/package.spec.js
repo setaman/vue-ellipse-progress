@@ -9,7 +9,7 @@ import { mount } from "@vue/test-utils";
 const root = process.cwd(); // `vp test` runs from the package root
 const distFile = resolve(root, "dist/veprogress.js");
 const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
-const STYLE_ID = "vue-ellipse-progress-css";
+const STYLE_SELECTOR = "style[data-vep-css]";
 
 const loadBuilt = () => import(/* @vite-ignore */ distFile);
 // A query string makes the runtime evaluate the module again, like a second copy of the library on the page.
@@ -61,17 +61,35 @@ describe("built package", () => {
   describe("styles", () => {
     it("inserts the styles into document.head without a CSS import", async () => {
       await loadBuilt();
-      const style = document.head.querySelector(`style#${STYLE_ID}`);
+      const style = document.head.querySelector(STYLE_SELECTOR);
       expect(style).not.toBeNull();
       expect(style.textContent).toContain(".ep-svg-container");
       expect(style.textContent).toContain("@keyframes");
+    });
+
+    it("inserts styles whose scope id matches the components", async () => {
+      const { VeProgress } = await loadBuilt();
+      const style = document.head.querySelector(STYLE_SELECTOR);
+      expect(VeProgress.__scopeId).toMatch(/^data-v-/);
+      expect(style.textContent).toContain(`[${VeProgress.__scopeId}]`);
+    });
+
+    it("inserts the styles of another build next to them (versions side by side)", async () => {
+      await loadBuilt();
+      const other = document.createElement("style");
+      other.setAttribute("data-vep-css", "another-version");
+      document.head.appendChild(other);
+      await loadBuiltAgain();
+      // the copy of this build finds its own hash and adds nothing, the foreign element stays
+      expect(document.querySelectorAll(STYLE_SELECTOR)).toHaveLength(2);
+      other.remove();
     });
 
     it("inserts the styles exactly once, also when the module is evaluated again", async () => {
       await loadBuilt();
       await loadBuiltAgain();
       await loadBuiltAgain();
-      expect(document.querySelectorAll(`style#${STYLE_ID}`)).toHaveLength(1);
+      expect(document.querySelectorAll(STYLE_SELECTOR)).toHaveLength(1);
     });
 
     it("does not insert more styles when more apps mount the component", async () => {
@@ -79,7 +97,7 @@ describe("built package", () => {
       for (let i = 0; i < 3; i++) {
         mount({ template: '<ve-progress :progress="10" />' }, { global: { plugins: [install] } });
       }
-      expect(document.querySelectorAll(`style#${STYLE_ID}`)).toHaveLength(1);
+      expect(document.querySelectorAll(STYLE_SELECTOR)).toHaveLength(1);
     });
   });
 
@@ -110,8 +128,13 @@ describe("built package", () => {
 
     it("imports only vue at runtime", () => {
       const code = readFileSync(distFile, "utf8");
-      const imports = [...code.matchAll(/^import .* from "([^"]+)"/gm)].map((m) => m[1]);
-      expect([...new Set(imports)]).toEqual(["vue"]);
+      // static imports (also side-effect and multi-line ones), re-exports and dynamic imports
+      const specifiers = [
+        ...code.matchAll(/\b(?:import|export)\b[^"'`;]*?\bfrom\s*["']([^"']+)["']/g),
+        ...code.matchAll(/\bimport\s*["']([^"']+)["']/g),
+        ...code.matchAll(/\bimport\s*\(\s*["'`]([^"'`]+)["'`]/g),
+      ].map((m) => m[1]);
+      expect([...new Set(specifiers)]).toEqual(["vue"]);
     });
   });
 });

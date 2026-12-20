@@ -37,7 +37,7 @@ default, every slot and its scope, the `ep-*` class names and `--ep-*` custom pr
 
 ## Commands
 
-Node 22.18 or newer (`.node-version` pins 26, CI runs 24) and pnpm (pinned by `packageManager`) are required:
+Node 22.18, 24.11 or 26 and newer, not 23 or 25 (`.node-version` pins 26, CI runs 24) and pnpm (pinned by `packageManager`) are required:
 Vite+ does not run on older Node versions.
 
 | Task | Command |
