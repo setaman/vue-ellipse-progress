@@ -8,13 +8,13 @@ integrated on `dev`.
 
 ## Phases
 
-| #   | Phase                                                                              | Status                                                    |
-| --- | ---------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                |
-| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | In progress: PR 2.1 (#302) merged 2026-12-20, PR 2.2 open |
-| 3   | TypeScript and public types                                                        | Not started                                               |
-| 4   | Props and reactivity redesign                                                      | Not started                                               |
-| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                               |
+| #   | Phase                                                                              | Status                                                                   |
+| --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                               |
+| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | In progress: PR 2.1 (#302) and 2.2 (#303) merged 2026-12-20, PR 2.3 open |
+| 3   | TypeScript and public types                                                        | Not started                                                              |
+| 4   | Props and reactivity redesign                                                      | Not started                                                              |
+| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                              |
 
 Each phase has a research step (ADRs in status Proposed, a plan) and an implementation step (small pull
 requests against `dev`, each leaving checks green). A phase starts after the previous one is approved.
@@ -103,9 +103,8 @@ comes before 2.2, so the reformatting commit does not collide with the build cha
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | Type check and type-aware lint rules inside `vp check` | Vite+ 1.11 cannot run content mappers in its lint path                                   | When Vite+ supports it                           |
 | Vue template linting                                   | Oxlint lints only the `<script>` blocks of `.vue` files                                  | When Oxlint supports templates                   |
-| Vue 3.6 (Vapor mode)                                   | Pre-release (rc.20)                                                                      | When 3.6 is stable                               |
+| Vue 3.6 (Vapor mode)                                   | Pre-release (rc.20); the non-blocking CI job `vue-rc` already runs the tests against it  | When 3.6 is stable                               |
 | `./style.css` export (ADR 0003, point 3)               | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it | With the style switch-off decision, phase 2 or 3 |
-| Bundle size report in CI (ADR 0003, point 6)           | PR 2.1 reports the size in its description; the CI step belongs to the CI rework         | PR 2.3                                           |
 | `tsrs` as the compiler                                 | First stable release on 2026-12-18                                                       | With the `vp check` item above                   |
 
 ## Findings outside the current scope
@@ -120,4 +119,10 @@ comes before 2.2, so the reformatting commit does not collide with the build cha
   types must keep it optional unless a break is approved (phase 3).
 - The `circle-progress` slot (experimental in 2.2.0) exposes the internal parsed options object. Its
   contract has to be decided before the internals are redesigned (phase 4).
-- The README build badge points to a workflow file that does not exist (`build.yml`).
+- The README build badge pointed to a workflow file that does not exist (`build.yml`). Fixed in PR 2.3, it points
+  to `build-test.yml` now.
+- `.github/workflows/stale.yml` uses `actions/stale@v3`, a version from 2020 that runs on a retired Node runtime.
+  Not touched in the CI rework, which is about the build and test workflow.
+- The CI job names changed in PR 2.3 (`Build and test (Node 24)` and `(Node 26)` instead of `build-test`). If the
+  owner has required status checks on `dev`, they need to be updated. The agent environment cannot read the
+  branch protection settings.

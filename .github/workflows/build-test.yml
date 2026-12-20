@@ -12,21 +12,34 @@ on:
       - dev
       - v2-dev
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Node 24 and 26 are the LTS lines that Vite+ supports (ADR 0002). setup-vp installs the Vite+ version
+  # pinned in package.json, and pnpm from `packageManager`. setup-vp is pinned to an exact tag because its
+  # moving `v1` tag is frozen.
   build-test:
+    name: Build and test (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [24, 26]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      # pnpm is pinned by the `packageManager` field in package.json
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v4
+      - uses: voidzero-dev/setup-vp@v1.23.1
         with:
-          node-version: 24
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          node-version: ${{ matrix.node }}
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
       - name: Format and lint
         run: pnpm check
       - name: Unit tests
@@ -37,3 +50,72 @@ jobs:
         run: pnpm test:dist
       - name: Check the package
         run: pnpm publint
+
+  # Reports the size of the built file against v2.2.0 and, on pull requests, against the base branch.
+  # It only reports, so a pull request is never blocked by it.
+  size:
+    name: Bundle size
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version: 24
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
+      - name: Build
+        run: pnpm build
+      - name: Check out the base branch
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.base_ref }}
+          path: base
+          persist-credentials: false
+      # The base can be a branch without this setup (a v2 branch), then there is nothing to compare with.
+      - name: Build the base branch
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        working-directory: base
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm build
+      - name: Report the size
+        run: |
+          base_file=base/dist/veprogress.js
+          if [ -f "$base_file" ]; then
+            node build/size-report.ts --base "$base_file" >> "$GITHUB_STEP_SUMMARY"
+          else
+            node build/size-report.ts >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cat "$GITHUB_STEP_SUMMARY"
+
+  # Early warning for Vue 3.6, which is a release candidate. The library is built and tested against the
+  # latest stable Vue (ADR 0002). A failure here is information and never blocks.
+  vue-rc:
+    name: Vue release candidate (non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version: 24
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
+      - name: Use the Vue release candidate
+        run: |
+          pnpm add --save-dev vue@rc --no-lockfile
+          node -p "'vue ' + require('vue/package.json').version"
+      - name: Unit tests
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+      - name: Tests of the built package
+        run: pnpm test:dist
