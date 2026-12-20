@@ -89,8 +89,7 @@ comes before 2.2, so the reformatting commit does not collide with the build cha
 
 | Question | Needed by | Note |
 | --- | --- | --- |
-| Lowest supported Vue 3 version. v2 declares `vue: ^3`. SFCs compiled with Vue 3.5 may call runtime helpers that early 3.x versions lack | Phase 2, PR 2.1 | Measure by running the built files against older Vue versions. Raising the peer range is a breaking change and needs approval |
-| How users switch off the automatic style insertion when they load `style.css` themselves | Phase 2, PR 2.1 | ADR 0003, point 3 |
+| How users switch off the automatic style insertion when they load `style.css` themselves | Before the `style.css` export lands | PR 2.1 inserts the styles automatically (one `<style data-vep-css="<hash>">` in `document.head`, skipped without a `document`) and does not export `style.css` yet, see Deferred. The attribute is not public API. The switch needs a deliberate design, for example a documented marker element, and an owner decision, because it becomes public API |
 | Quality of declarations generated through the Vue content mapper (internal `__VLS_*` types in the output) | Phase 3 | Decides between the mapper and the `vue-tsc` fallback for declarations (ADR 0004) |
 | Runtime prop definitions and validators next to typed props. v2 prints dev warnings from validators, and type-only `defineProps` would drop them | Phase 3 | Part of the public behaviour |
 | Real-browser tests for the CSS animations (Vitest browser mode with Playwright) | Phase 4 | The DOM emulation cannot observe animations |
@@ -104,6 +103,8 @@ comes before 2.2, so the reformatting commit does not collide with the build cha
 | Type check and type-aware lint rules inside `vp check` | Vite+ 1.11 cannot run content mappers in its lint path | When Vite+ supports it |
 | Vue template linting | Oxlint lints only the `<script>` blocks of `.vue` files | When Oxlint supports templates |
 | Vue 3.6 (Vapor mode) | Pre-release (rc.20) | When 3.6 is stable |
+| `./style.css` export (ADR 0003, point 3) | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it | With the style switch-off decision, phase 2 or 3 |
+| Bundle size report in CI (ADR 0003, point 6) | PR 2.1 reports the size in its description; the CI step belongs to the CI rework | PR 2.3 |
 | `tsrs` as the compiler | First stable release on 2026-12-18 | With the `vp check` item above |
 
 ## Findings outside the current scope

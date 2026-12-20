@@ -19,7 +19,7 @@ default, every slot and its scope, the `ep-*` class names and `--ep-*` custom pr
 - Do not change public API without the owner's explicit approval. A change needs an ADR, an "API impact" section in the
   PR, an entry in `docs/migration/v2-to-v3.md` and a `!` or `BREAKING CHANGE:` marker in the commit.
 - A replaced API keeps working, gets `@deprecated` JSDoc and a dev-only console warning.
-- Never publish to npm (do not run `npm run publish-beta`), create tags or releases. The owner releases and merges.
+- Never publish to npm (do not run `pnpm run publish-beta`), create tags or releases. The owner releases and merges.
 - The library has no runtime dependencies. `vue` is the only peer dependency.
 
 ## Workflow
@@ -35,21 +35,24 @@ default, every slot and its scope, the `ep-*` class names and `--ep-*` custom pr
 - A new dev dependency needs a one-line justification in the PR.
 - Check versions of tools against npm, never from memory.
 
-## Commands (current, v2 tooling)
+## Commands
 
-Node 22.18 or newer (Node 24 in CI) is required: Vite+ does not run on older versions.
-
-The tooling is being replaced in phases 1 and 2. Until then:
+Node 22.18, 24.11 or 26 and newer, not 23 or 25 (`.node-version` pins 26, CI runs 24) and pnpm (pinned by `packageManager`) are required:
+Vite+ does not run on older Node versions.
 
 | Task | Command |
 | --- | --- |
-| Install | `npm ci` |
-| Dev server (demo) | `npm run serve` |
-| Lint | `npm run lint` |
-| Unit tests | `npm run test` (Vitest via Vite+, `vp test run`); watch mode: `npx vp test` |
-| Build | `npm run build` |
+| Install | `pnpm install` (CI: `pnpm install --frozen-lockfile`) |
+| Dev server (playground) | `pnpm dev` |
+| Lint | `pnpm lint` (ESLint 7 and Prettier until PR 2.2); fix: `pnpm lint:fix` |
+| Unit tests | `pnpm test` (Vitest through Vite+); watch mode: `pnpm exec vp test --project unit` |
+| Build | `pnpm build` (`vp pack` writes `dist/veprogress.js`) |
+| Tests of the built package | `pnpm build && pnpm test:dist` |
+| Package lint | `pnpm publint` (after `pnpm build`) |
 
-The commands change with the tooling PRs of phases 1 and 2; update this table in the same PR.
+Run `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint` before every PR. Never run
+`pnpm run publish-beta`: the owner publishes. The commands change with the tooling PRs of phase 2; update this
+table in the same PR.
 
 ## Agent skills
 
