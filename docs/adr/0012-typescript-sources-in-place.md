@@ -28,7 +28,7 @@ workaround (ADR 0004).
    edited. Each pull request reports the size of the built file.
 2. The runtime prop declarations stay (`type`, `default`, `validator` per prop, in `interface.ts`), with
    `PropType` annotations taken from `src/types.ts` ([ADR 0010](0010-public-type-contract.md)). Validators and
-   their warnings behave as in v2. Type-only `defineProps` is not used.
+   their warnings behave as in v2. Type-only `defineProps` is not used in this phase.
 3. Internal data gets named types where phase 4 needs them anyway: the parsed options object, the parser
    results and the radius functions. Where the v2 structure cannot be typed without restructuring (the mixin
    reading `circumference` from its consumers, the two shapes of `options` in the loaders), a marked escape
@@ -57,8 +57,9 @@ workaround (ADR 0004).
   annotations.
 - "Strict TypeScript everywhere" holds for the shipped code at the end of phase 3, with the listed escapes,
   and without them at the end of phase 4.
-- The redesign in phase 4 may replace the runtime prop objects, but it has to keep the validators' warnings or
-  get a break approved.
+- This is a decision for phase 3 only. Phase 4 moves the components to `<script setup>` and the Composition
+  API. `defineProps` also takes the runtime declarations, so the validators can stay; replacing them with
+  type-only props needs another way to keep their warnings, or an approved break.
 
 ## Alternatives considered
 
