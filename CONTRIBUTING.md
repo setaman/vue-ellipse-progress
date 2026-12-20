@@ -17,6 +17,7 @@ However, before you submit your pull request consider the following guidelines:
 - Your commit messages must follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification.
 - Follow the [Airbnb JavaScript Style Guide](https://github.com/airbnb/javascript). Always run `npm run lint` to 
 check for possible code style problems. 
+- Use Node 22.18 or newer (the test runner, Vite+, does not run on older versions).
 - Run the full unit test suite before submitting and make sure all tests pass.
 - If the PR introduces a new feature or fixes an issue, please add/update/extend the appropriate test case. Also, make sure to update
  the documentation.

@@ -1,9 +1,9 @@
-import { expect } from "chai";
+import { describe, it, expect } from "vite-plus/test";
 import CircleContainer from "@/components/Circle/CircleContainer.vue";
 import Circle from "@/components/Circle/Circle.vue";
 import CircleDot from "@/components/Circle/CircleDot.vue";
 import { dotParser } from "@/components/optionsParser";
-import { factory, parseRawOptions } from "@/../tests/helper";
+import { factory, parseRawOptions, wait } from "@/../tests/helper";
 
 const localFactory = (props = {}, container = CircleContainer) => factory({ container, props: parseRawOptions(props) });
 
@@ -17,15 +17,13 @@ describe("#dot", () => {
     expect(localFactory().findComponent(CircleDot).exists()).to.be.false;
   });
 
-  it(`calculates and applies correct rotation of the dot container depending on progress`, (done) => {
+  it(`calculates and applies correct rotation of the dot container depending on progress`, async () => {
     const wrapper = localFactory({ progress, dot: 5, animation: "default 0 0" });
     const circleDotWrapper = wrapper.findComponent(CircleDot);
     const rotationStart = wrapper.props("options").angle + 90;
     const rotation = rotationStart + (progress * 360) / 100;
-    setTimeout(() => {
-      expect(circleDotWrapper.element.style.transform).to.equal(`rotate(${rotation}deg)`);
-      done();
-    }, 0);
+    await wait(0);
+    expect(circleDotWrapper.element.style.transform).to.equal(`rotate(${rotation}deg)`);
   });
 
   it(`applies correct initial rotation of the dot container`, async () => {

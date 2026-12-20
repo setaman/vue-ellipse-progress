@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { describe, it, expect } from "vite-plus/test";
 import { mount } from "@vue/test-utils";
 import VueEllipseProgress from "@/components/VueEllipseProgress.vue";
 import CircleContainer from "@/components/Circle/CircleContainer.vue";
@@ -86,7 +86,7 @@ describe("[ EllipseProgressContainer.vue ]", () => {
     });
 
     it("applies height to the style attribute", () => {
-      // anything we can test about it as jsdom does not render actual layout
+      // anything we can test about it as happy-dom does not render actual layout
       expect(legendWrapper.element.style).to.be.an("object").that.have.property("height");
     });
 
@@ -167,11 +167,9 @@ describe("[ EllipseProgressContainer.vue ]", () => {
 
       it("renders provided slot", () => expect(wrapper.find("#my-formatter-slot").exists()).to.be.true);
 
-      it("renders via provided slot formatted value", (done) => {
-        setTimeout(() => {
-          expect(wrapper.html()).to.contain("Formatted 35");
-          done();
-        }, 100);
+      it("renders via provided slot formatted value", async () => {
+        await wait(100);
+        expect(wrapper.html()).to.contain("Formatted 35");
       });
     });
     describe("#circle-progress", () => {
@@ -275,11 +273,9 @@ describe("[ EllipseProgressContainer.vue ]", () => {
       it("renders the formatter returned HTML", () => {
         expect(counterWrapper.find(".my-custom-format").exists()).to.be.true;
       });
-      it("renders the formatter HTML return value ", (done) => {
-        setTimeout(() => {
-          expect(counterWrapper.find(".my-custom-format").element.textContent).to.equal("Formatted 50");
-          done();
-        }, 50);
+      it("renders the formatter HTML return value ", async () => {
+        await wait(50);
+        expect(counterWrapper.find(".my-custom-format").element.textContent).to.equal("Formatted 50");
       });
     });
   });

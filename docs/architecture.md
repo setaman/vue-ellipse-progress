@@ -92,8 +92,9 @@ no CSS file to import.
 
 - Build: `vue-cli-service build --target lib --formats umd-min --name veprogress ./src/plugin.js` writes
   `dist/veprogress.umd.min.js`.
-- Tests: Mocha and Chai through `vue-cli-service test:unit`, with `@vue/test-utils` and jsdom. 11 spec files
-  in `tests/unit`, helpers in `tests/helper.js`.
+- Tests: Vitest 5 through Vite+ (`vp test run`), with `@vue/test-utils` and happy-dom, configured in
+  `vite.config.mts`. 11 spec files in `tests/unit`, helpers in `tests/helper.js`. `expect`, `describe` and `it`
+  are imported from `vite-plus/test`.
 - Lint: ESLint 7 and Prettier through `vue-cli-service lint`.
 
 The target stack replaces all of this, see [ROADMAP.md](ROADMAP.md) and the [ADRs](adr/README.md).

@@ -19,14 +19,6 @@ module.exports = {
     "vue/multi-word-component-names": 0,
     "no-promise-executor-return": 0,
   },
-  overrides: [
-    {
-      files: ["**/__tests__/*.{j,t}s?(x)", "**/tests/unit/**/*.spec.{j,t}s?(x)"],
-      env: {
-        mocha: true,
-      },
-    },
-  ],
   parserOptions: {
     parser: "@babel/eslint-parser",
   },

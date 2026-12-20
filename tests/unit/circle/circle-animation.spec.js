@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { describe, it, expect } from "vite-plus/test";
 import Circle from "@/components/Circle/Circle.vue";
 import HalfCircle from "@/components/Circle/HalfCircle.vue";
 import CircleContainer from "@/components/Circle/CircleContainer.vue";
@@ -93,17 +93,15 @@ const animationDelayTests = (container, circleClass, prefix = "circle | ") => {
     expect(wrapper.vm.strokeDashOffset).to.equal(circumference);
     expect(circleProgressWrapper.element.style.strokeDashoffset).to.equal(`${circumference}`);
   });
-  it(`${prefix} applies the progress after delay`, (done) => {
+  it(`${prefix} applies the progress after delay`, async () => {
     const wrapper = localFactory(
       { progress, size, thickness, emptyThickness: thickness, animation: "rs 500 100" },
       container
     );
     const circleProgressWrapper = wrapper.find(circleClass);
-    setTimeout(() => {
-      expect(wrapper.vm.strokeDashOffset).to.equal(expectedOffset);
-      expect(circleProgressWrapper.element.style.strokeDashoffset).to.equal(`${expectedOffset}`);
-      done();
-    }, 150);
+    await wait(150);
+    expect(wrapper.vm.strokeDashOffset).to.equal(expectedOffset);
+    expect(circleProgressWrapper.element.style.strokeDashoffset).to.equal(`${expectedOffset}`);
   });
 };
 
@@ -115,11 +113,9 @@ describe("#animation", () => {
     animationTypeTests(Circle, "circle.ep-circle--progress");
     animationTypeTests(HalfCircle, "path.ep-half-circle--progress", "half circle |");
 
-    it("circle dot | applies animation class correctly", (done) => {
-      setTimeout(() => {
-        expect(circleDotWrapper.classes()).to.be.an("array").that.includes("animation__rs");
-        done();
-      }, 5);
+    it("circle dot | applies animation class correctly", async () => {
+      await wait(5);
+      expect(circleDotWrapper.classes()).to.be.an("array").that.includes("animation__rs");
     });
     it("circle dot | adds additional 10% animation duration for @bounce type", () => {
       const expectedDuration = 500 + 500 * (10 / 100);
@@ -165,12 +161,10 @@ describe("#animation", () => {
           .transform
       ).to.equal(`rotate(${startRotation}deg)`);
     });
-    it(`circle dot | applies rotation after delay`, (done) => {
+    it(`circle dot | applies rotation after delay`, async () => {
       const endRotation = startRotation + (progress * 360) / 100;
-      setTimeout(() => {
-        expect(cdWrapper.element.style.transform).to.equal(`rotate(${endRotation}deg)`);
-        done();
-      }, 50);
+      await wait(50);
+      expect(cdWrapper.element.style.transform).to.equal(`rotate(${endRotation}deg)`);
     });
   });
 });
