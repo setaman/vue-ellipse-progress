@@ -12,3 +12,4 @@ Decision, Consequences and Alternatives considered. An accepted ADR is not edite
 | [0005](0005-oxlint-and-oxfmt.md)                       | Linting and formatting with Oxlint and Oxfmt                           | Accepted |
 | [0006](0006-versioning-and-release-channels.md)        | Versioning and release channels                                        | Accepted |
 | [0007](0007-minimum-vue-version-and-closed-package.md) | Minimum Vue version 3.2 and a closed package                           | Accepted |
+| [0008](0008-default-lint-and-format-config.md)         | Default lint and format configuration                                  | Accepted |

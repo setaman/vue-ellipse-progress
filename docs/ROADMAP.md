@@ -110,18 +110,10 @@ comes before 2.2, so the reformatting commit does not collide with the build cha
 
 ## Findings outside the current scope
 
-- PR 2.2: Oxfmt does not format Markdown here (it pads every table row to the widest cell, so each edit of a
-  table touches all its rows) nor `src/App.vue` (never formatted in v2). `tests/unit` is not linted (v2 did not lint
-  tests either; the Vitest plugin objects to the Chai-style assertions of the ported suite). Revisit both
-  when the tests are modernised. The `eslint` entries in `.codeclimate.yml` and `.coderabbit.yaml` are stale now;
-  they belong to external services the owner configures.
-- PR 2.2, rules of the v2 ESLint config that Oxlint cannot enforce (ADR 0005, decision 2): `no-unused-vars` in
-  `.vue` files (Oxlint skips the rule there; it works in `.js`), the script-level `vue/no-mutating-props`,
-  `vue/no-ref-as-operand`, `vue/no-setup-props-destructure`, `vue/require-valid-default-prop`,
-  `vue/no-deprecated-dollar-listeners-api` and `vue/no-deprecated-dollar-scopedslots-api`, and every template
-  rule of `vue3-essential`. Mutating props is the one that matters for the phase 4 rewrite. `no-delete-var` and
-  `no-with` need no rule: they are syntax errors in modules. Warnings (for example `no-console`) do not fail
-  `vp check`, as in v2 outside production.
+- PR 2.2: `vp check` reports 28 warnings, all Chai-style assertions in `tests/unit` (`expect(x).to.be.true`
+  counts as an unused expression). They go away when the ported tests are modernised (ADR 0008). The `eslint`
+  entries in `.codeclimate.yml` and `.coderabbit.yaml` are stale now; they belong to external services the owner
+  configures. Rules of the v2 ESLint config that Oxlint cannot enforce are listed in ADR 0008.
 - The CI workflow runs only when `src/**` changes, so changes to tests, config or dependencies are not
   checked. Fixed in PR 1.2.
 - The `progress` prop is declared with `require` instead of `required`, so it is optional at runtime. v3

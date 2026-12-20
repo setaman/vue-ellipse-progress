@@ -114,11 +114,10 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
   `dist/veprogress.js` and checks the exports, that the styles are inserted exactly once without a CSS import
   (and match the components' scope ids), server rendering without a DOM, resolution through the `exports` map in
   Node, closed deep imports and the package metadata. `pnpm publint` lints the package.
-- Format and lint: `pnpm check` (`vp check`) runs Oxfmt and Oxlint, configured in the `fmt` and `lint` blocks of
-  `vite.config.ts` ([ADR 0005](adr/0005-oxlint-and-oxfmt.md)). Oxfmt formats code, JSON, YAML, HTML and SCSS with
-  Prettier 2's style (120 columns, double quotes, ES5 trailing commas); Markdown and the playground
-  `src/App.vue` are not formatted. Oxlint lints scripts only, not Vue templates; `tests/unit` (the ported v2
-  suite) and `src/App.vue` are not linted, as in v2. `pnpm lint` and `pnpm fmt` run one tool each.
+- Format and lint: `pnpm check` (`vp check`) runs Oxfmt and Oxlint with their default configuration
+  ([ADR 0008](adr/0008-default-lint-and-format-config.md)); the `fmt` and `lint` blocks of `vite.config.ts` only
+  ignore generated and mirrored files and add the `vue` plugin, which lints the `<script>` of `.vue` files (not
+  the templates). Warnings do not fail the check. `pnpm lint` and `pnpm fmt` run one tool each.
 - Git hooks: `vp config` (the `prepare` script) installs the dispatcher for `.vite-hooks`. `pre-commit` runs
   `vp staged` (`vp check --fix` on staged files, the `staged` block of `vite.config.ts`), `commit-msg` runs
   commitlint (`commitlint.config.cjs`).
