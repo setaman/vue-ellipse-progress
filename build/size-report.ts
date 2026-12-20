@@ -11,8 +11,8 @@ import { parseArgs } from "node:util";
 type Size = { raw: number; gzip: number; brotli: number };
 
 // dist/veprogress.umd.min.js of vue-ellipse-progress@2.2.0 from npm: the whole file, polyfills and CSS included.
-// gzip level 9, brotli default quality.
-const V2_2_0: Size = { raw: 128_922, gzip: 37_304, brotli: 33_265 };
+// gzip level 9 as `gzipSync` computes it, brotli default quality.
+const V2_2_0: Size = { raw: 128_922, gzip: 37_321, brotli: 33_265 };
 
 const measure = (file: string): Size => {
   const content = readFileSync(file);

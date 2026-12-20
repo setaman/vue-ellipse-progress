@@ -99,13 +99,13 @@ comes before 2.2, so the reformatting commit does not collide with the build cha
 
 ## Deferred
 
-| Item                                                   | Why                                                                                      | Revisit                                          |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Type check and type-aware lint rules inside `vp check` | Vite+ 1.11 cannot run content mappers in its lint path                                   | When Vite+ supports it                           |
-| Vue template linting                                   | Oxlint lints only the `<script>` blocks of `.vue` files                                  | When Oxlint supports templates                   |
-| Vue 3.6 (Vapor mode)                                   | Pre-release (rc.20); the non-blocking CI job `vue-rc` already runs the tests against it  | When 3.6 is stable                               |
-| `./style.css` export (ADR 0003, point 3)               | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it | With the style switch-off decision, phase 2 or 3 |
-| `tsrs` as the compiler                                 | First stable release on 2026-12-18                                                       | With the `vp check` item above                   |
+| Item                                                   | Why                                                                                      | Revisit                                                                      |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Type check and type-aware lint rules inside `vp check` | Vite+ 1.11 cannot run content mappers in its lint path                                   | When Vite+ supports it                                                       |
+| Vue template linting                                   | Oxlint lints only the `<script>` blocks of `.vue` files                                  | When Oxlint supports templates                                               |
+| Vue 3.6 (Vapor mode)                                   | Pre-release (rc.20); the non-blocking CI job `vue-rc` already runs the tests against it  | When 3.6 is stable (then remove the `vue-rc` job: the `rc` tag stops moving) |
+| `./style.css` export (ADR 0003, point 3)               | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it | With the style switch-off decision, phase 2 or 3                             |
+| `tsrs` as the compiler                                 | First stable release on 2026-12-18                                                       | With the `vp check` item above                                               |
 
 ## Findings outside the current scope
 

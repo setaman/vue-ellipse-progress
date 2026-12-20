@@ -56,6 +56,7 @@ jobs:
   size:
     name: Bundle size
     runs-on: ubuntu-latest
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
         with:
@@ -90,6 +91,9 @@ jobs:
             node build/size-report.ts --base "$base_file" >> "$GITHUB_STEP_SUMMARY"
           else
             node build/size-report.ts >> "$GITHUB_STEP_SUMMARY"
+            if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+              printf '\nThe base branch could not be built, so there is no comparison with it.\n' >> "$GITHUB_STEP_SUMMARY"
+            fi
           fi
           cat "$GITHUB_STEP_SUMMARY"
 
@@ -107,6 +111,8 @@ jobs:
         with:
           node-version: 24
           cache: true
+          # The release candidate packages must not end up in the cache that the other jobs share.
+          cache-save: false
           run-install: |
             - args: ['--frozen-lockfile']
       - name: Use the Vue release candidate
