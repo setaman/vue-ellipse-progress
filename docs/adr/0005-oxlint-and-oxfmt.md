@@ -29,7 +29,9 @@ assertions in the tests (`expect(x).to.be.true`) flagged as unused expressions.
    `import` and, from phase 3, `typescript` plugins. Rules from the v2 ESLint config are carried over where
    an Oxlint equivalent exists; the ones without an equivalent are listed in the pull request.
 3. ESLint, `eslint-plugin-vue` and Prettier are removed. Vue templates are not linted. Template mistakes
-   are caught by the SFC compiler, by the type check of templates (ADR 0004) and by the tests.
+   are caught by the SFC compiler and by the tests. From phase 3, when the components are typed, the type
+   check of templates (ADR 0004) covers them as well; in phase 2 it does not, because the sources are still
+   JavaScript.
 4. `vp staged` runs `vp check --fix` on staged files before each commit. CI runs `vp check`.
 
 ## Consequences

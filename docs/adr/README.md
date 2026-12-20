@@ -10,3 +10,4 @@ Decision, Consequences and Alternatives considered. An accepted ADR is not edite
 | [0003](0003-package-outputs-and-styles.md) | Package outputs and style delivery | Accepted |
 | [0004](0004-typescript-7-and-vue-type-checking.md) | TypeScript 7 and type checking of Vue files | Accepted |
 | [0005](0005-oxlint-and-oxfmt.md) | Linting and formatting with Oxlint and Oxfmt | Accepted |
+| [0006](0006-versioning-and-release-channels.md) | Versioning and release channels | Accepted |
