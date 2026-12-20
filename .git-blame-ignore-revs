@@ -1,0 +1,6 @@
+# Formatting-only commits, hidden from `git blame` (GitHub reads this file automatically).
+# The hash is only valid while the commit stays in the history: merge the PR with a merge commit, do not squash or rebase.
+# chore: format the repository with Oxfmt
+92cfbf0af0e8f2d8518708e044fcab2c36629893
+# chore: format the repository with the Oxfmt defaults
+840d09fa2beec3f32c27fa34e932d146a6dc5b5a

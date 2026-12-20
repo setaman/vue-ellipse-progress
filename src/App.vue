@@ -3,32 +3,32 @@
     <div class="ep-test-card" :style="{ maxHeight: size.height + 2000 + 'px' }">
       <div>
         <label for="progress"> Progress </label>
-        <input v-model.number="progress" max="100" min="-100" type="number" id="progress"/>
+        <input v-model.number="progress" max="100" min="-100" type="number" id="progress" />
         <button @click="updateProgress">Update</button>
         <button @click="updateTasksDone">Update Tasks</button>
         <label for="size"> Size </label>
-        <input v-model="size" type="number" id="size"/>
+        <input v-model="size" type="number" id="size" />
         <label for="load">
           LOADING
-          <input id="load" type="checkbox" v-model="loading"/>
+          <input id="load" type="checkbox" v-model="loading" />
         </label>
         <label for="nodata">
           No DATA
-          <input id="nodata" type="checkbox" v-model="noData"/>
+          <input id="nodata" type="checkbox" v-model="noData" />
         </label>
         <label for="animation">
           Animation
-          <input v-model="animation" id="animation"/>
+          <input v-model="animation" id="animation" />
         </label>
         <label for="line">
           line
-          <input v-model="line" id="line"/>
+          <input v-model="line" id="line" />
         </label>
         <label for="determinate">
           Determinate
-          <input id="determinate" type="checkbox" v-model="determinate"/>
-          <input id="determinate1" type="checkbox" v-model="circles[0].determinate"/>
-          <input id="determinate2" type="checkbox" v-model="determinate"/>
+          <input id="determinate" type="checkbox" v-model="determinate" />
+          <input id="determinate1" type="checkbox" v-model="circles[0].determinate" />
+          <input id="determinate2" type="checkbox" v-model="determinate" />
         </label>
         <label for="line-mode">
           Line mode
@@ -44,10 +44,15 @@
         <input type="checkbox" v-model="circles[3].loading" />
       </div>-->
       <div style="border: 1px solid red; display: inline-block">
-        <ve-progress :progress="progress" animation="default 0 0" :legend="120" :legend-formatter="({ currentValue }) => `Formatted: ${currentValue}`">
+        <ve-progress
+          :progress="progress"
+          animation="default 0 0"
+          :legend="120"
+          :legend-formatter="({ currentValue }) => `Formatted: ${currentValue}`"
+        >
         </ve-progress>
 
-<!--        <ve-progress :progress="progress" animation="bounce 3000 300" :legend-formatter="customFormatter"
+        <!--        <ve-progress :progress="progress" animation="bounce 3000 300" :legend-formatter="customFormatter"
                      :loading="loading">
           <template #legend>
             <span id="my-slot">Hello Circle</span>
@@ -212,17 +217,17 @@ export default {
     circles: [
       {
         progress: 50,
-        color: "red"
+        color: "red",
       },
       {
         progress: 50,
-        color: "yellow" /* half: true, angle: -90, dot: "10 green" */
+        color: "yellow" /* half: true, angle: -90, dot: "10 green" */,
       },
       {
         progress: 50,
         color: "blue",
-        reverse: false
-      }
+        reverse: false,
+      },
     ],
     determinate: false,
     loading: false,
@@ -238,69 +243,69 @@ export default {
         {
           color: "#3260FC",
           offset: "50",
-          opacity: "0.2"
+          opacity: "0.2",
         },
         {
           color: "#3260FC",
           offset: "50",
-          opacity: "0.15"
+          opacity: "0.15",
         },
         {
           color: "#3260FC",
           offset: "70",
-          opacity: "0.15"
+          opacity: "0.15",
         },
         {
           color: "#3260FC",
           offset: "70",
-          opacity: "0.1"
+          opacity: "0.1",
         },
         {
           color: "#3260FC",
           offset: "90",
-          opacity: "0.1"
+          opacity: "0.1",
         },
         {
           color: "transparent",
           offset: "90",
-          opacity: "0.1"
+          opacity: "0.1",
         },
         {
           color: "transparent",
           offset: "95",
-          opacity: "0.1"
+          opacity: "0.1",
         },
         {
           color: "transparent",
           offset: "95",
-          opacity: "0.1"
-        }
+          opacity: "0.1",
+        },
       ],
-      radial: true
+      radial: true,
     },
     gradient: {
       colors: [
         {
           color: "red",
           offset: "0",
-          opacity: "1"
+          opacity: "1",
         },
         {
           color: "blue",
           offset: "100",
-          opacity: "1"
-        }
+          opacity: "1",
+        },
       ],
-      radial: false
+      radial: false,
     },
     animation: "rs 1000 500",
     lineMode: "center",
-    lineModes: ["center", "in", "in-over", "out", "out-over", "bottom", "top"]
+    lineModes: ["center", "in", "in-over", "out", "out-over", "bottom", "top"],
   }),
   computed: {
     tasksDonePercent() {
       return (this.tasksDone * 100) / 200;
-    }
+    },
   },
   methods: {
     logStuff(stuff) {
@@ -310,35 +315,29 @@ export default {
       console.log(value);
       return new Intl.NumberFormat("de-DE", {
         style: "currency",
-        currency: "EUR"
+        currency: "EUR",
       }).format(value);
     },
     customFormatter(c) {
       // console.log(c);
       const f = "0000";
       const f2 = "00";
-      const cv = (c.currentRawValue || 0.0).toFixed(2)
-        .toString()
-        .split(".");
+      const cv = (c.currentRawValue || 0.0).toFixed(2).toString().split(".");
       const pre = `${f.slice(cv[0]?.length)}${cv[0]}`;
       const post = `${f2.slice((cv[1] ?? []).length)}${cv[1] ?? []}`;
       return `
         <span>
-          <span style="font-size: 2rem; font-weight: bold">${[...pre].map((v) => v)
-        .join(" ")}</span> .
-          <span>${[...post].map((v) => v)
-        .join(" ")}</span>
+          <span style="font-size: 2rem; font-weight: bold">${[...pre].map((v) => v).join(" ")}</span> .
+          <span>${[...post].map((v) => v).join(" ")}</span>
         </span>
       `;
     },
     updateProgress() {
-      this.progress = parseFloat(Math.floor(Math.random() * 100)
-        .toFixed(2));
+      this.progress = parseFloat(Math.floor(Math.random() * 100).toFixed(2));
     },
     updateTasksDone() {
       this.tasksDone = parseFloat((Math.random() * 200).toFixed(0));
-      this.tasksDoneValue = this.tasksDone.toString()
-        .replace(".", ",");
+      this.tasksDoneValue = this.tasksDone.toString().replace(".", ",");
     },
     runTimer() {
       setInterval(() => {
@@ -352,12 +351,12 @@ export default {
         this.timerProgress = (this.sec * 100) / 60;
         this.circles[0].progress = this.timerProgress;
       }, 1000);
-    }
+    },
   },
   mounted() {
     // this.runTimer();
     console.log("=>customPath", this.$refs.customPath?.getTotalLength());
-  }
+  },
 };
 </script>
 

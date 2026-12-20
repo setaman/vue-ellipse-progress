@@ -46,18 +46,19 @@ parsed in `components/optionsParser.js`.
    `globalThickness`, `globalDot`, `globalGap` and `previousCircles` (gap, thickness and dot of the circles
    before it). `parseOptions` turns the shorthand strings into objects:
 
-   | Prop | Shorthand | Parsed |
-   | --- | --- | --- |
-   | `lineMode` | `"in 10"` | `{ mode, offset }`, mode `"multiple"` when several circles |
-   | `linePosition`, `emptyLinePosition` | `"out 5"` | `{ position, offset }` |
-   | `animation` | `"rs 700 300"` | `{ type, duration, delay }`, defaults 1000 and 400, negatives become 0 |
-   | `dash` | `"strict 10 0.5"` | `{ count, spacing }`; any other string passes through as `stroke-dasharray` |
-   | `dot` | `"10 red"` or an object | `{ ...styles, size, color }`; for an object the parsed `color` is always `"white"`, the object's own keys apply through the spread in `CircleDot` |
-   | `thickness`, `emptyThickness`, dot size | `"5%"` or `8` | pixels (percent of `size`) |
-   | `loader` | object | colour, line, lineMode and thickness filled from the circle's options |
+   | Prop                                    | Shorthand               | Parsed                                                                                                                                            |
+   | --------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `lineMode`                              | `"in 10"`               | `{ mode, offset }`, mode `"multiple"` when several circles                                                                                        |
+   | `linePosition`, `emptyLinePosition`     | `"out 5"`               | `{ position, offset }`                                                                                                                            |
+   | `animation`                             | `"rs 700 300"`          | `{ type, duration, delay }`, defaults 1000 and 400, negatives become 0                                                                            |
+   | `dash`                                  | `"strict 10 0.5"`       | `{ count, spacing }`; any other string passes through as `stroke-dasharray`                                                                       |
+   | `dot`                                   | `"10 red"` or an object | `{ ...styles, size, color }`; for an object the parsed `color` is always `"white"`, the object's own keys apply through the spread in `CircleDot` |
+   | `thickness`, `emptyThickness`, dot size | `"5%"` or `8`           | pixels (percent of `size`)                                                                                                                        |
+   | `loader`                                | object                  | colour, line, lineMode and thickness filled from the circle's options                                                                             |
 
    The whole list is recomputed whenever any prop changes, because `normalizedCircles` reads `$props` as a
    whole.
+
 4. **Circle container.** `CircleContainer` gets one parsed options object. It adds a `uid` (the Vue instance
    uid), renders the `<svg>`, one `<gradient>` per colour that is a gradient object, and picks `Circle` or
    `HalfCircle`. `CircleDot` renders next to the SVG when `dot.size` is set.
@@ -113,8 +114,13 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
   `dist/veprogress.js` and checks the exports, that the styles are inserted exactly once without a CSS import
   (and match the components' scope ids), server rendering without a DOM, resolution through the `exports` map in
   Node, closed deep imports and the package metadata. `pnpm publint` lints the package.
-- Lint: ESLint 7 and Prettier (`pnpm lint`) until PR 2.2 replaces them with Oxlint and Oxfmt
-  ([ADR 0005](adr/0005-oxlint-and-oxfmt.md)). Husky runs lint and commitlint through pnpm.
+- Format and lint: `pnpm check` (`vp check`) runs Oxfmt and Oxlint with their default configuration
+  ([ADR 0008](adr/0008-default-lint-and-format-config.md)); the `fmt` and `lint` blocks of `vite.config.ts` only
+  ignore generated and mirrored files and add the `vue` plugin, which lints the `<script>` of `.vue` files (not
+  the templates). Warnings do not fail the check. `pnpm lint` and `pnpm fmt` run one tool each.
+- Git hooks: `vp config` (the `prepare` script) installs the dispatcher for `.vite-hooks`. `pre-commit` runs
+  `vp staged` (`vp check --fix` on staged files, the `staged` block of `vite.config.ts`), `commit-msg` runs
+  commitlint (`commitlint.config.cjs`).
 
 The rest of the target stack lands in the next phase 2 PRs, see [ROADMAP.md](ROADMAP.md) and the
 [ADRs](adr/README.md).

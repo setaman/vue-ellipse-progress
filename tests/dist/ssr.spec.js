@@ -29,7 +29,11 @@ describe("built package without a DOM", () => {
 
   // Node resolves the package name through `exports` (self-reference), like a user's project would.
   const inNode = (code) =>
-    execFileSync(process.execPath, ["--input-type=module", "-e", code], { cwd: process.cwd(), encoding: "utf8", stdio: "pipe" });
+    execFileSync(process.execPath, ["--input-type=module", "-e", code], {
+      cwd: process.cwd(),
+      encoding: "utf8",
+      stdio: "pipe",
+    });
 
   it("resolves through the exports map when imported by package name", () => {
     const out = inNode('const m = await import("vue-ellipse-progress"); console.log(Object.keys(m).sort().join())');
@@ -37,6 +41,8 @@ describe("built package without a DOM", () => {
   });
 
   it("does not allow deep imports into the package", () => {
-    expect(() => inNode('await import("vue-ellipse-progress/dist/veprogress.js")')).toThrow(/ERR_PACKAGE_PATH_NOT_EXPORTED/);
+    expect(() => inNode('await import("vue-ellipse-progress/dist/veprogress.js")')).toThrow(
+      /ERR_PACKAGE_PATH_NOT_EXPORTED/,
+    );
   });
 });

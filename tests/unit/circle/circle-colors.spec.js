@@ -68,7 +68,7 @@ const gradientColorTests = (colorProp, selector, gradientURLPrefix, fill = false
     });
     it(`applies gradient URL to SVG ${fill ? "fill" : "stroke"}`, () => {
       expect(circleWrapper.element.getAttribute(`${fill ? "fill" : "stroke"}`)).to.equal(
-        `url(#${gradientURLPrefix}-gradient-${uid})`
+        `url(#${gradientURLPrefix}-gradient-${uid})`,
       );
     });
     it("renders corresponding amount of stop colors SVG elements", () => {
@@ -77,7 +77,7 @@ const gradientColorTests = (colorProp, selector, gradientURLPrefix, fill = false
     for (let i = 0; i < stopColorWrappers.length; i++) {
       it("applies opacity correctly to each stop color SVG element", () => {
         expect(stopColorWrappers[i].element.getAttribute("stop-opacity")).to.equal(
-          `${gradientColor.colors[i].opacity}`
+          `${gradientColor.colors[i].opacity}`,
         );
       });
       it("applies color correctly to each stop color SVG element", () => {
@@ -101,7 +101,7 @@ const colorTests = (colorProp, half = false, empty = false, gradientURLPrefix) =
     expect(
       localFactory({ [colorProp]: color, half })
         .find(`.ep-${half ? "half-" : ""}circle--${empty ? "empty" : "progress"}__fill`)
-        .exists()
+        .exists(),
     ).to.be.false;
   });
 
@@ -120,7 +120,7 @@ const colorFillTests = (colorProp, half = false, empty = false, gradientURLPrefi
     expect(
       localFactory({ [colorProp]: color, half })
         .find(circleSelector)
-        .exists()
+        .exists(),
     ).to.be.true;
   });
 

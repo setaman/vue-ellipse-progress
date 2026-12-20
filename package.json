@@ -2,26 +2,35 @@
   "name": "vue-ellipse-progress",
   "version": "2.2.0",
   "private": false,
-  "license": "MIT",
   "description": "A Vue.js component to create beautiful animated circle progress bars",
+  "keywords": [
+    "animated",
+    "bar",
+    "chart",
+    "circle",
+    "elipse",
+    "half circle",
+    "oval",
+    "progress",
+    "vue",
+    "vue2",
+    "vue3"
+  ],
+  "homepage": "https://setaman.github.io/vue-ellipse-progress-docs/",
+  "bugs": "https://github.com/setaman/vue-ellipse-progress/issues",
+  "license": "MIT",
   "author": {
     "name": "Sergej Atamantschuk",
     "email": "sergejatam@gmail.com"
   },
+  "repository": "github:setaman/vue-ellipse-progress",
+  "files": [
+    "dist"
+  ],
   "type": "module",
-  "packageManager": "pnpm@12.30.1",
-  "scripts": {
-    "dev": "vp dev",
-    "build": "vp pack",
-    "lint": "eslint --ext .js,.vue src",
-    "lint:fix": "eslint --ext .js,.vue --fix src",
-    "test": "vp test run --project unit",
-    "test:dist": "vp test run --project dist",
-    "publint": "publint",
-    "changelog": "auto-changelog --template changelog-template.hbs",
-    "prepare": "husky",
-    "publish-beta": "pnpm run lint && pnpm run test && pnpm run build && pnpm run test:dist && pnpm run publint && pnpm publish --tag beta"
-  },
+  "sideEffects": [
+    "./dist/veprogress.js"
+  ],
   "main": "./dist/veprogress.js",
   "module": "./dist/veprogress.js",
   "unpkg": "./dist/veprogress.js",
@@ -32,12 +41,21 @@
     },
     "./package.json": "./package.json"
   },
-  "sideEffects": [
-    "./dist/veprogress.js"
-  ],
-  "files": [
-    "dist"
-  ],
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp pack",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
+    "lint": "vp lint",
+    "lint:fix": "vp lint --fix",
+    "fmt": "vp fmt",
+    "test": "vp test run --project unit",
+    "test:dist": "vp test run --project dist",
+    "publint": "publint",
+    "changelog": "auto-changelog --template changelog-template.hbs",
+    "prepare": "vp config",
+    "publish-beta": "pnpm run check && pnpm run test && pnpm run build && pnpm run test:dist && pnpm run publint && pnpm publish --tag beta"
+  },
   "devDependencies": {
     "@commitlint/cli": "^19.5.0",
     "@commitlint/config-conventional": "^19.5.0",
@@ -45,13 +63,7 @@
     "@vue/test-utils": "^2.4.6",
     "auto-changelog": "^2.4.0",
     "commitlint": "^19.5.0",
-    "eslint": "^7.32.0",
-    "eslint-config-prettier": "^8.5.0",
-    "eslint-plugin-prettier": "^4.0.0",
-    "eslint-plugin-vue": "^8.6.0",
     "happy-dom": "^21.0.4",
-    "husky": "^9.1.6",
-    "prettier": "^2.6.2",
     "publint": "^0.3.25",
     "sass-embedded": "^1.109.0",
     "unplugin-vue": "^8.0.1",
@@ -62,26 +74,11 @@
     "vue": "^3.2.0"
   },
   "auto-changelog": {
-    "unreleased": false,
-    "commitLimit": false,
     "breakingPattern": ".!:.",
+    "commitLimit": false,
+    "package": false,
     "startingVersion": "v2.0.0-alpha.4",
-    "package": false
+    "unreleased": false
   },
-  "bugs": "https://github.com/setaman/vue-ellipse-progress/issues",
-  "homepage": "https://setaman.github.io/vue-ellipse-progress-docs/",
-  "keywords": [
-    "vue",
-    "vue2",
-    "vue3",
-    "circle",
-    "half circle",
-    "oval",
-    "elipse",
-    "chart",
-    "animated",
-    "progress",
-    "bar"
-  ],
-  "repository": "github:setaman/vue-ellipse-progress"
+  "packageManager": "pnpm@12.30.1"
 }

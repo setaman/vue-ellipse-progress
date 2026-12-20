@@ -1,6 +1,6 @@
 # 0005. Linting and formatting with Oxlint and Oxfmt
 
-- Status: Accepted
+- Status: Accepted, decisions 1 and 2 superseded by [ADR 0008](0008-default-lint-and-format-config.md)
 - Date: 2026-12-20
 
 ## Context

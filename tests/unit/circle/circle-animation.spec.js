@@ -87,7 +87,7 @@ const animationDelayTests = (container, circleClass, prefix = "circle | ") => {
   it(`${prefix} don not applies progress before delay`, () => {
     const wrapper = localFactory(
       { progress, size, thickness, emptyThickness: thickness, animation: "rs 500 100" },
-      container
+      container,
     );
     const circleProgressWrapper = wrapper.find(circleClass);
     expect(wrapper.vm.strokeDashOffset).to.equal(circumference);
@@ -96,7 +96,7 @@ const animationDelayTests = (container, circleClass, prefix = "circle | ") => {
   it(`${prefix} applies the progress after delay`, async () => {
     const wrapper = localFactory(
       { progress, size, thickness, emptyThickness: thickness, animation: "rs 500 100" },
-      container
+      container,
     );
     const circleProgressWrapper = wrapper.find(circleClass);
     await wait(150);
@@ -121,7 +121,7 @@ describe("#animation", () => {
       const expectedDuration = 500 + 500 * (10 / 100);
       expect(
         localFactory({ progress: 50, dot: 5, animation: "bounce 500 0" }, CircleContainer).findComponent(CircleDot)
-          .element.style.animationDuration
+          .element.style.animationDuration,
       ).to.equal(`${expectedDuration}ms`);
     });
   });
@@ -158,7 +158,7 @@ describe("#animation", () => {
     it(`circle dot | do not applies rotation before delay`, () => {
       expect(
         localFactory({ dot: 5, animation: "rs 500 200" }, CircleContainer).findComponent(CircleDot).element.style
-          .transform
+          .transform,
       ).to.equal(`rotate(${startRotation}deg)`);
     });
     it(`circle dot | applies rotation after delay`, async () => {

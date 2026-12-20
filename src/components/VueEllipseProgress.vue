@@ -78,7 +78,7 @@ export default {
     },
     isHTML() {
       return /<[a-z/][\s\S]*>/i.test(
-        ((this.legendFormatter && this.legendFormatter(defaultCounterTick)) || "").toString().trim()
+        ((this.legendFormatter && this.legendFormatter(defaultCounterTick)) || "").toString().trim(),
       );
     },
     circlesData() {
@@ -116,7 +116,7 @@ export default {
   methods: {
     updateLegendHeight() {
       this.$nextTick(() => {
-        this.legendHeight = this.hideLegend ? 0 : this.$refs.legend?.clientHeight ?? 0;
+        this.legendHeight = this.hideLegend ? 0 : (this.$refs.legend?.clientHeight ?? 0);
       });
     },
   },

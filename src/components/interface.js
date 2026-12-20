@@ -193,7 +193,7 @@ const options = {
     default: () => ({}),
     validator: (value) => {
       const propsAllowed = Object.keys(value).every((prop) =>
-        ["thickness", "color", "lineMode", "line", "opacity", "duration"].includes(prop)
+        ["thickness", "color", "lineMode", "line", "opacity", "duration"].includes(prop),
       );
       if (propsAllowed) {
         return validateLoaderProps(value);
