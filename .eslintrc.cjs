@@ -2,6 +2,7 @@ module.exports = {
   root: true,
   env: {
     node: true,
+    es2021: true,
   },
   plugins: ["prettier"],
   extends: ["plugin:vue/vue3-essential", "eslint:recommended", "plugin:prettier/recommended"],
@@ -20,6 +21,7 @@ module.exports = {
     "no-promise-executor-return": 0,
   },
   parserOptions: {
-    parser: "@babel/eslint-parser",
+    ecmaVersion: 2021,
+    sourceType: "module",
   },
 };

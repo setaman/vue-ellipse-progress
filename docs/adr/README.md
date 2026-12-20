@@ -11,3 +11,4 @@ Decision, Consequences and Alternatives considered. An accepted ADR is not edite
 | [0004](0004-typescript-7-and-vue-type-checking.md) | TypeScript 7 and type checking of Vue files | Accepted |
 | [0005](0005-oxlint-and-oxfmt.md) | Linting and formatting with Oxlint and Oxfmt | Accepted |
 | [0006](0006-versioning-and-release-channels.md) | Versioning and release channels | Accepted |
+| [0007](0007-minimum-vue-version-and-closed-package.md) | Minimum Vue version 3.2 and a closed package | Accepted |
