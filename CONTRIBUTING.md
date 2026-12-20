@@ -27,6 +27,8 @@ However, before you submit your pull request consider the following guidelines:
   read through the `@vue/content-mapper` package named in `tsconfig.json`; it replaces `vue-tsc`, which does not run on
   TypeScript 7. The library sources are still JavaScript, so the check covers `vite.config.ts`, the scripts in
   `build/`, `tests/helper.js` and, once phase 3 converts them, the sources. `vp check` does not type-check yet (ADR 0004).
+  In the editor, the Vue extension keeps working on TypeScript 6 until the Vue Language Tools 4 editor tooling is
+  released (ADR 0004); `pnpm typecheck` is the authority.
 - Before submitting run `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint`.
 - Run the full unit test suite before submitting and make sure all tests pass.
 - If the PR introduces a new feature or fixes an issue, please add/update/extend the appropriate test case. Also, make sure to update

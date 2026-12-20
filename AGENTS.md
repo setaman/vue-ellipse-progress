@@ -56,7 +56,7 @@ Type tooling (ADR 0004): `typescript` and `@vue/content-mapper` are pinned to ex
 an alpha, and upgraded on purpose (`pnpm-workspace.yaml` excludes that version from the release-age policy). Never
 use `vue-tsc`, it does not run on TypeScript 7. `tsconfig.json` has `checkJs` off while the sources are JavaScript: a
 JavaScript file is type-checked when it starts with `// @ts-check`. `vp check` does not type-check; only
-`pnpm typecheck` does. The fallback if the mapper blocks work is in the ADR.
+`pnpm typecheck` does. Editors: the Vue extension keeps working on TypeScript 6 until the v4 tooling is released; `pnpm typecheck` is the authority. The fallback if the mapper blocks work is in the ADR.
 
 CI (`.github/workflows/build-test.yml`) installs through `voidzero-dev/setup-vp` (exact tag, Vite+ and pnpm
 versions come from `package.json`) and runs `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:dist` and

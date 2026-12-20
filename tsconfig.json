@@ -4,7 +4,8 @@
   // `// @ts-check` are checked. `src` is included anyway, so that the content mapper parses every .vue file.
   // Run it with `pnpm typecheck` (`tsc --noEmit --runExternalCode`), see docs/adr/0004.
   "compilerOptions": {
-    // Same as the build output (ADR 0003), so that newer language and library features are rejected
+    // Same as the build output (ADR 0003). `target` rejects newer syntax. `lib` is not a complete guard yet: the
+    // Node types in this program pull in the ES2020 lib. Phase 3 gives `src` its own tsconfig without them.
     "target": "ES2016",
     "lib": ["ES2016", "DOM"],
     "module": "ESNext",
@@ -13,13 +14,15 @@
     "noEmit": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
+    // The scripts in build/ run through Node's type stripping, which cannot handle enums and the like
+    "erasableSyntaxOnly": true,
     "skipLibCheck": true,
     "allowJs": true,
     "checkJs": false,
     "types": ["node"],
     "paths": { "@/*": ["./src/*"] }
   },
-  // `extensions` has to be listed, otherwise `vp pack` crashes (ADR 0004)
+  // `extensions` has to be listed. ADR 0004 saw `vp pack` crash without it once declarations are generated
   "contentMappers": [
     { "package": "@vue/content-mapper", "extensions": [".vue"], "include": ["src/**/*"] }
   ],

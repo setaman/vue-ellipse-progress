@@ -117,8 +117,11 @@ Findings:
 
 - `@vue/content-mapper` is an alpha and pnpm 12's release-age policy refused its newest version, so
   `pnpm-workspace.yaml` excludes exactly that version. Dropping the exclusion is part of upgrading the mapper.
-- `@types/node` is a direct dev dependency (`^22.18`, the oldest Node that Vite+ supports), so the types do not depend
-  on whichever copy a tool pulls in. Type checking with the `ES2016` lib is deliberate: it matches the build target.
+- `@types/node` is a direct dev dependency (`^22.20.8`, the 22 line is the oldest that Vite+ supports), so the types
+  do not depend on whichever copy a tool pulls in. The `ES2016` lib in `tsconfig.json` is not a full guard against
+  newer library APIs, because the Node types add the ES2020 lib to the program. Phase 3 gives `src` its own
+  `tsconfig` without the Node types, so that the build target is enforced for the library code.
+- The `vue-rc` CI job does not run `pnpm typecheck`; types against Vue 3.6 are not a goal yet.
 - See "Findings outside the current scope" for the changed job names, `stale.yml` and the lint warnings.
 
 ## Open questions
