@@ -52,6 +52,7 @@
     "test": "vp test run --project unit",
     "test:dist": "vp test run --project dist",
     "publint": "publint",
+    "size": "node build/size-report.ts",
     "changelog": "auto-changelog --template changelog-template.hbs",
     "prepare": "vp config",
     "publish-beta": "pnpm run check && pnpm run test && pnpm run build && pnpm run test:dist && pnpm run publint && pnpm publish --tag beta"
