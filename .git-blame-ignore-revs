@@ -1,0 +1,3 @@
+# Formatting-only commits, hidden from `git blame` (GitHub reads this file automatically)
+# chore: format the repository with Oxfmt
+92cfbf0af0e8f2d8518708e044fcab2c36629893

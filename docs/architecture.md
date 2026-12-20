@@ -113,8 +113,14 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
   `dist/veprogress.js` and checks the exports, that the styles are inserted exactly once without a CSS import
   (and match the components' scope ids), server rendering without a DOM, resolution through the `exports` map in
   Node, closed deep imports and the package metadata. `pnpm publint` lints the package.
-- Lint: ESLint 7 and Prettier (`pnpm lint`) until PR 2.2 replaces them with Oxlint and Oxfmt
-  ([ADR 0005](adr/0005-oxlint-and-oxfmt.md)). Husky runs lint and commitlint through pnpm.
+- Format and lint: `pnpm check` (`vp check`) runs Oxfmt and Oxlint, configured in the `fmt` and `lint` blocks of
+  `vite.config.ts` ([ADR 0005](adr/0005-oxlint-and-oxfmt.md)). Oxfmt formats code, JSON, YAML, HTML and SCSS with
+  Prettier 2's style (120 columns, double quotes, ES5 trailing commas); Markdown and the playground
+  `src/App.vue` are not formatted. Oxlint lints scripts only, not Vue templates; `tests/unit` (the ported v2
+  suite) and `src/App.vue` are not linted, as in v2. `pnpm lint` and `pnpm fmt` run one tool each.
+- Git hooks: `vp config` (the `prepare` script) installs the dispatcher for `.vite-hooks`. `pre-commit` runs
+  `vp staged` (`vp check --fix` on staged files, the `staged` block of `vite.config.ts`), `commit-msg` runs
+  commitlint (`commitlint.config.cjs`).
 
 The rest of the target stack lands in the next phase 2 PRs, see [ROADMAP.md](ROADMAP.md) and the
 [ADRs](adr/README.md).

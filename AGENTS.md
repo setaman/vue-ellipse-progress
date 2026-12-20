@@ -44,14 +44,15 @@ Vite+ does not run on older Node versions.
 | --- | --- |
 | Install | `pnpm install` (CI: `pnpm install --frozen-lockfile`) |
 | Dev server (playground) | `pnpm dev` |
-| Lint | `pnpm lint` (ESLint 7 and Prettier until PR 2.2); fix: `pnpm lint:fix` |
+| Lint and format | `pnpm check` (Oxfmt and Oxlint, `vp check`); fix: `pnpm check:fix`. Single tools: `pnpm lint`, `pnpm fmt` |
 | Unit tests | `pnpm test` (Vitest through Vite+); watch mode: `pnpm exec vp test --project unit` |
 | Build | `pnpm build` (`vp pack` writes `dist/veprogress.js`) |
 | Tests of the built package | `pnpm build && pnpm test:dist` |
 | Package lint | `pnpm publint` (after `pnpm build`) |
 
-Run `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint` before every PR. Never run
-`pnpm run publish-beta`: the owner publishes. The commands change with the tooling PRs of phase 2; update this
+Run `pnpm check`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint` before every PR. Never run
+`pnpm run publish-beta`: the owner publishes. Git hooks live in `.vite-hooks` (installed by `vp config` through `pnpm install`): pre-commit runs `vp staged`, which
+runs `vp check --fix` on staged files, commit-msg runs commitlint. The commands change with the tooling PRs of phase 2; update this
 table in the same PR.
 
 ## Agent skills

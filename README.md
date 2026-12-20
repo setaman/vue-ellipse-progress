@@ -80,4 +80,4 @@ The project uses [Vite+](https://viteplus.dev) and [pnpm](https://pnpm.io) with 
 pnpm install
 pnpm dev
 ```
-Other commands: `pnpm test` (unit tests), `pnpm build` then `pnpm test:dist` (build and test the built package), `pnpm lint`.
+Other commands: `pnpm test` (unit tests), `pnpm build` then `pnpm test:dist` (build and test the built package), `pnpm check` (format and lint).
