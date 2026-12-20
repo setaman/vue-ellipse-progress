@@ -1,0 +1,27 @@
+{
+  // Type check of everything TypeScript can check today: the config, the build scripts and the test helper.
+  // The library sources are JavaScript until phase 3, so `checkJs` stays off and only files that opt in with
+  // `// @ts-check` are checked. `src` is included anyway, so that the content mapper parses every .vue file.
+  // Run it with `pnpm typecheck` (`tsc --noEmit --runExternalCode`), see docs/adr/0004.
+  "compilerOptions": {
+    // Same as the build output (ADR 0003), so that newer language and library features are rejected
+    "target": "ES2016",
+    "lib": ["ES2016", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "allowJs": true,
+    "checkJs": false,
+    "types": ["node"],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  // `extensions` has to be listed, otherwise `vp pack` crashes (ADR 0004)
+  "contentMappers": [
+    { "package": "@vue/content-mapper", "extensions": [".vue"], "include": ["src/**/*"] }
+  ],
+  "include": ["vite.config.ts", "build/**/*.ts", "tests/helper.js", "src/**/*"]
+}

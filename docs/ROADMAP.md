@@ -8,13 +8,13 @@ integrated on `dev`.
 
 ## Phases
 
-| #   | Phase                                                                              | Status                                                                   |
-| --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                               |
-| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | In progress: PR 2.1 (#302) and 2.2 (#303) merged 2026-12-20, PR 2.3 open |
-| 3   | TypeScript and public types                                                        | Not started                                                              |
-| 4   | Props and reactivity redesign                                                      | Not started                                                              |
-| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                              |
+| #   | Phase                                                                              | Status                                                                                    |
+| --- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                                                |
+| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Implemented in four PRs (#302, #303, #304 and PR 2.4), report below, waiting for approval |
+| 3   | TypeScript and public types                                                        | Not started                                                                               |
+| 4   | Props and reactivity redesign                                                      | Not started                                                                               |
+| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                                               |
 
 Each phase has a research step (ADRs in status Proposed, a plan) and an implementation step (small pull
 requests against `dev`, each leaving checks green). A phase starts after the previous one is approved.
@@ -85,6 +85,41 @@ Findings:
 
 Order matters in two places: 1.2 comes before any build change, so the tests guard the build swap; 2.1
 comes before 2.2, so the reformatting commit does not collide with the build changes.
+
+#### Phase 2 report (2026-12-20)
+
+Done:
+
+- PR 2.1 (#302): `vp pack` builds the ESM-only package `dist/veprogress.js` with the styles inside (55.80 kB raw,
+  11.68 kB gzip against 128.92 and 37.32 kB for the v2.2.0 UMD file); `exports` map, `vp dev` playground, tests
+  of the built file, `publint`; Vue CLI, webpack, Babel and npm removed in favour of pnpm. Peer range `vue ^3.2.0`
+  and closed deep imports (ADR 0007). First entries in the migration guide.
+- PR 2.2 (#303): Oxlint and Oxfmt with the tool defaults (ADR 0008), the repository formatted once (commits listed in
+  `.git-blame-ignore-revs`), `vp staged` and `.vite-hooks` instead of Husky, ESLint and Prettier removed.
+- PR 2.3 (#304): CI through `setup-vp` on Node 24 and 26, a bundle size report in the job summary (against v2.2.0
+  and the base branch), a non-blocking job against `vue@rc`.
+- PR 2.4: `tsconfig.json`, TypeScript 7.1.2, `@vue/content-mapper` 4.0.0-alpha.15 (exact), `pnpm typecheck` in CI.
+  It covers `vite.config.ts`, `build/*.ts` and `tests/helper.js` (`// @ts-check` plus JSDoc types, no behaviour
+  change), and the content mapper parses every `.vue` file in `src`. Checked on purpose: a type error in a
+  `<script setup lang="ts">` block and an unknown name in its template are both reported, and `vp pack`, `vp test`
+  and `vp check` are not disturbed by the `contentMappers` entry in `tsconfig.json`.
+
+Deferred, with where it is handled:
+
+- Declarations (`dist/veprogress.d.ts`), the `types` entries in `package.json` and `@arethetypeswrong/cli`: phase 3,
+  with the typed sources (ADR 0003, 0004).
+- `./style.css` export and the switch to turn off the automatic style insertion: needs an owner decision, see Open
+  questions.
+- Type check and type-aware lint rules inside `vp check`: waiting for Vite+ (see Deferred).
+- Adding the pull requests to the owner's project board: not possible from the agent environment.
+
+Findings:
+
+- `@vue/content-mapper` is an alpha and pnpm 12's release-age policy refused its newest version, so
+  `pnpm-workspace.yaml` excludes exactly that version. Dropping the exclusion is part of upgrading the mapper.
+- `@types/node` is a direct dev dependency (`^22.18`, the oldest Node that Vite+ supports), so the types do not depend
+  on whichever copy a tool pulls in. Type checking with the `ES2016` lib is deliberate: it matches the build target.
+- See "Findings outside the current scope" for the changed job names, `stale.yml` and the lint warnings.
 
 ## Open questions
 

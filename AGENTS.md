@@ -45,23 +45,29 @@ Vite+ does not run on older Node versions.
 | Install                    | `pnpm install` (CI: `pnpm install --frozen-lockfile`)                                                     |
 | Dev server (playground)    | `pnpm dev`                                                                                                |
 | Lint and format            | `pnpm check` (Oxfmt and Oxlint, `vp check`); fix: `pnpm check:fix`. Single tools: `pnpm lint`, `pnpm fmt` |
+| Type check                 | `pnpm typecheck` (`tsc --noEmit --runExternalCode`, TypeScript 7 with `@vue/content-mapper`, ADR 0004)    |
 | Unit tests                 | `pnpm test` (Vitest through Vite+); watch mode: `pnpm exec vp test --project unit`                        |
 | Build                      | `pnpm build` (`vp pack` writes `dist/veprogress.js`)                                                      |
 | Tests of the built package | `pnpm build && pnpm test:dist`                                                                            |
 | Package lint               | `pnpm publint` (after `pnpm build`)                                                                       |
 | Bundle size report         | `pnpm size` (after `pnpm build`): raw, gzip and brotli size against v2.2.0                                |
 
+Type tooling (ADR 0004): `typescript` and `@vue/content-mapper` are pinned to exact versions, because the mapper is
+an alpha, and upgraded on purpose (`pnpm-workspace.yaml` excludes that version from the release-age policy). Never
+use `vue-tsc`, it does not run on TypeScript 7. `tsconfig.json` has `checkJs` off while the sources are JavaScript: a
+JavaScript file is type-checked when it starts with `// @ts-check`. `vp check` does not type-check; only
+`pnpm typecheck` does. The fallback if the mapper blocks work is in the ADR.
+
 CI (`.github/workflows/build-test.yml`) installs through `voidzero-dev/setup-vp` (exact tag, Vite+ and pnpm
-versions come from `package.json`) and runs `pnpm check`, `pnpm test`, `pnpm build`, `pnpm test:dist` and
+versions come from `package.json`) and runs `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:dist` and
 `pnpm publint` on Node 24 and 26. Two more jobs never block a pull request: `Bundle size` writes the size
 against v2.2.0 and the base branch into the job summary, and `Vue release candidate` runs tests and build
 against `vue@rc`.
 
-Run `pnpm check`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint` before every PR. Never run
+Run `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint` before every PR. Never run
 `pnpm run publish-beta`: the owner publishes. Git hooks live in `.vite-hooks` (installed by `vp config` through
 `pnpm install`): pre-commit runs `vp staged`, which runs `vp check --fix` on staged files, commit-msg runs
-commitlint. The commands change with the tooling PRs of phase 2; update this
-table in the same PR.
+commitlint. Keep this table in sync when the tooling changes.
 
 ## Agent skills
 
