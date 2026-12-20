@@ -80,7 +80,7 @@ Findings:
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2.1 | Build: `vp pack` for an ESM-only package with the styles inside the JavaScript, `exports` map, `vp dev` playground, tests that load the built file, `publint`. Remove Vue CLI, webpack, Babel, PostCSS config and browserslist. Switch npm to pnpm. The `lint` script, which ran through `vue-cli-service lint`, calls ESLint directly and its parser setting no longer needs the Babel config; ESLint and Prettier themselves stay until PR 2.2. The existing CI workflow gets the new install, lint, build and test commands so it keeps checking this PR; its rework is PR 2.3. First entries in the migration guide: UMD build and global removed, ES2016 output (ADR 0002, 0003) | v2 bundler usage works against the built file (default and named import, no CSS import); lint, build and tests pass in CI; size reported against v2.2.0 |
 | 2.2 | Lint and format: Oxlint and Oxfmt configured in `vite.config.ts`, one formatting-only commit, `vp staged` and `.vite-hooks` replace Husky, commitlint stays. Remove ESLint and Prettier (ADR 0005)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `vp check` passes; hooks work in a fresh clone                                                                                                          |
-| 2.3 | CI: `setup-vp`, Node 24 and 26: `vp check`, `vp test`, `vp pack`, package checks, size report. Non-blocking job against `vue@rc`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | CI green on `dev`                                                                                                                                       |
+| 2.3 | CI: `setup-vp`, Node 26: `vp check`, `vp test`, `vp pack`, package checks, size report                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | CI green on `dev`                                                                                                                                       |
 | 2.4 | Type tooling: `tsconfig.json`, TypeScript 7.1, `@vue/content-mapper`, `typecheck` task covering `vite.config.ts` and the test helpers. Update `CONTRIBUTING.md`, `README.md` development section and `AGENTS.md`. Phase report in this file (ADR 0004)                                                                                                                                                                                                                                                                                                                                                                                                                                | `typecheck` passes in CI; docs match the tooling                                                                                                        |
 
 Order matters in two places: 1.2 comes before any build change, so the tests guard the build swap; 2.1
@@ -96,8 +96,8 @@ Done:
   and closed deep imports (ADR 0007). First entries in the migration guide.
 - PR 2.2 (#303): Oxlint and Oxfmt with the tool defaults (ADR 0008), the repository formatted once (commits listed in
   `.git-blame-ignore-revs`), `vp staged` and `.vite-hooks` instead of Husky, ESLint and Prettier removed.
-- PR 2.3 (#304): CI through `setup-vp` on Node 24 and 26, a bundle size report in the job summary (against v2.2.0
-  and the base branch), a non-blocking job against `vue@rc`.
+- PR 2.3 (#304): CI through `setup-vp` on Node 26 (ADR 0009), a bundle size report in the job summary (against
+  v2.2.0 and the base branch).
 - PR 2.4 (#305): `tsconfig.json`, TypeScript 7.1.2, `@vue/content-mapper` 4.0.0-alpha.15 (exact), `pnpm typecheck` in CI.
   It covers `vite.config.ts`, `build/*.ts` and `tests/helper.js` (`// @ts-check` plus JSDoc types, no behaviour
   change), and the content mapper parses every `.vue` file in `src`. Checked on purpose: a type error in a
@@ -121,7 +121,6 @@ Findings:
   do not depend on whichever copy a tool pulls in. The `ES2016` lib in `tsconfig.json` is not a full guard against
   newer library APIs, because the Node types add the ES2020 lib to the program. Phase 3 gives `src` its own
   `tsconfig` without the Node types, so that the build target is enforced for the library code.
-- The `vue-rc` CI job does not run `pnpm typecheck`; types against Vue 3.6 are not a goal yet.
 - See "Findings outside the current scope" for the changed job names, `stale.yml` and the lint warnings.
 
 ## Open questions
@@ -137,13 +136,13 @@ Findings:
 
 ## Deferred
 
-| Item                                                   | Why                                                                                      | Revisit                                                                      |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Type check and type-aware lint rules inside `vp check` | Vite+ 1.11 cannot run content mappers in its lint path                                   | When Vite+ supports it                                                       |
-| Vue template linting                                   | Oxlint lints only the `<script>` blocks of `.vue` files                                  | When Oxlint supports templates                                               |
-| Vue 3.6 (Vapor mode)                                   | Pre-release (rc.20); the non-blocking CI job `vue-rc` already runs the tests against it  | When 3.6 is stable (then remove the `vue-rc` job: the `rc` tag stops moving) |
-| `./style.css` export (ADR 0003, point 3)               | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it | With the style switch-off decision, phase 2 or 3                             |
-| `tsrs` as the compiler                                 | First stable release on 2026-12-18                                                       | With the `vp check` item above                                               |
+| Item                                                   | Why                                                                                      | Revisit                                          |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Type check and type-aware lint rules inside `vp check` | Vite+ 1.11 cannot run content mappers in its lint path                                   | When Vite+ supports it                           |
+| Vue template linting                                   | Oxlint lints only the `<script>` blocks of `.vue` files                                  | When Oxlint supports templates                   |
+| Vue 3.6 (Vapor mode)                                   | Pre-release (rc.20)                                                                      | When 3.6 is stable                               |
+| `./style.css` export (ADR 0003, point 3)               | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it | With the style switch-off decision, phase 2 or 3 |
+| `tsrs` as the compiler                                 | First stable release on 2026-12-18                                                       | With the `vp check` item above                   |
 
 ## Findings outside the current scope
 
@@ -161,6 +160,3 @@ Findings:
   to `build-test.yml` now.
 - `.github/workflows/stale.yml` uses `actions/stale@v3`, a version from 2020 that runs on a retired Node runtime.
   Not touched in the CI rework, which is about the build and test workflow.
-- The CI job names changed in PR 2.3 (`Build and test (Node 24)` and `(Node 26)` instead of `build-test`). If the
-  owner has required status checks on `dev`, they need to be updated. The agent environment cannot read the
-  branch protection settings.
