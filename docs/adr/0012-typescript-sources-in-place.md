@@ -38,7 +38,8 @@ workaround (ADR 0004).
      phase 2 finding that the Node types let ES2020 APIs through). `allowJs` goes when the last source file
      is converted.
    - `tsconfig.node.json`: `vite.config.ts`, `build/` and `tests/helper.js`, with the Node types.
-   - `tests/types/tsconfig.json`: the type tests.
+   - `tests/types/tsconfig.json`: the source-level type tests. The tests of the built declaration have their
+     own configuration and run after the build as `pnpm test:types` (ADR 0011).
 
    `tsconfig.build.json` is used by `vp pack` only
    ([ADR 0011](0011-hand-written-component-type-and-declarations.md)).

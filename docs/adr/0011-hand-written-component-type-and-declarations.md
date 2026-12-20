@@ -65,8 +65,9 @@ type checker, and stops with TS9007 when an export lacks an annotation.
      name and checks exports, props, slots, `h()`, `app.use` and `app.component`, a `.vue` file with local and
      global usage, and rejected values with `@ts-expect-error`.
 5. `@arethetypeswrong/cli` (0.18.6 on npm) checks the packed tarball in CI with `--profile esm-only`, next to
-   `publint` (ADR 0003, point 6). One new dev dependency: it verifies that the declarations resolve for every
-   module resolution mode a consumer may use.
+   `publint` (ADR 0003, point 6). One new dev dependency: it verifies that the declarations resolve for ESM
+   consumers (`node16` from ESM and `bundler`). The profile ignores the CommonJS rows, which report that the
+   package is ESM only (ADR 0003).
 6. The types are not tested against several Vue versions in CI (ADR 0009 keeps CI lean). Instead a test of
    the built package asserts that the declaration imports nothing from `vue` beyond the names in point 1.
 

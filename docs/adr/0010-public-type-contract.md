@@ -23,7 +23,7 @@ type check or the validator in `interface.js`). From a survey of the source and 
   `emptyLinePosition`, `animation`, `dash`, `dot` and `loader`.
 - Entries of `data` are spread over the root props without type check or validator, so
   `data: [{ progress: "50" }, …]` works silently.
-- The result of `legendFormatter` is rendered as text or HTML; numbers, `null` and `undefined` work.
+- The result of `legendFormatter` is rendered as text or HTML; numbers, booleans, `null` and `undefined` work.
 
 ## Decision
 
@@ -48,7 +48,8 @@ type check or the validator in `interface.js`). From a survey of the source and 
 
 3. Other props follow the runtime declaration: `progress?: number`, `legend?: number | string`,
    `angle?: number | string`, `dot?: number | string | (CSSProperties & { size: number | string })`,
-   `legendFormatter?: (counterTick: VeProgressCounterTick) => string | number | null | undefined`,
+   `legendFormatter?: (counterTick: VeProgressCounterTick) => unknown` (the result is rendered as text, or as
+   HTML when it is a string with markup, whatever its type),
    gradient stops with `offset: number | string`, loader `opacity` and `duration` as `number | string`.
    The 15 props that handle `null` silently also accept `null`.
 4. `data` is an array of `VeProgressData`: all props except `data`, all optional, with the same value types as
