@@ -1,14 +1,14 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 language: en-US
-tone_instructions: ''
+tone_instructions: ""
 early_access: true
 enable_free_tier: true
 reviews:
   profile: chill
   request_changes_workflow: false
   high_level_summary: true
-  high_level_summary_placeholder: '@coderabbitai summary'
-  auto_title_placeholder: '@coderabbitai'
+  high_level_summary_placeholder: "@coderabbitai summary"
+  auto_title_placeholder: "@coderabbitai"
   review_status: true
   poem: false
   collapse_walkthrough: true
@@ -16,7 +16,7 @@ reviews:
   changed_files_summary: true
   labeling_instructions: []
   path_filters:
-    - '!App.vue'
+    - "!App.vue"
   path_instructions: []
   abort_on_close: true
   auto_review:

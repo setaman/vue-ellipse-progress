@@ -1,4 +1,4 @@
-@mixin ep-progress--loading ($offset, $circumference) {
+@mixin ep-progress--loading($offset, $circumference) {
   @keyframes ep-progress--loading {
     0% {
       stroke-dashoffset: $circumference;
@@ -12,7 +12,7 @@
   }
 }
 
-@mixin ep-half-progress--loading ($circumference) {
+@mixin ep-half-progress--loading($circumference) {
   @keyframes ep-half-progress--loading {
     0% {
       opacity: 0.5;
@@ -37,7 +37,7 @@
   }
 }
 
-@mixin ep-progress--init__default ($offset, $circumference) {
+@mixin ep-progress--init__default($offset, $circumference) {
   @keyframes ep-progress--init__default {
     0% {
       stroke-dashoffset: $circumference;
@@ -48,7 +48,7 @@
   }
 }
 
-@mixin ep-progress--init__rs ($offset, $circumference) {
+@mixin ep-progress--init__rs($offset, $circumference) {
   @keyframes ep-progress--init__rs {
     0% {
       stroke-dashoffset: $circumference;
@@ -62,7 +62,7 @@
   }
 }
 
-@mixin ep-progress--init__reverse ($offset, $circumference, $double_circumference) {
+@mixin ep-progress--init__reverse($offset, $circumference, $double_circumference) {
   @keyframes ep-progress--init__reverse {
     0% {
       stroke-dashoffset: $circumference;
@@ -76,7 +76,7 @@
   }
 }
 
-@mixin ep-progress--init__loop ($offset, $circumference, $negative_circumference) {
+@mixin ep-progress--init__loop($offset, $circumference, $negative_circumference) {
   @keyframes ep-progress--init__loop {
     0% {
       stroke-dashoffset: $circumference;
@@ -93,7 +93,7 @@
   }
 }
 
-@mixin ep-progress--init__bounce ($offset, $in_offset, $out_offset, $circumference) {
+@mixin ep-progress--init__bounce($offset, $in_offset, $out_offset, $circumference) {
   @keyframes ep-progress--init__bounce {
     0% {
       animation-timing-function: linear;
@@ -111,7 +111,7 @@
   }
 }
 
-@mixin ep-dot--init__rs ($dotStart, $dotEnd, $dot360) {
+@mixin ep-dot--init__rs($dotStart, $dotEnd, $dot360) {
   @keyframes ep-dot--init__rs {
     0% {
       transform: rotate($dotStart);

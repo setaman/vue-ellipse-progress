@@ -116,7 +116,7 @@ export default {
   methods: {
     updateLegendHeight() {
       this.$nextTick(() => {
-        this.legendHeight = this.hideLegend ? 0 : this.$refs.legend?.clientHeight ?? 0;
+        this.legendHeight = this.hideLegend ? 0 : (this.$refs.legend?.clientHeight ?? 0);
       });
     },
   },
