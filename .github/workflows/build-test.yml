@@ -69,7 +69,7 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.base_ref }}
+          ref: ${{ github.event.pull_request.base.sha }}
           path: base
           persist-credentials: false
       # The base can be a branch without this setup (a v2 branch), then there is nothing to compare with.
