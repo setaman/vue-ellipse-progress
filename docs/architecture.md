@@ -29,14 +29,16 @@ VueEllipseProgress.vue            root: wrapper, legend, option normalisation
 └── Counter.vue                   animated legend number
 ```
 
-`Circle.vue` and `HalfCircle.vue` share `Circle/circleMixin.js`. Radius maths lives in
+`Circle`, `HalfCircle`, `CircleLoader`, `HalfCircleLoader` and `CircleDot` share `Circle/circleMixin.js`. Radius maths lives in
 `Circle/radiusCalculation.js`. Props are declared in `components/interface.js`; string-shorthand props are
 parsed in `components/optionsParser.js`.
 
 ## From props to SVG
 
-1. **Props.** `VueEllipseProgress` declares all public props from `interface.js`, each with a type, a default
-   and a validator that warns in development.
+1. **Props.** `VueEllipseProgress` declares all public props from `interface.js`. Each has a type. Most have a
+   default, and most have a validator that warns in development (`progress`, `legend`, `fontSize`,
+   `fontColor`, `legendClass` and `legendFormatter` have no default; `data`, `fontSize`, `fontColor`,
+   `legendClass`, `angle`, `legendFormatter` and the booleans have no validator).
 2. **Circles list.** `circlesData` is `[$props]` for a single circle. When `data` has more than one entry it is
    one object per entry: the global props, overridden by the entry, with `multiple: true`, `emptyThickness`
    locked to `thickness` and `data` removed.
@@ -50,7 +52,7 @@ parsed in `components/optionsParser.js`.
    | `linePosition`, `emptyLinePosition` | `"out 5"` | `{ position, offset }` |
    | `animation` | `"rs 700 300"` | `{ type, duration, delay }`, defaults 1000 and 400, negatives become 0 |
    | `dash` | `"strict 10 0.5"` | `{ count, spacing }`; any other string passes through as `stroke-dasharray` |
-   | `dot` | `"10 red"` or an object | `{ ...styles, size, color }` |
+   | `dot` | `"10 red"` or an object | `{ ...styles, size, color }`; for an object the parsed `color` is always `"white"`, the object's own keys apply through the spread in `CircleDot` |
    | `thickness`, `emptyThickness`, dot size | `"5%"` or `8` | pixels (percent of `size`) |
    | `loader` | object | colour, line, lineMode and thickness filled from the circle's options |
 
@@ -60,14 +62,17 @@ parsed in `components/optionsParser.js`.
    uid), renders the `<svg>`, one `<gradient>` per colour that is a gradient object, and picks `Circle` or
    `HalfCircle`. `CircleDot` renders next to the SVG when `dot.size` is set.
 5. **Circle geometry.** `circleMixin` computes the radii (`radiusCalculation.js` depends on line mode,
-   thickness, dot size, gap and `previousCircles`), the circumference, the stroke dash offset from `progress`
-   and the CSS custom properties.
+   thickness, dot size, gap and `previousCircles`), the stroke dash offset from `progress` and the CSS custom
+   properties. The circumference is defined by each component: `2πr` in `Circle` and `CircleLoader`, half of
+   that in `HalfCircle`.
 6. **Animation.** Everything animated is CSS. The keyframes live in the unscoped style block of
-   `CircleContainer.vue` and read `--ep-*` custom properties set on the circle element. The class
-   `animation__<type>` starts the initial animation after `animation.delay`; later changes of `progress`
+   `CircleContainer.vue` and read `--ep-*` custom properties set on the circle element (the `--ep-dot-*` ones on
+   the dot container). The class `animation__<type>` starts the initial animation after `animation.delay`
+   (skipped when `loading` is set at mount; while loading, without data or before initialisation the class is
+   `animation__none`); later changes of `progress`
    are a CSS transition of `stroke-dashoffset`. `ep-animation-playing` switches the transition off while the
    keyframe animation runs (Safari workaround).
-7. **Legend.** `Counter` counts from the previous to the new value with `requestAnimationFrame` and passes a
+7. **Legend.** For a single circle only (`data` with more than one entry hides it), `Counter` counts from the previous to the new value with `requestAnimationFrame` and passes a
    `counterTick` to the default slot or to `legendFormatter`. Counting is JavaScript, not CSS.
 
 ## Public surface in the DOM and slots
@@ -78,8 +83,9 @@ Class names (`ep-*`) and custom properties (`--ep-*`) are public API, see the pr
 
 ## Styles
 
-Styles are SCSS in the single-file components (`CircleContainer.vue` unscoped, the others scoped) plus
-`src/styles/animations.scss`. The Vue CLI build injects them at runtime (`css.extract: false`), so there is
+Styles are SCSS blocks in the single-file components: `CircleContainer.vue` is unscoped, `VueEllipseProgress`,
+`Circle` and some others are scoped, `Counter` and `Gradient` have none. `src/styles/animations.scss` is not
+imported anywhere; it is a stale duplicate of the keyframes. The Vue CLI build injects them at runtime (`css.extract: false`), so there is
 no CSS file to import.
 
 ## Build and tests (v2 tooling)
