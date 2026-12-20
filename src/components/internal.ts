@@ -145,7 +145,7 @@ export interface ParsedCircleOptions extends Omit<
 
 /**
  * What the loader components receive as `options`: the options of the circle with the parsed loader options on
- * top (`CircleContainer.vue` builds it with `{ ...options, ...options.loader }`), so the `color`, `line`,
+ * top (`Circle.vue` and `HalfCircle.vue` build it with `{ ...options, ...options.loader }`), so the `color`, `line`,
  * `lineMode` and `thickness` of the loader replace those of the circle. They have the same types in both, so only
  * `opacity` and `duration`, which only the loaders read, are added here. The loader components read them as
  * numbers, as v2 does, but the public type also allows strings.
@@ -158,8 +158,9 @@ export type ParsedLoaderOptions = ParsedCircleOptions & {
 };
 
 /**
- * What the circle mixin reads from the component that uses it: `circumference` is a computed property of each
- * of the five circle components, and not of the mixin.
+ * What the circle mixin reads from the component that uses it: `circumference` is a computed property of four of
+ * the five components that use the mixin, and not of the mixin. `CircleDot.vue` has none; it never evaluates the
+ * computed properties and methods that read it.
  *
  * phase 4: replace the mixin by a composable that takes the circumference as an argument.
  */
@@ -172,7 +173,12 @@ export interface CircleMixinHost {
  * `transitionDuration` and `Circle.vue` reads `animationDuration`, which the mixin never sets: both are always
  * `undefined`.
  *
- * phase 4: drop the two keys together with the reads (changes nothing that is rendered).
+ * In the two loaders the types of `transition` and `animation-duration` are not true: they override
+ * `animationDuration` with a number, so `animation-duration` is that number and `transition` has no unit. The
+ * loader templates add the unit themselves.
+ *
+ * phase 4: drop the two keys together with the reads (changes nothing that is rendered), and give the loaders
+ * their own duration instead of the override.
  *
  * This is a type alias, not an interface, so that it is assignable to `CSSProperties` (custom properties).
  */

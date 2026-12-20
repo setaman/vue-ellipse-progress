@@ -5,16 +5,15 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
 import type { PropType } from "vue";
 import { isString } from "../utils";
 import type { ParsedAnimation } from "./internal";
 
-export default defineComponent({
+export default {
   name: "Counter",
   props: {
     value: {
-      type: [Number, String] as PropType<number | string>,
+      type: [Number, String],
       required: true,
     },
     animation: {
@@ -146,5 +145,5 @@ export default defineComponent({
       this.raf = requestAnimationFrame(this.count);
     }
   },
-});
+};
 </script>

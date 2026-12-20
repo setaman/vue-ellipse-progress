@@ -38,9 +38,11 @@ parsed in `components/optionsParser.ts`.
 [ADR 0010](adr/0010-public-type-contract.md)); the runtime prop declarations in `interface.ts` are typed against
 it. `src/keywords.ts` holds the keyword lists of the string props, used by the types and by the validators.
 `components/internal.ts` has the types of the internal data: the options of one circle before and after parsing.
-All sources are strict TypeScript, converted in place and without restructuring: the components are still Options
-API (`defineComponent`) and the mixin is a `defineComponent` too ([ADR 0012](adr/0012-typescript-sources-in-place.md)).
-The few places where the v2 structure cannot be typed honestly carry a cast with a `// phase 4:` comment.
+All sources are strict TypeScript, converted in place and without restructuring
+([ADR 0012](adr/0012-typescript-sources-in-place.md)): the components are still Options API, a plain
+`export default { ... }` in `<script lang="ts">` that the content mapper wraps in `defineComponent` for the type
+check, and the mixin is a `defineComponent` in a `.ts` file. The places where the v2 structure cannot be typed
+honestly carry a cast with a `// phase 4:` comment.
 
 ## From props to SVG
 

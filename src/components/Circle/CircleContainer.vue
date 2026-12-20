@@ -41,7 +41,6 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
 import type { PropType } from "vue";
 import type { VeProgressGradient } from "@/types";
 import type { ParsedCircleOptions } from "../internal";
@@ -50,7 +49,7 @@ import HalfCircleProgress from "./HalfCircle.vue";
 import CircleProgress from "./Circle.vue";
 import CircleDot from "./CircleDot.vue";
 
-export default defineComponent({
+export default {
   name: "CircleContainer",
   components: { CircleDot, CircleProgress, HalfCircleProgress, Gradient },
   props: {
@@ -88,7 +87,7 @@ export default defineComponent({
       return this.$.uid;
     },
   },
-});
+};
 </script>
 <style lang="scss">
 .ep-svg-container {

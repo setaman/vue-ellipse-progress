@@ -18,12 +18,11 @@
   </component>
 </template>
 <script lang="ts">
-import { defineComponent } from "vue";
 import type { PropType } from "vue";
 import { isValidNumber } from "@/utils";
 import type { VeProgressGradient } from "@/types";
 
-export default defineComponent({
+export default {
   name: "Gradient",
   props: {
     color: {
@@ -51,5 +50,5 @@ export default defineComponent({
       return this.color.radial ? "radialGradient" : "linearGradient";
     },
   },
-});
+};
 </script>

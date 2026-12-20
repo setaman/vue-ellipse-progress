@@ -208,11 +208,10 @@
   </div>
 </template>
 <script lang="ts">
-import { defineComponent } from "vue";
 import type { VeProgressCounterTick } from "@/types";
 // import { VeProgress } from "@/plugin";
 
-export default defineComponent({
+export default {
   name: "app",
   // components: { VeProgress },
   data: () => ({
@@ -361,7 +360,7 @@ export default defineComponent({
     // this.runTimer();
     console.log("=>customPath", (this.$refs.customPath as SVGPathElement | undefined)?.getTotalLength());
   },
-});
+};
 </script>
 
 <style lang="scss">

@@ -42,7 +42,6 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
 import type { ParsedCircleOptions, PreviousCircle, RawCircleOptions } from "./internal";
 import { getNumberIfValid, isValidNumber, defaultCounterTick } from "../utils";
 import props from "./interface";
@@ -50,7 +49,7 @@ import CircleContainer from "./Circle/CircleContainer.vue";
 import Counter from "./Counter.vue";
 import { parseOptions } from "./optionsParser";
 
-export default defineComponent({
+export default {
   name: "VueEllipseProgress",
   components: { Counter, CircleContainer },
   props,
@@ -78,11 +77,11 @@ export default defineComponent({
     isMultiple() {
       return this.data.length > 1;
     },
+    // phase 4: the formatter result is `unknown`, and only what it returns for `defaultCounterTick` is tested here.
+    // The template passes it to `v-html` as a string (`as string`) for every tick; make that one checked conversion.
     isHTML() {
       return /<[a-z/][\s\S]*>/i.test(
-        (((this.legendFormatter && this.legendFormatter(defaultCounterTick)) || "") as { toString(): string })
-          .toString()
-          .trim(),
+        ((this.legendFormatter && this.legendFormatter(defaultCounterTick)) || "").toString().trim(),
       );
     },
     circlesData() {
@@ -129,7 +128,7 @@ export default defineComponent({
   mounted() {
     this.updateLegendHeight();
   },
-});
+};
 </script>
 
 <style scoped lang="scss">

@@ -7,11 +7,10 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from "vue";
 import CircleMixin from "./circleMixin";
 import type { ParsedDot } from "../internal";
 
-export default defineComponent({
+export default {
   name: "CircleDot",
   mixins: [CircleMixin],
   computed: {
@@ -96,7 +95,7 @@ export default defineComponent({
       return this.progress;
     },
   },
-});
+};
 </script>
 
 <style scoped lang="scss">

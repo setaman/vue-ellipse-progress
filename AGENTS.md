@@ -78,9 +78,12 @@ commitlint. Keep this table in sync when the tooling changes.
 - `src/components/interface.ts` keeps the runtime prop declarations (`type`, `default`, `validator`); its `PropType`
   annotations must agree with `VeProgressProps`. `tests/types/props.test-d.ts` fails the type check when a prop is
   missing on one side or its type differs. It cannot see `required` or the validators.
-  `tests/types/component.test-d.ts` does the same for the props type of the real component.
-- The components are Options API in `<script lang="ts">` with `defineComponent`, and the mixin is a `defineComponent`
-  too. Phase 3 converted the files in place: a fix for the type checker is an annotation or a cast, never a different
+  `tests/types/component.test-d.ts` does the same for the props type of the real component, with the same limits.
+- The components are Options API in `<script lang="ts">` with a plain `export default { ... }`. Do not wrap it in
+  `defineComponent`: the content mapper does that for the type check, and with the wrapper in the source the Vue
+  compiler reads every template name through the instance proxy, which changes what a template sees when an
+  application has a global mixin (roadmap, findings of PR 3.2). Only the mixin, a `.ts` file, uses
+  `defineComponent`. Phase 3 converted the files in place: a fix for the type checker is an annotation or a cast, never a different
   runtime expression. Do not restructure before phase 4, and do not edit the unit tests. An unavoidable escape (a cast
   through `unknown`, or one that claims something that is not true at runtime) carries a `// phase 4:` comment that
   says what phase 4 should do instead; `grep -rn "phase 4:" src` lists them.

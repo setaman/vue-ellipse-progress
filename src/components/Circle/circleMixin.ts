@@ -90,7 +90,7 @@ export default defineComponent({
 
     emptyDasharray(): string {
       if (!(this.options.dash as ParsedDashParts).count || !(this.options.dash as ParsedDashParts).spacing) {
-        // phase 4: this is an object for a strict dash with a zero count or spacing, return a string
+        // phase 4: this is an object for a strict dash whose count or spacing is zero or not a number, return a string
         return this.options.dash as string;
       }
       return `${2 * Math.PI * this.emptyRadius * this.getDashPercent()},

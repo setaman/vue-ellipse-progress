@@ -22,12 +22,11 @@
   </g>
 </template>
 <script lang="ts">
-import { defineComponent } from "vue";
 import CircleMixin from "./circleMixin";
 import type { VeProgressGradient } from "@/types";
 import type { ParsedLoaderOptions } from "../internal";
 
-export default defineComponent({
+export default {
   name: "HalfCircleLoader",
   mixins: [CircleMixin],
   computed: {
@@ -55,7 +54,7 @@ export default defineComponent({
         : (this.options.color as string);
     },
   },
-});
+};
 </script>
 
 <style scoped lang="scss">
