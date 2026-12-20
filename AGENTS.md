@@ -37,6 +37,8 @@ default, every slot and its scope, the `ep-*` class names and `--ep-*` custom pr
 
 ## Commands (current, v2 tooling)
 
+Node 22.18 or newer (Node 24 in CI) is required: Vite+ does not run on older versions.
+
 The tooling is being replaced in phases 1 and 2. Until then:
 
 | Task | Command |

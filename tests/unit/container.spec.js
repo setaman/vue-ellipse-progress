@@ -86,7 +86,7 @@ describe("[ EllipseProgressContainer.vue ]", () => {
     });
 
     it("applies height to the style attribute", () => {
-      // anything we can test about it as jsdom does not render actual layout
+      // anything we can test about it as happy-dom does not render actual layout
       expect(legendWrapper.element.style).to.be.an("object").that.have.property("height");
     });
 
