@@ -30,9 +30,10 @@ Vite+ requires Node `^22.18.0 || ^24.11.0 || >=26.0.0`. Node 26 and 24 are the c
 Tried in a throwaway copy of `master` with Vite+ 1.11.1 (nothing of it is committed):
 
 - `vp test`: the 11 v2 spec files run under Vitest 5 after one mechanical change (import `expect` from
-  `vite-plus/test` instead of `chai`). With happy-dom all 459 cases pass. Seven tests use Mocha's `done`
-  callback, which Vitest no longer supports; they must become async. With jsdom 31, 13 cases fail on
-  CSS serialisation differences.
+  `vite-plus/test` instead of `chai`). With happy-dom all 459 cases are reported as passed, but the run still
+  exits with an error: seven tests use Mocha's `done` callback, which Vitest no longer supports, so their
+  assertions run after the test has ended and are reported as uncaught errors. These seven must become
+  async before the run is green. With jsdom 31, 13 cases fail on CSS serialisation differences.
 - `vp pack`: the unchanged v2 source builds in about 0.3 s. See ADR 0003.
 - `vp lint` and `vp fmt` run on the `.js` and `.vue` files. See ADR 0005.
 
@@ -72,7 +73,8 @@ The library keeps zero runtime dependencies. `vue` stays the only peer dependenc
   the fallback.
 - tsdown and Oxfmt are pre-1.0. They are used through the stable Vite+ release that pins them. Fallback for
   the build: Vite library mode (`vp build` with `build.lib`). Fallback for formatting: Prettier 3.
-- Contributors need Node 22.18 or newer and pnpm. `CONTRIBUTING.md` and `AGENTS.md` are updated with the
+- Contributors need pnpm and a Node version that Vite+ supports (`^22.18.0 || ^24.11.0 || >=26.0.0`, so not
+  23 or 25). `CONTRIBUTING.md` and `AGENTS.md` are updated with the
   tooling.
 
 ## Alternatives considered

@@ -36,18 +36,19 @@ Vue 3's own browser builds target ES2016.
 
 1. The package is ESM only: `dist/veprogress.js`. There is no UMD build and no CommonJS build. The owner
    approved this breaking change on 2026-12-20.
-2. `package.json`: `"type": "module"`; `exports` with `types` and `default` conditions and `./package.json`;
-   `main`, `module`, `unpkg` and `jsdelivr` point to `dist/veprogress.js`; `types` points to the bundled
-   declarations; `sideEffects` lists the entry file, because it inserts the styles.
+2. `package.json`: `"type": "module"`; `exports` with a `default` condition and `./package.json`; `main`,
+   `module`, `unpkg` and `jsdelivr` point to `dist/veprogress.js`; `sideEffects` lists the entry file,
+   because it inserts the styles. The `types` condition and the `types` field are added in phase 3, in the
+   same pull request that first emits the declarations, so the metadata never points to a missing file.
 3. Styles stay inside the JavaScript. The library inserts one `<style>` element on the client, once, and
    does nothing on the server. No user has to import a CSS file. In addition
    `vue-ellipse-progress/style.css` is exported for users who want to load the styles themselves (strict CSP);
    a way to switch off the automatic insertion is decided when that export lands.
 4. Syntax target ES2016, the same as Vue 3's browser builds. No polyfills are bundled.
 5. Type declarations are bundled into `dist/veprogress.d.ts` once phase 3 provides typed sources (ADR 0004).
-6. Every build is checked by `publint` and `@arethetypeswrong/cli`, and by tests that load the built file:
-   default and named imports, styles inserted exactly once, no CSS import needed. CI reports the bundle size
-   against v2.2.0.
+6. Every build is checked by `publint`, from phase 3 also by `@arethetypeswrong/cli`, and by tests that load
+   the built file: default and named imports, styles inserted exactly once, no CSS import needed. CI reports
+   the bundle size against v2.2.0.
 
 ## Consequences
 
