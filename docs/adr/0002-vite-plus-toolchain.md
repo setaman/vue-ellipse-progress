@@ -1,7 +1,7 @@
 # 0002. Vite+ as the single toolchain
 
-- Status: Proposed
-- Date: 2026-12-19
+- Status: Accepted
+- Date: 2026-12-20
 
 ## Context
 
@@ -33,7 +33,7 @@ Tried in a throwaway copy of `master` with Vite+ 1.11.1 (nothing of it is commit
   `vite-plus/test` instead of `chai`). With happy-dom all 459 cases pass. Seven tests use Mocha's `done`
   callback, which Vitest no longer supports; they must become async. With jsdom 31, 13 cases fail on
   CSS serialisation differences.
-- `vp pack`: the unchanged v2 source builds to ESM and UMD in about 0.3 s. See ADR 0003.
+- `vp pack`: the unchanged v2 source builds in about 0.3 s. See ADR 0003.
 - `vp lint` and `vp fmt` run on the `.js` and `.vue` files. See ADR 0005.
 
 `vp migrate` cannot be used: it needs an existing Vite 7 and Vitest 4 setup. The setup is done by hand.

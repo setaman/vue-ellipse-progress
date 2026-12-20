@@ -1,7 +1,7 @@
 # 0004. TypeScript 7 and type checking of Vue files
 
-- Status: Proposed
-- Date: 2026-12-19
+- Status: Accepted
+- Date: 2026-12-20
 
 ## Context
 

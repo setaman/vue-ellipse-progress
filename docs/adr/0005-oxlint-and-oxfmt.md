@@ -1,7 +1,7 @@
 # 0005. Linting and formatting with Oxlint and Oxfmt
 
-- Status: Proposed
-- Date: 2026-12-19
+- Status: Accepted
+- Date: 2026-12-20
 
 ## Context
 

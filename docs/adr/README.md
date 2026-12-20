@@ -5,8 +5,8 @@ Decision, Consequences and Alternatives considered. An accepted ADR is not edite
 
 | ADR | Title | Status |
 | --- | --- | --- |
-| [0001](0001-start-v3-from-master.md) | Start v3 from `master`, keep the earlier migration branch as reference | Proposed |
-| [0002](0002-vite-plus-toolchain.md) | Vite+ as the single toolchain | Proposed |
-| [0003](0003-package-outputs-and-styles.md) | Package outputs and style delivery | Proposed |
-| [0004](0004-typescript-7-and-vue-type-checking.md) | TypeScript 7 and type checking of Vue files | Proposed |
-| [0005](0005-oxlint-and-oxfmt.md) | Linting and formatting with Oxlint and Oxfmt | Proposed |
+| [0001](0001-start-v3-from-master.md) | Start v3 from `master`, keep the earlier migration branch as reference | Accepted |
+| [0002](0002-vite-plus-toolchain.md) | Vite+ as the single toolchain | Accepted |
+| [0003](0003-package-outputs-and-styles.md) | Package outputs and style delivery | Accepted |
+| [0004](0004-typescript-7-and-vue-type-checking.md) | TypeScript 7 and type checking of Vue files | Accepted |
+| [0005](0005-oxlint-and-oxfmt.md) | Linting and formatting with Oxlint and Oxfmt | Accepted |

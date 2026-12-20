@@ -1,7 +1,7 @@
 # 0001. Start v3 from `master`, keep the earlier migration branch as reference
 
-- Status: Proposed
-- Date: 2026-12-19
+- Status: Accepted
+- Date: 2026-12-20
 
 ## Context
 
