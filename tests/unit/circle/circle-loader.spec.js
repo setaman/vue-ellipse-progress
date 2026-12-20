@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { describe, it, expect } from "vite-plus/test";
 import CircleContainer from "@/components/Circle/CircleContainer.vue";
 import CircleLoader from "@/components/Circle/CircleLoader.vue";
 import HalfCircleLoader from "@/components/Circle/HalfCircleLoader.vue";

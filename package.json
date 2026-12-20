@@ -15,7 +15,7 @@
     "lint:fix": "vue-cli-service lint --fix --ignore-path App.vue",
     "prepare": "husky",
     "publish-beta": "npm run lint && npm run test && npm run build && npm publish --tag beta",
-    "test": "vue-cli-service test:unit --colors"
+    "test": "vp test run"
   },
   "main": "./dist/veprogress.umd.min.js",
   "files": [
@@ -26,22 +26,24 @@
     "@babel/eslint-parser": "^7.17.0",
     "@commitlint/cli": "^19.5.0",
     "@commitlint/config-conventional": "^19.5.0",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vue/cli-plugin-babel": "~5.0.8",
     "@vue/cli-plugin-eslint": "~5.0.8",
-    "@vue/cli-plugin-unit-mocha": "~5.0.8",
     "@vue/cli-service": "~5.0.8",
     "@vue/test-utils": "^2.4.6",
     "auto-changelog": "^2.4.0",
-    "chai": "^4.5.0",
     "commitlint": "^19.5.0",
     "eslint": "^7.32.0",
     "eslint-config-prettier": "^8.5.0",
     "eslint-plugin-prettier": "^4.0.0",
     "eslint-plugin-vue": "^8.6.0",
+    "happy-dom": "^21.0.4",
     "husky": "^9.1.6",
     "prettier": "^2.6.2",
+    "regenerator-runtime": "^0.14.1",
     "sass": "^1.50.0",
     "sass-loader": "^12.6.0",
+    "vite-plus": "1.11.1",
     "vue": "^3.4.38"
   },
   "peerDependencies": {

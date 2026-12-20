@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { describe, it, expect } from "vite-plus/test";
 import { mount } from "@vue/test-utils";
 import Counter from "@/components/Counter.vue";
 import VueEllipseProgress from "@/components/VueEllipseProgress.vue";
@@ -188,18 +188,16 @@ describe("[ Counter.vue ]", () => {
     }
   });
   describe("#animation", async () => {
-    it("do not count the value before delay", (done) => {
+    it("do not count the value before delay", async () => {
       const counterWrapper = factory({
         legend: 50,
         animation: "default 500 1000",
       }).findComponent(Counter);
       expect(counterWrapper.vm.currentValue).to.equal(0);
       expect(counterWrapper.element.textContent).to.equal("0");
-      setTimeout(() => {
-        expect(counterWrapper.vm.currentValue).to.equal(0);
-        expect(counterWrapper.element.textContent).to.equal("0");
-        done();
-      }, 300);
+      await wait(300);
+      expect(counterWrapper.vm.currentValue).to.equal(0);
+      expect(counterWrapper.element.textContent).to.equal("0");
     });
   });
 });

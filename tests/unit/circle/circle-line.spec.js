@@ -1,4 +1,4 @@
-import { expect } from "chai";
+import { describe, it, expect } from "vite-plus/test";
 import Circle from "@/components/Circle/Circle.vue";
 import { factory, setCircleProps, parseRawOptions } from "@/../tests/helper";
 import { lineModeParser } from "@/components/optionsParser";
