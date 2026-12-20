@@ -53,8 +53,9 @@ Vite+ does not run on older Node versions.
 | Bundle size report         | `pnpm size` (after `pnpm build`): raw, gzip and brotli size against v2.2.0                                |
 
 Type tooling (ADR 0004): `typescript` and `@vue/content-mapper` are pinned to exact versions, because the mapper is
-an alpha, and upgraded on purpose (`pnpm-workspace.yaml` excludes that version from the release-age policy). Never
-use `vue-tsc`, it does not run on TypeScript 7. Three configurations: `tsconfig.json` (library sources, ES2016 and DOM,
+an alpha, and upgraded on purpose (`pnpm-workspace.yaml` excludes that version from the release-age policy). The
+repository type-checks with TypeScript 7: `tsc` plus the content mapper, which reads the `.vue` files. Never add
+`vue-tsc`, the usual Vue type checker: it still needs TypeScript 6 and crashes on 7. Three configurations: `tsconfig.json` (library sources, ES2016 and DOM,
 no Node types), `tsconfig.node.json` (`vite.config.ts`, `build/`, `tests/helper.js`) and `tests/types/tsconfig.json`
 (type tests, compiled only). `checkJs` is off while components are JavaScript: a JavaScript file is type-checked when it
 starts with `// @ts-check`. Never put `isolatedDeclarations` into one of them (ADR 0011). `vp check` does not type-check; only
