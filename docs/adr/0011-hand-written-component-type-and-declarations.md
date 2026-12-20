@@ -1,6 +1,6 @@
 # 0011. Hand-written component type, isolated declarations and type tests
 
-- Status: Proposed
+- Status: Accepted (owner approval on 2026-12-20)
 - Date: 2026-12-20
 
 ## Context

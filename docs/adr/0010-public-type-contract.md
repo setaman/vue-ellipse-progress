@@ -1,6 +1,6 @@
 # 0010. Public type contract
 
-- Status: Proposed
+- Status: Accepted (owner approval on 2026-12-20)
 - Date: 2026-12-20
 
 ## Context

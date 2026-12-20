@@ -1,7 +1,8 @@
 # Architecture
 
-How the library works on `dev` today: the path from props to SVG. This describes the v2.2.0 code (Vue 3
-Options API, plain JavaScript). It is updated with every structural change.
+How the library works on `dev` today: the path from props to SVG. The structure is that of v2.2.0 (Vue 3
+Options API); the conversion to TypeScript is under way (see **Types** below). It is updated with every structural
+change.
 
 ## Entry point
 
@@ -30,12 +31,19 @@ VueEllipseProgress.vue            root: wrapper, legend, option normalisation
 ```
 
 `Circle`, `HalfCircle`, `CircleLoader`, `HalfCircleLoader` and `CircleDot` share `Circle/circleMixin.js`. Radius maths lives in
-`Circle/radiusCalculation.js`. Props are declared in `components/interface.js`; string-shorthand props are
-parsed in `components/optionsParser.js`.
+`Circle/radiusCalculation.ts`. Props are declared in `components/interface.ts`; string-shorthand props are
+parsed in `components/optionsParser.ts`.
+
+**Types.** `src/types.ts` is the public type contract (`VeProgressProps`, `VeProgressSlots` and the value types,
+[ADR 0010](adr/0010-public-type-contract.md)); the runtime prop declarations in `interface.ts` are typed against
+it. `src/keywords.ts` holds the keyword lists of the string props, used by the types and by the validators.
+`components/internal.ts` has the types of the internal data: the options of one circle before and after parsing.
+The plain modules are TypeScript; the components and the mixin are still JavaScript until the next pull request
+of phase 3 ([ADR 0012](adr/0012-typescript-sources-in-place.md)).
 
 ## From props to SVG
 
-1. **Props.** `VueEllipseProgress` declares all public props from `interface.js`. Each has a type. Most have a
+1. **Props.** `VueEllipseProgress` declares all public props from `interface.ts`. Each has a type. Most have a
    default, and most have a validator that warns in development (`progress`, `legend`, `fontSize`,
    `fontColor`, `legendClass` and `legendFormatter` have no default; `data`, `fontSize`, `fontColor`,
    `legendClass`, `angle`, `legendFormatter` and the booleans have no validator).
@@ -62,7 +70,7 @@ parsed in `components/optionsParser.js`.
 4. **Circle container.** `CircleContainer` gets one parsed options object. It adds a `uid` (the Vue instance
    uid), renders the `<svg>`, one `<gradient>` per colour that is a gradient object, and picks `Circle` or
    `HalfCircle`. `CircleDot` renders next to the SVG when `dot.size` is set.
-5. **Circle geometry.** `circleMixin` computes the radii (`radiusCalculation.js` depends on line mode,
+5. **Circle geometry.** `circleMixin` computes the radii (`radiusCalculation.ts` depends on line mode,
    thickness, dot size, gap and `previousCircles`), the stroke dash offset from `progress` and the CSS custom
    properties. The circumference is defined by each component: `2πr` in `Circle` and `CircleLoader`, half of
    that in `HalfCircle`.
@@ -114,6 +122,12 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
   `dist/veprogress.js` and checks the exports, that the styles are inserted exactly once without a CSS import
   (and match the components' scope ids), server rendering without a DOM, resolution through the `exports` map in
   Node, closed deep imports and the package metadata. `pnpm publint` lints the package.
+- Type check: `pnpm typecheck` runs `tsc --noEmit --runExternalCode` (TypeScript 7 with `@vue/content-mapper`,
+  [ADR 0004](adr/0004-typescript-7-and-vue-type-checking.md)) on three configurations: `tsconfig.json` for the
+  library sources (ES2016 and DOM, no Node types), `tsconfig.node.json` for `vite.config.ts`, `build/` and
+  `tests/helper.js`, and `tests/types/tsconfig.json` for the type tests. The type tests in `tests/types` are
+  compiled, not run: they check that the runtime prop declarations agree with `VeProgressProps` and which values
+  the public types accept and reject.
 - Format and lint: `pnpm check` (`vp check`) runs Oxfmt and Oxlint with their default configuration
   ([ADR 0008](adr/0008-default-lint-and-format-config.md)); the `fmt` and `lint` blocks of `vite.config.ts` only
   ignore generated and mirrored files and add the `vue` plugin, which lints the `<script>` of `.vue` files (not

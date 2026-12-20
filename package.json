@@ -51,7 +51,7 @@
     "fmt": "vp fmt",
     "test": "vp test run --project unit",
     "test:dist": "vp test run --project dist",
-    "typecheck": "tsc --noEmit --runExternalCode",
+    "typecheck": "tsc --noEmit --runExternalCode -p tsconfig.json && tsc --noEmit --runExternalCode -p tsconfig.node.json && tsc --noEmit --runExternalCode -p tests/types/tsconfig.json",
     "publint": "publint",
     "size": "node build/size-report.ts",
     "changelog": "auto-changelog --template changelog-template.hbs",

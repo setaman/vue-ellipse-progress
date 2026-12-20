@@ -25,8 +25,9 @@ However, before you submit your pull request consider the following guidelines:
 - Use Node 22.22.1, 24.11 or 26 and newer (Vite+ and its commit hook do not run on 23, 25 or older versions) and [pnpm](https://pnpm.io); `pnpm install` sets everything up.
 - Types are checked with TypeScript 7 (`pnpm typecheck`, which is `tsc --noEmit --runExternalCode`). `.vue` files are
   read through the `@vue/content-mapper` package named in `tsconfig.json`; it replaces `vue-tsc`, which does not run on
-  TypeScript 7. The library sources are still JavaScript, so the check covers `vite.config.ts`, the scripts in
-  `build/`, `tests/helper.js` and, once phase 3 converts them, the sources. `vp check` does not type-check yet (ADR 0004).
+  TypeScript 7. It runs three configurations: `tsconfig.json` for the library sources, `tsconfig.node.json` for
+  `vite.config.ts`, the scripts in `build/` and `tests/helper.js`, and `tests/types/tsconfig.json` for the type tests.
+  The components are still JavaScript and are converted in phase 3. `vp check` does not type-check yet (ADR 0004).
   In the editor, the Vue extension keeps working on TypeScript 6 until the Vue Language Tools 4 editor tooling is
   released (ADR 0004); `pnpm typecheck` is the authority.
 - Before submitting run `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint`.

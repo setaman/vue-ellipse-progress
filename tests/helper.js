@@ -121,7 +121,7 @@ export const setCircleProps = async (wrapper, props = {}) => {
 
 /** @param {Record<string, any>} [props] */
 export const parseRawOptions = (props) => {
-  return parseOptions({ ...defaultProps, ...props });
+  return parseOptions(/** @type {import("@/components/internal").RawCircleOptions} */ ({ ...defaultProps, ...props }));
 };
 
 /**

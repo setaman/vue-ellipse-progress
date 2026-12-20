@@ -1,11 +1,10 @@
 {
-  // Type check of everything TypeScript can check today: the config, the build scripts and the test helper.
-  // The library sources are JavaScript until phase 3, so `checkJs` stays off and only files that opt in with
-  // `// @ts-check` are checked. `src` is included anyway, so that the content mapper parses every .vue file.
-  // Run it with `pnpm typecheck` (`tsc --noEmit --runExternalCode`), see docs/adr/0004.
+  // Type check of the library sources (`src`). Run it with `pnpm typecheck` (`tsc --noEmit --runExternalCode`
+  // for each configuration, see docs/adr/0004 and docs/adr/0012). The build scripts and the test helper are in
+  // `tsconfig.node.json`, the type tests in `tests/types/tsconfig.json`.
   "compilerOptions": {
-    // Same as the build output (ADR 0003). `target` rejects newer syntax. `lib` is not a complete guard yet: the
-    // Node types in this program pull in the ES2020 lib. Phase 3 gives `src` its own tsconfig without them.
+    // Same as the build output (ADR 0003). `target` rejects newer syntax and, without the Node types, `lib`
+    // rejects newer built-ins.
     "target": "ES2016",
     "lib": ["ES2016", "DOM"],
     "module": "ESNext",
@@ -14,17 +13,18 @@
     "noEmit": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
-    // The scripts in build/ run through Node's type stripping, which cannot handle enums and the like
-    "erasableSyntaxOnly": true,
     "skipLibCheck": true,
+    // No Node types: they would let ES2020 APIs through
+    "types": [],
+    // JavaScript sources remain until the last file is converted (phase 3). `checkJs` stays off, so only a
+    // JavaScript file that starts with `// @ts-check` is checked. Remove `allowJs` together with the last one.
     "allowJs": true,
     "checkJs": false,
-    "types": ["node"],
     "paths": { "@/*": ["./src/*"] }
   },
   // `extensions` has to be listed. ADR 0004 saw `vp pack` crash without it once declarations are generated
   "contentMappers": [
     { "package": "@vue/content-mapper", "extensions": [".vue"], "include": ["src/**/*"] }
   ],
-  "include": ["vite.config.ts", "build/**/*.ts", "tests/helper.js", "src/**/*"]
+  "include": ["src/**/*"]
 }

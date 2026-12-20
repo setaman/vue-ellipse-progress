@@ -1,6 +1,6 @@
 # 0012. Convert the sources to TypeScript in place and keep the runtime prop declarations
 
-- Status: Proposed
+- Status: Accepted (owner approval on 2026-12-20)
 - Date: 2026-12-20
 
 ## Context

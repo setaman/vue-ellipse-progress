@@ -8,13 +8,13 @@ integrated on `dev`.
 
 ## Phases
 
-| #   | Phase                                                                              | Status                                                                   |
-| --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                               |
-| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                               |
-| 3   | TypeScript and public types                                                        | Researched, ADRs 0010 to 0012 proposed, plan below, waiting for approval |
-| 4   | Props and reactivity redesign                                                      | Not started                                                              |
-| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                              |
+| #   | Phase                                                                              | Status                                                           |
+| --- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                       |
+| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                       |
+| 3   | TypeScript and public types                                                        | Plan approved 2026-12-20 (ADR 0010 to 0012), in progress: PR 3.1 |
+| 4   | Props and reactivity redesign                                                      | Not started                                                      |
+| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                      |
 
 Each phase has a research step (ADRs in status Proposed, a plan) and an implementation step (small pull
 requests against `dev`, each leaving checks green). A phase starts after the previous one is approved.
@@ -125,13 +125,13 @@ Findings:
 
 ## Phase 3: TypeScript and public types (plan)
 
-Researched on 2026-12-20. Decisions are proposed in [ADR 0010 to 0012](adr/README.md) and wait for the owner's
-approval; no source file changes before that. In short: the public types are hand-written in `src/types.ts`
+Researched on 2026-12-20. The decisions are in [ADR 0010 to 0012](adr/README.md), accepted by the owner on
+2026-12-20. In short: the public types are hand-written in `src/types.ts`
 and follow what v2 accepts (shorthand strings check the keyword and leave the rest open), the published
 declaration is a small hand-written component type instead of generated output (3.9 kB against 204.5 kB, and
 it works on Vue 3.2 to 3.5 where the generated one needs 3.5), and the sources are converted to strict
 TypeScript in place with the runtime prop declarations and validators kept. No runtime change. One type-level
-narrowing needs approval with ADR 0010: entries of `data` are typed like the root props, while v2 does not
+narrowing was approved with ADR 0010: entries of `data` are typed like the root props, while v2 does not
 check them at all.
 
 Tool versions checked against npm on 2026-12-20, unchanged since phase 2: `typescript` 7.1.2,
@@ -188,6 +188,15 @@ typed props (ADR 0012).
   `styles.transitionDuration` in the `Circle` and `HalfCircle` templates and `baseStyles["animation-duration"]`
   in the `circle-progress` slot scope are always `undefined`; `globalDotSize` in `CircleDot` is dead code;
   `null` throws for 14 of the 30 props and `loading: null` warns from the internal counter (list in ADR 0010).
+- PR 3.1 review, more v2 behaviour for phase 4: `progress: null` hides the legend value but the circle is not in the
+  "no data" state (the mixin turns it into `0`), other than ADR 0010 says in its context; `legend: 0` shows the
+  progress and a loader `opacity: 0` becomes `0.55` (falsy checks); `dash` is applied to the empty line only; the
+  colour validator returns the string instead of a boolean; `legendFormatter` output is inserted with `v-html`
+  without sanitising when it looks like markup. That check (`isHTML`) calls the formatter once with
+  `defaultCounterTick`, not with each tick, so markup returned only for later ticks is shown as text.
+- For PR 3.3: `src/types.ts` imports `src/keywords.ts`, so the declaration build covers three files, not the two
+  that ADR 0011 names. The unprefixed helper types in `src/types.ts` (`AnimationType`, `LineCap`, `LineModeType`,
+  `LinePositionType`) are not exported by the entry.
 - The README build badge pointed to a workflow file that does not exist (`build.yml`). Fixed in PR 2.3, it points
   to `build-test.yml` now.
 - `.github/workflows/stale.yml` uses `actions/stale@v3`, a version from 2020 that runs on a retired Node runtime.
