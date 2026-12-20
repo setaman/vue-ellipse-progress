@@ -1,0 +1,3 @@
+allowBuilds:
+  '@parcel/watcher': false
+# pnpm settings. The repository is a single package, not a workspace.
