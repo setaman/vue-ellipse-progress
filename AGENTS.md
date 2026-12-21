@@ -57,7 +57,7 @@ an alpha, and upgraded on purpose (`pnpm-workspace.yaml` excludes that version f
 repository type-checks with TypeScript 7: `tsc` plus the content mapper, which reads the `.vue` files. Never add
 `vue-tsc`, the usual Vue type checker: it still needs TypeScript 6 and crashes on 7. Three configurations: `tsconfig.json` (library sources, ES2016 and DOM,
 no Node types), `tsconfig.node.json` (`vite.config.ts`, `build/`, `tests/helper.js`) and `tests/types/tsconfig.json`
-(type tests, compiled only). `checkJs` is off while components are JavaScript: a JavaScript file is type-checked when it
+(type tests, compiled only). The sources are all TypeScript, `allowJs` is on only in `tsconfig.node.json` for `tests/helper.js`, which is checked when it
 starts with `// @ts-check`. Never put `isolatedDeclarations` into one of them (ADR 0011). `vp check` does not type-check; only
 `pnpm typecheck` does. Editors: the Vue extension keeps working on TypeScript 6 until the v4 tooling is released; `pnpm typecheck` is the authority. The fallback if the mapper blocks work is in the ADR.
 
@@ -78,8 +78,15 @@ commitlint. Keep this table in sync when the tooling changes.
 - `src/components/interface.ts` keeps the runtime prop declarations (`type`, `default`, `validator`); its `PropType`
   annotations must agree with `VeProgressProps`. `tests/types/props.test-d.ts` fails the type check when a prop is
   missing on one side or its type differs. It cannot see `required` or the validators.
-- Phase 3 converts files in place: a fix for the type checker is an annotation or a cast, never a different runtime
-  expression. Do not restructure, and do not edit the unit tests. Mark an unavoidable escape with `// phase 4:`.
+  `tests/types/component.test-d.ts` does the same for the props type of the real component, with the same limits.
+- The components are Options API in `<script lang="ts">` with a plain `export default { ... }`. Do not wrap it in
+  `defineComponent`: the content mapper does that for the type check, and with the wrapper in the source the Vue
+  compiler reads every template name through the instance proxy, which changes what a template sees when an
+  application has a global mixin (roadmap, findings of PR 3.2). Only the mixin, a `.ts` file, uses
+  `defineComponent`. Phase 3 converted the files in place: a fix for the type checker is an annotation or a cast, never a different
+  runtime expression. Do not restructure before phase 4, and do not edit the unit tests. An unavoidable escape (a cast
+  through `unknown`, or one that claims something that is not true at runtime) carries a `// phase 4:` comment that
+  says what phase 4 should do instead; `grep -rn "phase 4:" src` lists them.
 
 ## Agent skills
 

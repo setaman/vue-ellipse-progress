@@ -6,8 +6,9 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
 import CircleMixin from "./circleMixin";
+import type { ParsedDot } from "../internal";
 
 export default {
   name: "CircleDot",
@@ -32,7 +33,8 @@ export default {
       return this.options.dot.color;
     },
     globalDotSize() {
-      return this.globalDot.size;
+      // phase 4: remove, nothing reads it and `globalDot` is not defined here
+      return (this as unknown as { globalDot: ParsedDot }).globalDot.size;
     },
     dotContainerStyle() {
       return {
@@ -52,7 +54,7 @@ export default {
       return [this.animationClass, !this.options.half || "ep-half-circle-progress__dot"];
     },
     dotContainerAnimationStyle() {
-      const styles = {
+      const styles: Record<string, Record<string, string | number> | undefined> = {
         loop: {
           opacity: this.options.half ? 0 : 1,
           "--ep-dot-loop-end": `${this.dotStart + this.dotContainerFullRotationDeg + this.dotEnd}deg`,

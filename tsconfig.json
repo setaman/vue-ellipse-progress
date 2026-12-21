@@ -16,10 +16,6 @@
     "skipLibCheck": true,
     // No Node types: they would let ES2020 APIs through
     "types": [],
-    // JavaScript sources remain until the last file is converted (phase 3). `checkJs` stays off, so only a
-    // JavaScript file that starts with `// @ts-check` is checked. Remove `allowJs` together with the last one.
-    "allowJs": true,
-    "checkJs": false,
     "paths": { "@/*": ["./src/*"] }
   },
   // `extensions` has to be listed. ADR 0004 saw `vp pack` crash without it once declarations are generated

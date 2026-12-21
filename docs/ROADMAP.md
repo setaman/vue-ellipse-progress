@@ -12,7 +12,7 @@ integrated on `dev`.
 | --- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                       |
 | 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                       |
-| 3   | TypeScript and public types                                                        | Plan approved 2026-12-20 (ADR 0010 to 0012), in progress: PR 3.1 |
+| 3   | TypeScript and public types                                                        | Plan approved 2026-12-20 (ADR 0010 to 0012), in progress: PR 3.2 |
 | 4   | Props and reactivity redesign                                                      | Not started                                                      |
 | 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                      |
 
@@ -194,6 +194,38 @@ typed props (ADR 0012).
   colour validator returns the string instead of a boolean; `legendFormatter` output is inserted with `v-html`
   without sanitising when it looks like markup. That check (`isHTML`) calls the formatter once with
   `defaultCounterTick`, not with each tick, so markup returned only for later ticks is shown as text.
+- PR 3.2: the shipped sources carry 12 `// phase 4:` markers (`grep -rn "phase 4:" src`), which stand for 21
+  places the type checker does not verify: the two validators of PR 3.1, `progress`, `angle` and `emptyDasharray`
+  in the mixin (coercion, a string angle, the dash object), the dead `globalDotSize`, `raf` in `Counter` (`null`
+  until the first frame, passed to `cancelAnimationFrame` as it is), the `parseOptions` call in the root component
+  (`null` for `size`, `line` and `gap`), the formatter result that the root template gives to `v-html` as a string,
+  and three types in `components/internal.ts` (`CircleMixinHost` for the `circumference` the mixin reads from its
+  consumers, eight casts; `ParsedLoaderOptions` for the second shape of `options`, four `this` annotations;
+  `CircleStyles` for the two keys that are never set). More v2 behaviour for phase 4: `Gradient.vue` renders
+  `area-hidden="true"`, a typo of `aria-hidden` (kept, and the reason why `gradientComponent` is typed as
+  `string`); `loaderColor` and `halfLoaderColor` return `options.color`, which works only because the loader
+  colour replaces the circle colour in the options the loaders get; the loaders override the mixin's
+  `animationDuration` string with a number, so the mixin's `styles` has a `transition` without a unit there.
+- PR 3.2, why the components are not wrapped in `defineComponent`: the content mapper wraps the plain
+  `export default { ... }` of a `<script lang="ts">` for the type check, so the wrapper is not needed in a `.vue`
+  file, and with it the Vue compiler no longer sees which template names are props, data or options. The render
+  functions then read 64 names through the instance proxy (`_ctx.x`) instead of `$props.x` and `$options.x`, and
+  the proxy looks at `data` first: an application with a global mixin whose `data` has one of these names
+  (`position`, `uid`, `opacity`, ...) would render differently (measured: `cx="7"` instead of `cx="100"`). Only
+  the mixin, a `.ts` file, uses `defineComponent`. The built file differs from the one before in that wrapper and
+  its import, the `data-v-*` scope ids (they follow the source text and are not public API) and two path
+  comments. Phase 4 has to keep this in mind when it moves to `<script setup>`.
+- PR 3.2, a race in the unit test setup: one CI run failed with `ReferenceError: cancelAnimationFrame is not
+  defined` after all 459 tests had passed, and passed when it was run again. `container.spec.js` replaces
+  `requestAnimationFrame` by a polyfill on Node's `setTimeout`, the specs mount their components in the `describe`
+  bodies and never unmount them, and `Counter` keeps requesting frames until its animation ends, also after an
+  unmount. When the file is done, the test environment removes `cancelAnimationFrame` from the globals, and a
+  frame timer that is still pending then throws. Not reproduced in 100 local runs (Node 22 and 26, this branch and
+  `dev`). To fix when the unit tests are modernised (ADR 0008): stop the pending frames at the end of a spec file.
+  For phase 4: the counter should cancel its frame when it is unmounted.
+- For PR 3.3: the playground (`src/App.vue`) has two `@vue-expect-error` comments. The one on its first
+  `<ve-progress>` is there because the global component is not typed yet; it has to go when the
+  `GlobalComponents` declaration lands. The other covers a mistake of the playground (`size.height`).
 - For PR 3.3: `src/types.ts` imports `src/keywords.ts`, so the declaration build covers three files, not the two
   that ADR 0011 names. The unprefixed helper types in `src/types.ts` (`AnimationType`, `LineCap`, `LineModeType`,
   `LinePositionType`) are not exported by the entry.

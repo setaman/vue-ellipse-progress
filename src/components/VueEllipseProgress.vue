@@ -24,7 +24,7 @@
             <counter :value="computedLegend" :animation="normalizedCircles[0].animation" :loading="loading">
               <template #default="{ counterTick }">
                 <template v-if="legendFormatter">
-                  <span v-if="isHTML" v-html="legendFormatter(counterTick)"></span>
+                  <span v-if="isHTML" v-html="legendFormatter(counterTick) as string"></span>
                   <span v-else>{{ legendFormatter(counterTick) }}</span>
                 </template>
                 <slot v-else :counterTick="counterTick">
@@ -41,7 +41,8 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { ParsedCircleOptions, PreviousCircle, RawCircleOptions } from "./internal";
 import { getNumberIfValid, isValidNumber, defaultCounterTick } from "../utils";
 import props from "./interface";
 import CircleContainer from "./Circle/CircleContainer.vue";
@@ -53,7 +54,7 @@ export default {
   components: { Counter, CircleContainer },
   props,
   data: () => ({
-    legendHeight: null,
+    legendHeight: null as number | null,
   }),
   watch: {
     hideLegend() {
@@ -76,6 +77,8 @@ export default {
     isMultiple() {
       return this.data.length > 1;
     },
+    // phase 4: the formatter result is `unknown`, and only what it returns for `defaultCounterTick` is tested here.
+    // The template passes it to `v-html` as a string (`as string`) for every tick; make that one checked conversion.
     isHTML() {
       return /<[a-z/][\s\S]*>/i.test(
         ((this.legendFormatter && this.legendFormatter(defaultCounterTick)) || "").toString().trim(),
@@ -94,10 +97,12 @@ export default {
       return [this.$props];
     },
     normalizedCircles() {
-      const normalizedCircles = [];
-      const previousCircles = [];
+      const normalizedCircles: ParsedCircleOptions[] = [];
+      const previousCircles: PreviousCircle[] = [];
       for (let i = 0; i < this.circlesData.length; i++) {
         const options = this.circlesData[i];
+        // phase 4: `size`, `line` and `gap` can be `null` here, which `RawCircleOptions` does not allow. Make the
+        // options parser accept `null` or normalise the props before the call.
         const parsedOptions = parseOptions({
           index: i,
           ...options,
@@ -105,7 +110,7 @@ export default {
           globalGap: this.gap,
           globalThickness: this.thickness,
           previousCircles: [...previousCircles],
-        });
+        } as RawCircleOptions);
         normalizedCircles.push(parsedOptions);
         const { gap, thickness, dot } = normalizedCircles[i];
         previousCircles.push({ gap, thickness, dot });
@@ -116,7 +121,7 @@ export default {
   methods: {
     updateLegendHeight() {
       this.$nextTick(() => {
-        this.legendHeight = this.hideLegend ? 0 : (this.$refs.legend?.clientHeight ?? 0);
+        this.legendHeight = this.hideLegend ? 0 : ((this.$refs.legend as HTMLElement | undefined)?.clientHeight ?? 0);
       });
     },
   },

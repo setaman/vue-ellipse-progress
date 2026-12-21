@@ -21,8 +21,10 @@
     </path>
   </g>
 </template>
-<script>
+<script lang="ts">
 import CircleMixin from "./circleMixin";
+import type { VeProgressGradient } from "@/types";
+import type { ParsedLoaderOptions } from "../internal";
 
 export default {
   name: "HalfCircleLoader",
@@ -37,19 +39,19 @@ export default {
     position() {
       return this.options.size / 2 - this.radius;
     },
-    opacity() {
+    opacity(this: { options: ParsedLoaderOptions }): number {
       return this.options.opacity && this.options.opacity >= 0 ? this.options.opacity : 0.55;
     },
-    animationDuration() {
+    animationDuration(this: { options: ParsedLoaderOptions }): number {
       return this.options.duration && this.options.duration >= 0 ? this.options.duration : 1000;
     },
     animationDurationStyle() {
       return `${this.animationDuration}ms`;
     },
-    halfLoaderColor() {
-      return Array.isArray(this.options.loader.color.colors)
+    halfLoaderColor(): string {
+      return Array.isArray((this.options.loader.color as VeProgressGradient).colors)
         ? `url(#ep-loader-gradient-${this.options.uid})`
-        : this.options.color;
+        : (this.options.color as string);
     },
   },
 };

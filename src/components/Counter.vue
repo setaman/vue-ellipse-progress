@@ -4,8 +4,10 @@
   </span>
 </template>
 
-<script>
+<script lang="ts">
+import type { PropType } from "vue";
 import { isString } from "../utils";
+import type { ParsedAnimation } from "./internal";
 
 export default {
   name: "Counter",
@@ -15,7 +17,7 @@ export default {
       required: true,
     },
     animation: {
-      type: Object,
+      type: Object as PropType<ParsedAnimation>,
       required: true,
     },
     loading: {
@@ -28,7 +30,8 @@ export default {
     startTime: 0,
     elapsed: 0,
     currentValue: 0,
-    raf: null,
+    // phase 4: `raf` is `null` until the first frame is requested, type it as `number | null`
+    raf: null as unknown as number,
     previousCountStepValue: 0,
   }),
   watch: {
@@ -55,7 +58,7 @@ export default {
       return this.value.toString().includes(",") ? "," : ".";
     },
     formattedValue() {
-      if (isString(this.value) && !this.value.includes("-")) {
+      if (isString(this.value) && !(this.value as string).includes("-")) {
         let [preFormat] = this.value.toString().replace(/\s/g, "").split(this.delimiter);
         preFormat = [...preFormat].fill("0").join("");
         const [pre, post] = this.currentValue
@@ -76,7 +79,7 @@ export default {
       return (Math.abs(this.currentDifference - this.difference) * 100) / (this.difference || 1);
     },
     decimalsCount() {
-      if (!isString(this.value) && this.value % 1 === 0) return 0;
+      if (!isString(this.value) && (this.value as number) % 1 === 0) return 0;
       return (this.value.toString().replace(/\s/g, "").split(this.delimiter)[1] || "").length;
     },
     counterProps() {
@@ -98,7 +101,7 @@ export default {
     },
   },
   methods: {
-    count(timeStamp) {
+    count(timeStamp: number) {
       if (!this.startTime) {
         this.startTime = timeStamp;
       }

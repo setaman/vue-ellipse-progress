@@ -37,8 +37,14 @@ export interface ParsedAnimation {
   delay: number;
 }
 
+/** The parts of a `"strict <count> <spacing>"` string. */
+export interface ParsedDashParts {
+  count: number;
+  spacing: number;
+}
+
 /** Result of `dashParser`: the `dash` string as it is, or the parts of a `"strict <count> <spacing>"` string. */
-export type ParsedDash = string | { count: number; spacing: number };
+export type ParsedDash = string | ParsedDashParts;
 
 /** Result of `dotParser`: the CSS properties of an object dot, with the size in pixels and the colour. */
 export interface ParsedDot extends CSSProperties {
@@ -136,3 +142,62 @@ export interface ParsedCircleOptions extends Omit<
   /** Added by `CircleContainer.vue` (`$.uid`) after parsing, so it is missing in the result of `parseOptions`. */
   uid?: number;
 }
+
+/**
+ * What the loader components receive as `options`: the options of the circle with the parsed loader options on
+ * top (`Circle.vue` and `HalfCircle.vue` build it with `{ ...options, ...options.loader }`), so the `color`, `line`,
+ * `lineMode` and `thickness` of the loader replace those of the circle. They have the same types in both, so only
+ * `opacity` and `duration`, which only the loaders read, are added here. The loader components read them as
+ * numbers, as v2 does, but the public type also allows strings.
+ *
+ * phase 4: give the loaders their own `options` prop, and parse `opacity` and `duration` to numbers.
+ */
+export type ParsedLoaderOptions = ParsedCircleOptions & {
+  opacity?: number;
+  duration?: number;
+};
+
+/**
+ * What the circle mixin reads from the component that uses it: `circumference` is a computed property of four of
+ * the five components that use the mixin, and not of the mixin. `CircleDot.vue` has none; it never evaluates the
+ * computed properties and methods that read it.
+ *
+ * phase 4: replace the mixin by a composable that takes the circumference as an argument.
+ */
+export interface CircleMixinHost {
+  circumference: number;
+}
+
+/**
+ * The `styles` computed property of the circle mixin. The templates of `Circle.vue` and `HalfCircle.vue` read
+ * `transitionDuration` and `Circle.vue` reads `animationDuration`, which the mixin never sets: both are always
+ * `undefined`.
+ *
+ * In the two loaders the types of `transition` and `animation-duration` are not true: they override
+ * `animationDuration` with a number, so `animation-duration` is that number and `transition` has no unit. The
+ * loader templates add the unit themselves.
+ *
+ * phase 4: drop the two keys together with the reads (changes nothing that is rendered), and give the loaders
+ * their own duration instead of the override.
+ *
+ * This is a type alias, not an interface, so that it is assignable to `CSSProperties` (custom properties).
+ */
+export type CircleStyles = {
+  transition: string;
+  strokeDashoffset: number;
+  transitionTimingFunction: string;
+  transformOrigin: string;
+  opacity: number;
+  "--ep-circumference": number;
+  "--ep-negative-circumference": number;
+  "--ep-double-circumference": number;
+  "--ep-stroke-offset": number;
+  "--ep-loop-stroke-offset": number;
+  "--ep-bounce-out-stroke-offset": number;
+  "--ep-bounce-in-stroke-offset": number;
+  "--ep-reverse-stroke-offset": number;
+  "--ep-loading-stroke-offset": number;
+  "animation-duration": string;
+  transitionDuration?: undefined;
+  animationDuration?: undefined;
+};

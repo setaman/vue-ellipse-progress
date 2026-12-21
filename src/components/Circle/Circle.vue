@@ -73,7 +73,7 @@
   </g>
 </template>
 
-<script>
+<script lang="ts">
 import CircleMixin from "./circleMixin";
 import FadeInTransition from "../FadeInTransition.vue";
 import CircleLoader from "./CircleLoader.vue";
