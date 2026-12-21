@@ -16,7 +16,9 @@ const n = 40;
     class="a"
   >
     <template #default="{ counterTick }">{{ counterTick.currentValue + 1 }}</template>
+    <template #legend>legend</template>
     <template #legend-caption>caption</template>
+    <template #circle-progress="{ attrs }">{{ Object.keys(attrs).length }}</template>
   </VeProgress>
   <!-- @vue-expect-error a wrong animation keyword -->
   <VeProgress animation="foo 1" />
@@ -30,4 +32,15 @@ const n = 40;
   </VeProgress>
   <!-- @vue-expect-error not a line cap -->
   <VeProgress line="rounded" />
+  <!-- @vue-expect-error a static attribute is a string, `size` is a number -->
+  <VeProgress size="200" />
+  <!-- @vue-expect-error a static attribute is a string, `loading` is a boolean -->
+  <VeProgress loading="true" />
+  <VeProgress loading />
+  <!-- @vue-expect-error the entries of `data` are typed like the props -->
+  <VeProgress :data="[{ progress: '50' }]" />
+  <VeProgress :progress="1">
+    <!-- @vue-expect-error not a slot of the component -->
+    <template #footer>no such slot</template>
+  </VeProgress>
 </template>

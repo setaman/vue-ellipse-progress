@@ -10,6 +10,9 @@
     "moduleResolution": "bundler",
     "strict": true,
     "noEmit": true,
+    // Nothing is written, but with this option TypeScript also checks that the exports of the fixtures could be
+    // written into a declaration file, as in an application or library that emits declarations.
+    "declaration": true,
     // Our own `.d.ts` is checked as well
     "skipLibCheck": false,
     "types": []

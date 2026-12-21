@@ -126,7 +126,10 @@ describe("built package", () => {
     });
 
     it("imports from vue only the names that exist in every Vue 3 version, and from nothing else", () => {
-      const code = declaration();
+      // without the comments: the documentation of a prop may use the word "import"
+      const code = declaration()
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/^\s*\/\/.*$/gm, "");
       const imports = [...code.matchAll(/\bimport\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g)];
       // no other form of import (default, namespace, side effect, `import("...")` types) and no `export ... from`
       expect(code.match(/\bimport\b/g) ?? []).toHaveLength(imports.length);

@@ -19,3 +19,6 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw*
+
+# tarballs of `pnpm pack` and of a failed `pnpm attw`
+*.tgz

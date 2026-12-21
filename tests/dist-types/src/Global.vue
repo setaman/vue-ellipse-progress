@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Global registration: nothing is imported. The names come from the `GlobalComponents` declaration that the
-// package ships (`import "vue-ellipse-progress"` in `global.ts` makes TypeScript load it).
+// package ships. TypeScript loads it as soon as one file of the project imports the package (here `global.ts`,
+// `Local.vue` and `package.test-d.ts` do).
 const n = 40;
 </script>
 <template>

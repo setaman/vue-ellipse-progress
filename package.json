@@ -60,7 +60,7 @@
     "size": "node build/size-report.ts",
     "changelog": "auto-changelog --template changelog-template.hbs",
     "prepare": "vp config",
-    "publish-beta": "pnpm run check && pnpm run test && pnpm run build && pnpm run test:dist && pnpm run publint && pnpm run test:types && pnpm run attw && pnpm publish --tag beta"
+    "publish-beta": "pnpm run check && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run test:dist && pnpm run publint && pnpm run test:types && pnpm run attw && pnpm publish --tag beta"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.6",

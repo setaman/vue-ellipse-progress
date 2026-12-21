@@ -88,12 +88,14 @@ and `<VeProgress>` are typed in templates without any setup. Exported types: `Ve
 `VeProgressData`, `VeProgressGradient`, `VeProgressDot`, `VeProgressLoader`, `VeProgressCounterTick`,
 `VeProgressAnimation`, `VeProgressLineMode` and `VeProgressLinePosition`.
 
-**What can show up as a type error after the upgrade** in a project that type-checks its templates (`vue-tsc`
-or the editor). All of these were already wrong or unchecked in v2:
+**What can show up as a type error after the upgrade** in a TypeScript project, in templates (`vue-tsc` or the
+editor) and in code such as `h(VeProgress, { ... })`. All of these were already wrong or unchecked in v2:
 
-- A number prop written as a plain attribute. `size="200"` passes the string `"200"`, and v2 already logged a
-  Vue warning for it. Bind the value: `:size="200"`. This applies to `progress`, `size` and `gap`. Props that
-  accept strings, such as `thickness="5%"` or `legend="12,5"`, are fine as attributes.
+- A number or boolean prop written as a plain attribute with a value. `size="200"` passes the string `"200"`,
+  and v2 already logged a Vue warning for it. Bind the value: `:size="200"`, `:loading="true"`. This applies to
+  `progress`, `size` and `gap` and to the boolean props (`loading`, `determinate`, `no-data`, `half`, `reverse`,
+  `hide-legend`). A boolean attribute without a value (`<ve-progress loading />`) is fine, and so are props that
+  accept strings, such as `thickness="5%"` or `legend="12,5"`.
 - A keyword prop that gets its value from a variable of type `string`. Type the variable with the exported type:
 
   ```ts
@@ -101,10 +103,17 @@ or the editor). All of these were already wrong or unchecked in v2:
   const animation: VeProgressAnimation = "rs 700 300";
   ```
 
-- An entry of `data` with a property that is not a prop, or with a value of the wrong type. v2 does not check
-  the entries at all; v3 types them like the props of the component (without `data`).
-- A project that wrote its own types for the package: remove a `declare module "vue-ellipse-progress"` shim and
-  your own `GlobalComponents` line for `VeProgress`, the package brings both now.
+- An entry of `data` with a value of the wrong type (`{ progress: "50" }`) or, in an object written in place,
+  with a property that is not a prop. v2 does not check the entries at all; v3 types them like the props of the
+  component (without `data`).
+- A template ref to the component that reads the instance, such as `progressRef.value.$el`. The component type
+  has `$props` and `$slots` only, because the instance was never public API. For the root element, cast the ref:
+  `(progressRef.value as ComponentPublicInstance).$el`.
+
+**If the project wrote its own types for the package, remove them:** a `declare module "vue-ellipse-progress"`
+shim and your own `GlobalComponents` line for `VeProgress`. The package brings both now. Mostly a leftover does
+not raise an error but silently wins over the shipped types, so imports stay `any` or templates stay unchecked.
+An error shows up only with `skipLibCheck: false`, and then partly inside the declaration file of the package.
 
 **Another component name:** `app.use(veProgress, "my-progress")` registers the component under your name. The
 shipped declaration only knows the default name, so add one line for yours, in any `.d.ts` or `.ts` file of the

@@ -169,14 +169,18 @@ No runtime change in the whole phase: the 459 unit tests pass unedited, and the 
 56,060 bytes (11.81 kB gzip) through shared keyword lists, the `defineComponent` call of the mixin and two
 documentation comments in the entry.
 
-Checked by hand, not in CI: a consumer project with the packed tarball and `vue-tsc` 3.4.4 on TypeScript 6.0.2
-reports exactly its four deliberate errors on Vue 3.2.0 and on Vue 3.5.48.
+Checked by hand, not in CI: consumer projects with the packed tarball and `vue-tsc` 3.4.4 on TypeScript 6.0.2
+report their deliberate errors and nothing else on Vue 3.2.0, 3.3.13, 3.4.38 and 3.5.48 (templates with local and
+global registration, a custom component name, `h()`, `app.use`), also with `skipLibCheck: false`. Plain `tsc` of
+TypeScript 4.5.2 reads the declaration, 4.4.4 does not (`export { type X }`). After the change of the component
+type to an alias (Findings), the runs on Vue 3.2.0 and 3.5.48 and the declaration emit of a consumer were
+repeated.
 
 Deferred, with where it is handled:
 
 - The 12 marked escapes in the sources (`// phase 4:`), listed under Findings: phase 4.
-- The types are not tested against several Vue versions or TypeScript versions in CI (ADR 0011, point 6). The
-  lowest TypeScript version (4.5) follows from the syntax of the declaration and was not run.
+- The types are not tested against several Vue versions or TypeScript versions in CI (ADR 0011, point 6); the
+  runs by hand are above.
 - The slot types are not compared with the templates by a guard; only the tests of the built declaration cover
   them. The `circle-progress` slot scope stays `Record<string, any>` until its contract is decided in phase 4.
 - The unit tests stay JavaScript until they are modernised (ADR 0008), together with the race in their setup
@@ -192,6 +196,13 @@ Findings:
   ADR 0011 names. The keyword lists and the unprefixed helper types (`AnimationType`, `LineCap`, `LineModeType`,
   `LinePositionType`) are in the declaration file but not exported; `pnpm test:dist` and `pnpm test:types` check
   that.
+- The component type in `src/plugin.ts` is a type alias, not the `interface` that ADR 0011 prints. The shape is
+  the same. With an unexported interface, a project that emits declarations (`declaration: true`, a component
+  library that wraps `ve-progress`) fails with TS4023 as soon as it exports something derived from `VeProgress`,
+  because it cannot write the name. An alias is written out by its structure. Found in review;
+  `tests/dist-types` now compiles with `declaration: true` and has such exports.
+- A leftover shim or `GlobalComponents` line of a user wins silently over the shipped types in the usual setup
+  (`skipLibCheck: true`); ADR 0010 expected a TypeScript error there. The migration guide says so.
 - With the `GlobalComponents` declaration in the entry, the playground's `<ve-progress>` is type-checked like a
   user's template.
 - ADR 0010 calls `progress: null` the "no data" state in its context; the code only hides the legend value (see
@@ -212,13 +223,13 @@ typed props (ADR 0012).
 
 ## Deferred
 
-| Item                                                   | Why                                                                                      | Revisit                                          |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Type check and type-aware lint rules inside `vp check` | Vite+ 1.11 cannot run content mappers in its lint path                                   | When Vite+ supports it                           |
-| Vue template linting                                   | Oxlint lints only the `<script>` blocks of `.vue` files                                  | When Oxlint supports templates                   |
-| Vue 3.6 (Vapor mode)                                   | Pre-release (rc.20)                                                                      | When 3.6 is stable                               |
-| `./style.css` export (ADR 0003, point 3)               | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it | With the style switch-off decision, phase 2 or 3 |
-| `tsrs` as the compiler                                 | First stable release on 2026-12-18                                                       | With the `vp check` item above                   |
+| Item                                                   | Why                                                                                      | Revisit                                                                 |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Type check and type-aware lint rules inside `vp check` | Vite+ 1.11 cannot run content mappers in its lint path                                   | When Vite+ supports it                                                  |
+| Vue template linting                                   | Oxlint lints only the `<script>` blocks of `.vue` files                                  | When Oxlint supports templates                                          |
+| Vue 3.6 (Vapor mode)                                   | Pre-release (rc.20)                                                                      | When 3.6 is stable                                                      |
+| `./style.css` export (ADR 0003, point 3)               | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it | With the style switch-off decision (open question, not part of phase 3) |
+| `tsrs` as the compiler                                 | First stable release on 2026-12-18                                                       | With the `vp check` item above                                          |
 
 ## Findings outside the current scope
 

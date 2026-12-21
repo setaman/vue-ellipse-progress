@@ -35,6 +35,17 @@ expectTypeOf(install).toEqualTypeOf<(app: import("vue").App, name?: string) => i
 expectTypeOf(VeProgress).toBeConstructibleWith();
 expectTypeOf<InstanceType<typeof VeProgress>["$props"]>().toExtend<VeProgressProps>();
 expectTypeOf<InstanceType<typeof VeProgress>["$slots"]>().toEqualTypeOf<VeProgressSlots>();
+// `class`, `style` and `key` belong to the props type of the component itself, not only to what `h()` adds
+const fallthrough: InstanceType<typeof VeProgress>["$props"] = { class: "a", style: { color: "red" }, key: 1 };
+void fallthrough;
+
+// A project that emits declarations can write out what it derives from the component. With an unexported
+// interface as the type of `VeProgress` these lines fail with TS4023 ("cannot be named").
+export const alias = VeProgress;
+export const registry = { VeProgress };
+export function pick() {
+  return VeProgress;
+}
 
 // the ten type names exist and are usable
 const animation: VeProgressAnimation = "rs 700 300";
@@ -69,9 +80,14 @@ h(VeProgress, { animation: "foo 100" });
 h(VeProgress, { progress: "50" });
 // @ts-expect-error line is one of the caps
 h(VeProgress, { line: "rounded" });
+// @ts-expect-error size is a number
+h(VeProgress, { size: "200" });
+// @ts-expect-error the entries of `data` are typed like the props
+h(VeProgress, { data: [{ progress: "50" }] });
 
 // slots through h()
-// The slot parameter is annotated: `h()` does not infer slot scopes from the component type.
+// The slot parameters are annotated: `h()` does not infer slot scopes from the component type. So these calls only
+// show the usage; the slot names and scopes of the declaration are pinned below and in `Local.vue`.
 h(
   VeProgress,
   { progress: 50 },
@@ -92,10 +108,31 @@ h(
 );
 // @ts-expect-error unknown counterTick field
 h(VeProgress, {}, { default: ({ counterTick }: { counterTick: VeProgressCounterTick }) => counterTick.nope });
-// the scope of the default slot as the declaration states it
+// the slots as the declaration states them: the four names, their scopes and the fields of `counterTick`
+expectTypeOf<keyof VeProgressSlots>().toEqualTypeOf<"default" | "legend" | "legend-caption" | "circle-progress">();
 expectTypeOf<NonNullable<VeProgressSlots["default"]>>()
   .parameter(0)
   .toEqualTypeOf<{ counterTick: VeProgressCounterTick }>();
+expectTypeOf<NonNullable<VeProgressSlots["circle-progress"]>>()
+  .parameter(0)
+  .toEqualTypeOf<{ attrs: Record<string, any> }>();
+expectTypeOf<Parameters<NonNullable<VeProgressSlots["legend"]>>>().toEqualTypeOf<[]>();
+expectTypeOf<Parameters<NonNullable<VeProgressSlots["legend-caption"]>>>().toEqualTypeOf<[]>();
+expectTypeOf<keyof VeProgressCounterTick>().toEqualTypeOf<
+  | "currentValue"
+  | "currentFormattedValue"
+  | "currentRawValue"
+  | "countProgress"
+  | "duration"
+  | "previousCountStepValue"
+  | "start"
+  | "end"
+  | "difference"
+  | "currentDifference"
+  | "oneStepDifference"
+  | "startTime"
+  | "elapsed"
+>();
 
 // app.use and app.component
 const app = createApp({});
