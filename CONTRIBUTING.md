@@ -30,7 +30,7 @@ However, before you submit your pull request consider the following guidelines:
   All sources in `src` are TypeScript; `tests/helper.js` and the unit tests are still JavaScript. `vp check` does not type-check yet (ADR 0004).
   In the editor, the Vue extension keeps working on TypeScript 6 until the Vue Language Tools 4 editor tooling is
   released (ADR 0004); `pnpm typecheck` is the authority.
-- Before submitting run `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint`.
+- Before submitting run `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:dist`, `pnpm test:types`, `pnpm publint` and `pnpm attw`.
 - Run the full unit test suite before submitting and make sure all tests pass.
 - If the PR introduces a new feature or fixes an issue, please add/update/extend the appropriate test case. Also, make sure to update
   the documentation.

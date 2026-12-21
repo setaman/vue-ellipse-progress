@@ -74,6 +74,55 @@ The built file can now also be loaded on the server without a DOM (v2 threw `doc
 Deep imports such as `vue-ellipse-progress/dist/veprogress.umd.min.js` stop working (the file is gone anyway).
 CDN URLs are not affected by `exports`. See [ADR 0007](../adr/0007-minimum-vue-version-and-closed-package.md).
 
+## New: type declarations
+
+v3 ships its own TypeScript declarations (`dist/veprogress.d.ts`), v2 had none. Nothing changes at runtime and
+JavaScript projects are not affected. The types follow what v2 accepts
+([ADR 0010](../adr/0010-public-type-contract.md)), and they work with Vue 3.2 and newer and TypeScript 4.5 and
+newer ([ADR 0011](../adr/0011-hand-written-component-type-and-declarations.md)).
+
+**What you get:** typed props, slots and exports, with the documentation of each prop in the editor. The string
+props check their keyword and leave the rest open, so `animation="rs 700 300"`, `line-mode="in 10"` and
+`line-position="out"` complete in the editor, and a typo such as `animation="bounse"` is an error. `<ve-progress>`
+and `<VeProgress>` are typed in templates without any setup. Exported types: `VeProgressProps`, `VeProgressSlots`,
+`VeProgressData`, `VeProgressGradient`, `VeProgressDot`, `VeProgressLoader`, `VeProgressCounterTick`,
+`VeProgressAnimation`, `VeProgressLineMode` and `VeProgressLinePosition`.
+
+**What can show up as a type error after the upgrade** in a project that type-checks its templates (`vue-tsc`
+or the editor). All of these were already wrong or unchecked in v2:
+
+- A number prop written as a plain attribute. `size="200"` passes the string `"200"`, and v2 already logged a
+  Vue warning for it. Bind the value: `:size="200"`. This applies to `progress`, `size` and `gap`. Props that
+  accept strings, such as `thickness="5%"` or `legend="12,5"`, are fine as attributes.
+- A keyword prop that gets its value from a variable of type `string`. Type the variable with the exported type:
+
+  ```ts
+  import type { VeProgressAnimation } from "vue-ellipse-progress";
+  const animation: VeProgressAnimation = "rs 700 300";
+  ```
+
+- An entry of `data` with a property that is not a prop, or with a value of the wrong type. v2 does not check
+  the entries at all; v3 types them like the props of the component (without `data`).
+- A project that wrote its own types for the package: remove a `declare module "vue-ellipse-progress"` shim and
+  your own `GlobalComponents` line for `VeProgress`, the package brings both now.
+
+**Another component name:** `app.use(veProgress, "my-progress")` registers the component under your name. The
+shipped declaration only knows the default name, so add one line for yours, in any `.d.ts` or `.ts` file of the
+project:
+
+```ts
+import type { VeProgress } from "vue-ellipse-progress";
+
+declare module "vue" {
+  interface GlobalComponents {
+    MyProgress: typeof VeProgress;
+  }
+}
+```
+
+The declaration of the default name is always there once the package is imported somewhere in the project, also
+when you register the component locally or under another name only.
+
 ## Deprecations
 
 None yet.
@@ -84,3 +133,7 @@ The user-facing docs live in `setaman/vue-ellipse-progress-docs`. Needed changes
 
 - Change the CDN instructions: module script and import map instead of the script tag and the `veprogress`
   global (see the first breaking change above). Recommend pinned versions.
+- Say that the package includes TypeScript declarations, list the exported types and show how to type a custom
+  component name (section "New: type declarations" above).
+- Check the examples for number props written as plain attributes (`size="200"`, `progress="50"`, `gap="10"`)
+  and change them to bindings (`:size="200"`): they are type errors now and were Vue warnings before.

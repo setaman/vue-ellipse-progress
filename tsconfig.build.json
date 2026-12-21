@@ -1,0 +1,7 @@
+{
+  // Declaration build only, used by `pack.dts` in `vite.config.ts` (ADR 0011). Never use it for a type check:
+  // `isolatedDeclarations` breaks the generated code of the `.vue` files (TS9010).
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "isolatedDeclarations": true, "declaration": true },
+  "include": ["src/plugin.ts", "src/types.ts", "src/keywords.ts"]
+}

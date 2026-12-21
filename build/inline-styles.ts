@@ -38,7 +38,8 @@ export function inlineStyles(): Plugin {
           `})(${JSON.stringify(css)}, ${JSON.stringify(hash)});\n`;
         let patched = 0;
         for (const chunk of Object.values(bundle)) {
-          if (chunk.type === "chunk" && chunk.isEntry) {
+          // With declarations on, the bundle has a second entry chunk for the `.d.ts` file
+          if (chunk.type === "chunk" && chunk.isEntry && !/\.d\.[cm]?ts$/.test(chunk.fileName)) {
             chunk.code = inject + chunk.code;
             patched++;
           }

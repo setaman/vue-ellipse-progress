@@ -9,10 +9,15 @@ change.
 `src/plugin.ts` exports the plugin and the component:
 
 - default export `install(app, name = "ve-progress")`, which registers the component under `name`,
-- named exports `VeProgress` (the component) and `install`.
+- named exports `VeProgress` (the component) and `install`,
+- type exports: the ten `VeProgress*` names of `src/types.ts`, listed one by one so that nothing else leaks.
+
+`VeProgress` is exported with a hand-written component type (props and slots from `src/types.ts`) instead of the
+type of the `.vue` file, and the entry declares it in `GlobalComponents` of `vue`, which types `<ve-progress>` and
+`<VeProgress>` in the templates of an application ([ADR 0011](adr/0011-hand-written-component-type-and-declarations.md)).
 
 `src/main.ts` and `src/App.vue` are the demo page, not part of the package. Vue is a peer dependency
-(`^3`).
+(`^3.2.0`).
 
 ## Component tree
 
@@ -112,9 +117,12 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
 - Build: `pnpm build` (`vp pack`, tsdown on Rolldown) compiles `src/plugin.ts` with `unplugin-vue` and
   `sass-embedded` to one file, `dist/veprogress.js`: ESM, syntax level ES2016, not minified, `vue` is the only
   import ([ADR 0003](adr/0003-package-outputs-and-styles.md)). The styles are folded in by
-  `build/inline-styles.ts`.
+  `build/inline-styles.ts`. The same build writes `dist/veprogress.d.ts` from `src/plugin.ts`, `src/types.ts` and
+  `src/keywords.ts` through `tsconfig.build.json` (isolated declarations, no type checker, build only;
+  [ADR 0011](adr/0011-hand-written-component-type-and-declarations.md)).
 - Package entry: `package.json` is `"type": "module"` with an `exports` map; `main`, `module`, `unpkg` and
-  `jsdelivr` point to the built file, `sideEffects` lists it because it inserts the styles. There is no `engines`
+  `jsdelivr` point to the built file, `types` and the `types` condition of `exports["."]` to the declaration,
+  `sideEffects` lists it because it inserts the styles. There is no `engines`
   field: the library runs in browsers, and contributors' Node version is pinned by `.node-version`.
 - Playground: `pnpm dev` (`vp dev`) serves `index.html`, `src/main.ts` and `src/App.vue`. They are not part of the
   package.
@@ -124,7 +132,12 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
 - Tests of the built package: `pnpm test:dist` (the `dist` project, run after `pnpm build`). `tests/dist` loads
   `dist/veprogress.js` and checks the exports, that the styles are inserted exactly once without a CSS import
   (and match the components' scope ids), server rendering without a DOM, resolution through the `exports` map in
-  Node, closed deep imports and the package metadata. `pnpm publint` lints the package.
+  Node, closed deep imports, the package metadata and the declaration file (its imports from `vue`, its export names).
+  `pnpm publint` lints the package.
+- Type tests of the built declaration: `pnpm test:types` (after `pnpm build`) runs `tsc` on `tests/dist-types`,
+  which imports the package by its name and has only `dist/veprogress.d.ts` in the program: exports, props, slots,
+  `h()`, `app.use`, and `.vue` fixtures with local and global usage. `pnpm attw` runs Are the Types Wrong on the
+  packed tarball (`--profile esm-only`).
 - Type check: `pnpm typecheck` runs `tsc --noEmit --runExternalCode` (TypeScript 7 with `@vue/content-mapper`,
   [ADR 0004](adr/0004-typescript-7-and-vue-type-checking.md)) on three configurations: `tsconfig.json` for the
   library sources (ES2016 and DOM, no Node types), `tsconfig.node.json` for `vite.config.ts`, `build/` and
