@@ -43,8 +43,8 @@ this. Migration guide: a breaking change for undocumented use.
 
 ### 2. The `circle-progress` slot scope keeps its content and gets a type (no break)
 
-`attrs` keeps all keys of the v2 object with their v2 values, the internals included, built from the model only
-when the slot is used. The scope dump is part of the DOM parity snapshots. The public types get the interface
+`attrs` keeps all keys of the v2 object with their v2 values (one exception, below the table), the internals
+included, built from the model only when the slot is used. The scope dump is part of the DOM parity snapshots. The public types get the interface
 `VeProgressCircleAttrs` (an eleventh exported type) in place of `Record<string, any>`. It types the keys that
 the documentation and its examples use, and four more that a custom shape needs; every other key stays
 readable and keeps the type `any` that it has today (an index signature), so code that reads one, such as
@@ -61,32 +61,40 @@ readable and keeps the type `any` that it has today (an index signature), so cod
 | `animationClass`          | `(string \| false)[]`                                | The animation classes, for `:class`                           |
 | `styles`                  | `CSSProperties`                                      | Transition, offset and the `--ep-*` custom properties         |
 | `baseStyles`              | `CSSProperties`                                      | The part of `styles` that fits any path                       |
-| `color`                   | `string \| VeProgressGradient \| undefined`          | The `color` prop as passed                                    |
+| `color`                   | `string \| VeProgressGradient`                       | The `color` prop as passed                                    |
 | `emptyColor`              | `string`                                             | Stroke paint of the empty line, `url(#…)` for a gradient      |
 | `thickness`               | `number`                                             | Progress line thickness in pixels                             |
 | `line`                    | `"round" \| "butt" \| "square" \| null \| undefined` | The `line` prop as passed                                     |
 | `emptyRadius`             | `number`                                             | Radius of the empty circle                                    |
-| `emptyDasharray`          | `string`                                             | Dash array of the empty line                                  |
+| `emptyDasharray`          | `string \| undefined`                                | Dash array of the empty line, see below                       |
 | `size`                    | `number \| null \| undefined`                        | The `size` prop as passed                                     |
 | `progress`                | `number \| null \| undefined`                        | The `progress` prop as passed                                 |
 
-"As passed" includes `undefined`: a `data` entry that has the key with the value `undefined` overrides the
-root's value with it (point 6), and the type tests cover that case.
+For `line` and `size`, "as passed" includes `undefined`: a `data` entry that has the key with the value
+`undefined` overrides the root's value with it (point 6), and the type tests cover that case. `color` has no
+`undefined`, because such an entry throws before the slot is rendered, in v2 and in v3 (point 6).
+`emptyDasharray` is the one typed key whose value changes, and only with the dash fix of point 3: for a strict
+`dash` with a count or spacing that is zero, missing or not a number, v2 passes the parsed object
+(`{ count, spacing }`) and v3 passes `undefined`. Without that fix the object stays and joins the type.
 
-The typed keys are the contract. The untyped rest (the other parsed props, and `index`, `multiple`, `uid`,
-`previousCircles`, `globalDot`, `globalGap`, `globalThickness`) is kept for v3 because v2 has it and may be
-removed in a later major version. The slot stays `@experimental` and stays limited to the full circle.
+The typed keys are the contract. Their types say what the value can be, so slot code that `any` lets through
+today can get a type error for a case that exists at runtime, such as `attrs.color.toUpperCase()` while `color`
+can be a gradient. v2 ships no declarations, so no released type gets narrower; PR 4.6 adds the slot to the
+migration guide's list of what can show up as a type error after the upgrade. The untyped rest (the other
+parsed props, and `index`, `multiple`, `uid`, `previousCircles`, `globalDot`, `globalGap`, `globalThickness`)
+is kept for v3 because v2 has it and may be removed in a later major version. The slot stays `@experimental`
+and stays limited to the full circle.
 
 ### 3. Fixed v2 behaviour that can be seen
 
-| v2                                                                                                                                                                                                                              | v3                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| A string `angle` is used as text. With a dot on a full circle, `"45"` at 50 percent places the dot at `rotate(4590180deg)`. With a unit or spaces (`"45deg"`) the transform is invalid (`rotate(45degdeg)`) and nothing rotates | `angle` is parsed to a number once. `"45"` and `"45deg"` rotate circle and dot by 45 degrees |
-| `:legend="0"` shows the progress instead of `0` (the string `"0"` works)                                                                                                                                                        | Shows `0`. An empty string, `null` and `undefined` still mean "no legend given"              |
-| Loader `opacity: 0` becomes `0.55`                                                                                                                                                                                              | `0` is `0`, an invisible loader. A missing or negative value stays `0.55`                    |
-| `dash="strict …"` with a count or spacing that is zero, missing or not a number renders `stroke-dasharray="[object Object]"` (ignored by browsers)                                                                              | No `stroke-dasharray`; the line looks the same                                               |
-| Gradients render the attribute `area-hidden="true"`                                                                                                                                                                             | `aria-hidden="true"`                                                                         |
-| A gradient stop with `offset: 0` works but logs a validator warning in development                                                                                                                                              | No warning                                                                                   |
+| v2                                                                                                                                                                                                                              | v3                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| A string `angle` is used as text. With a dot on a full circle, `"45"` at 50 percent places the dot at `rotate(4590180deg)`. With a unit or spaces (`"45deg"`) the transform is invalid (`rotate(45degdeg)`) and nothing rotates | `angle` is parsed to a number once. `"45"` and `"45deg"` rotate circle and dot by 45 degrees                                    |
+| `:legend="0"` shows the progress instead of `0` (the string `"0"` works)                                                                                                                                                        | Shows `0`. An empty string, `null` and `undefined` still mean "no legend given"                                                 |
+| Loader `opacity: 0` becomes `0.55`                                                                                                                                                                                              | `0` is `0`, an invisible loader. A missing or negative value stays `0.55`                                                       |
+| `dash="strict …"` with a count or spacing that is zero, missing or not a number renders `stroke-dasharray="[object Object]"` (ignored by browsers)                                                                              | No `stroke-dasharray`; the line looks the same. In the slot, `attrs.emptyDasharray` is `undefined` instead of the parsed object |
+| Gradients render the attribute `area-hidden="true"`                                                                                                                                                                             | `aria-hidden="true"`                                                                                                            |
+| A gradient stop with `offset: 0` works but logs a validator warning in development                                                                                                                                              | No warning                                                                                                                      |
 
 Two of these change what an application sees if it relied on the fault: `:legend="0"` as a way to say "no
 legend", and a string `angle` with a unit that so far did nothing.
@@ -127,13 +135,15 @@ The radius is computed once per circle instead of once per mixin instance.
   counter state. Deciding per result would turn formatters that are text today into HTML insertion for some
   values, which widens an injection surface. Kept; the JSDoc says so.
 - `null` for the props that throw on it today (apart from the cases of point 5), and `progress: null` (legend
-  value hidden, circle drawn as `0`).
+  value hidden, circle drawn as `0`). The same goes for a `data` entry that sets one of the four colour props to
+  `undefined`: it throws in v2 and in v3.
 - Loader `duration: 0` (stays 1000) and `thickness: 0` (falls back to the circle's): zero means "not set".
 - `attrs.color` in the slot is the prop as passed, so the documentation's own example (`:stroke="attrs.color"`)
   does not work with a gradient. A resolved paint can be added as a new key later.
 - `data` with a single entry is ignored; an entry overrides a prop when it has the key as its own property,
   also with the value `undefined`. The exception is `emptyThickness`: with several circles it is always the
-  entry's `thickness` when that is a number and the root's `thickness` otherwise, so an entry's own
+  entry's `thickness` when that parses as a number (a number, a numeric string or a percentage such as `"20%"`)
+  and the root's `thickness` otherwise, so an entry's own
   `emptyThickness` has no effect. `dash` applies to the empty line only; the validators only warn.
 - Everything else that the DOM parity snapshots pin, including oddities such as the `color` style on the dot.
 
