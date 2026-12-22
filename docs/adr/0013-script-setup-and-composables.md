@@ -53,7 +53,9 @@ The peer range is `vue ^3.2.0` (ADR 0007), so the built file has to run on Vue 3
    resolved.
 2. The root component declares its props with `defineProps(props)` and the unchanged runtime declarations of
    `components/interface.ts` (type, default and validator per prop, ADR 0012 point 2). Validators and their
-   development warnings behave as in v2. Type-only `defineProps<T>()` is still not used: it would drop the
+   development warnings behave as in v2 through the structural pull requests; the one change is the gradient
+   `offset: 0` warning, which goes in PR 4.6 if [ADR 0016](0016-behaviour-changes-of-the-redesign.md), point 3,
+   is approved. Type-only `defineProps<T>()` is still not used: it would drop the
    validators. The root's template reads every prop as `props.name`, never by its bare name (see Context).
 3. Component names stay (`defineOptions({ name })`), the root's `name` is public through devtools and is pinned
    by the tests of the built file.

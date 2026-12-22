@@ -47,27 +47,31 @@ this. Migration guide: a breaking change for undocumented use.
 when the slot is used. The scope dump is part of the DOM parity snapshots. The public types get the interface
 `VeProgressCircleAttrs` (an eleventh exported type) in place of `Record<string, any>`. It types the keys that
 the documentation and its examples use, and four more that a custom shape needs; every other key stays
-readable and is typed `unknown`:
+readable and keeps the type `any` that it has today (an index signature), so code that reads one, such as
+`attrs.animation.type`, compiles as before:
 
-| Key                       | Type                                    | Value                                                         |
-| ------------------------- | --------------------------------------- | ------------------------------------------------------------- |
-| `radius`                  | `number`                                | Radius of the progress circle                                 |
-| `position`                | `number`                                | Centre on both axes, half of `size`                           |
-| `circumference`           | `number`                                | Path length of the progress circle                            |
-| `strokeDashOffset`        | `number`                                | Dash offset for the current progress on a path of that length |
-| `calculateProgressOffset` | `(pathLength: number) => number`        | The same for a shape with another path length                 |
-| `class`                   | `string`                                | `"ep-circle--progress"`                                       |
-| `animationClass`          | `(string \| false)[]`                   | The animation classes, for `:class`                           |
-| `styles`                  | `CSSProperties`                         | Transition, offset and the `--ep-*` custom properties         |
-| `baseStyles`              | `CSSProperties`                         | The part of `styles` that fits any path                       |
-| `color`                   | `string \| VeProgressGradient`          | The `color` prop as passed                                    |
-| `emptyColor`              | `string`                                | Stroke paint of the empty line, `url(#…)` for a gradient      |
-| `thickness`               | `number`                                | Progress line thickness in pixels                             |
-| `line`                    | `"round" \| "butt" \| "square" \| null` | The `line` prop as passed                                     |
-| `emptyRadius`             | `number`                                | Radius of the empty circle                                    |
-| `emptyDasharray`          | `string`                                | Dash array of the empty line                                  |
-| `size`                    | `number \| null`                        | The `size` prop as passed                                     |
-| `progress`                | `number \| null \| undefined`           | The `progress` prop as passed                                 |
+| Key                       | Type                                                 | Value                                                         |
+| ------------------------- | ---------------------------------------------------- | ------------------------------------------------------------- |
+| `radius`                  | `number`                                             | Radius of the progress circle                                 |
+| `position`                | `number`                                             | Centre on both axes, half of `size`                           |
+| `circumference`           | `number`                                             | Path length of the progress circle                            |
+| `strokeDashOffset`        | `number`                                             | Dash offset for the current progress on a path of that length |
+| `calculateProgressOffset` | `(pathLength: number) => number`                     | The same for a shape with another path length                 |
+| `class`                   | `string`                                             | `"ep-circle--progress"`                                       |
+| `animationClass`          | `(string \| false)[]`                                | The animation classes, for `:class`                           |
+| `styles`                  | `CSSProperties`                                      | Transition, offset and the `--ep-*` custom properties         |
+| `baseStyles`              | `CSSProperties`                                      | The part of `styles` that fits any path                       |
+| `color`                   | `string \| VeProgressGradient \| undefined`          | The `color` prop as passed                                    |
+| `emptyColor`              | `string`                                             | Stroke paint of the empty line, `url(#…)` for a gradient      |
+| `thickness`               | `number`                                             | Progress line thickness in pixels                             |
+| `line`                    | `"round" \| "butt" \| "square" \| null \| undefined` | The `line` prop as passed                                     |
+| `emptyRadius`             | `number`                                             | Radius of the empty circle                                    |
+| `emptyDasharray`          | `string`                                             | Dash array of the empty line                                  |
+| `size`                    | `number \| null \| undefined`                        | The `size` prop as passed                                     |
+| `progress`                | `number \| null \| undefined`                        | The `progress` prop as passed                                 |
+
+"As passed" includes `undefined`: a `data` entry that has the key with the value `undefined` overrides the
+root's value with it (point 6), and the type tests cover that case.
 
 The typed keys are the contract. The untyped rest (the other parsed props, and `index`, `multiple`, `uid`,
 `previousCircles`, `globalDot`, `globalGap`, `globalThickness`) is kept for v3 because v2 has it and may be
@@ -128,7 +132,9 @@ The radius is computed once per circle instead of once per mixin instance.
 - `attrs.color` in the slot is the prop as passed, so the documentation's own example (`:stroke="attrs.color"`)
   does not work with a gradient. A resolved paint can be added as a new key later.
 - `data` with a single entry is ignored; an entry overrides a prop when it has the key as its own property,
-  also with the value `undefined`; `dash` applies to the empty line only; the validators only warn.
+  also with the value `undefined`. The exception is `emptyThickness`: with several circles it is always the
+  entry's `thickness` when that is a number and the root's `thickness` otherwise, so an entry's own
+  `emptyThickness` has no effect. `dash` applies to the empty line only; the validators only warn.
 - Everything else that the DOM parity snapshots pin, including oddities such as the `color` style on the dot.
 
 ## Consequences
@@ -151,6 +157,9 @@ The radius is computed once per circle instead of once per mixin instance.
   props are in `attrs`, so it would break documented use, and the project rule asks for a deprecation period
   with a development warning first. Keeping the keys costs a few lines that run only when the slot is used.
   Rejected for v3; the typed contract prepares it for a later major.
+- **`unknown` for the untyped keys of the slot scope**: says more clearly that they are not the contract, but
+  code that reads one today would need a cast after the upgrade, a type error for use that the documentation
+  describes. Rejected; `any` stays for them.
 - **Expose `updateLegendHeight()` with `defineExpose`**: makes one internal public without a known user. The
   underlying limit (the legend height is measured on mount and when `hideLegend` changes) is recorded in the
   roadmap. Rejected.

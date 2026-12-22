@@ -59,9 +59,10 @@ Two facts about Vue limit what any design can reach:
    as their one prop. Its identity never changes, so a child renders again only when a value it reads changes.
    The loader's values (its thickness, line mode, radius, colour) are separate values of the model instead of
    the circle's options with the loader options spread on top.
-5. **Across circles.** A circle's radius depends on the thickness, dot and gap of the circles before it. The
-   root computes that list once (`previousCircles`, as today) from exactly those props and passes it down; it
-   does not read `progress`, colours or anything else.
+5. **Across circles.** A circle's radius depends on the thickness, dot and gap of the circles before it, in
+   pixels, and so also on the `size` of those circles when one of the values is a percentage. The root computes
+   that list once (`previousCircles`, as today) from exactly those four props of each circle and passes it down;
+   it does not read `progress`, colours or anything else.
 6. **Objects that feed other values keep their identity.** A parsed object (`dot`, `lineMode`, the line
    positions, `animation`, a strict `dash`, the loader options, `previousCircles`) is replaced only when its
    content changes, by a small helper that compares the new result with the last one. Objects of the user that

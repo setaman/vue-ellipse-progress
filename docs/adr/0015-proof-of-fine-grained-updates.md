@@ -74,7 +74,10 @@ together with the compatibility run of ADR 0013, and reported.
 - No new dev dependency: module mocks, snapshots and `bench` come with Vite+.
 - Animations as the browser plays them are still not observed (the DOM emulation has no animation engine). The
   redesign does not touch the CSS, and the snapshots pin the classes, styles and custom properties that drive
-  it at each moment, so equal DOM states mean equal animations. Real-browser tests stay an open question, moved
+  it at each moment, so equal DOM states give the browser the same input. One part is outside the snapshots:
+  the `animationstart` and `animationend` listeners on the circle, which set and remove `ep-animation-playing`
+  (the Safari workaround), because the DOM emulation never fires these events and no v2 test covers them. PR 4.1
+  adds a case that dispatches both events and checks the class, written against the unchanged sources. Real-browser tests stay an open question, moved
   from "needed by phase 4" to phase 5; a manual pass through the playground in Chrome, Firefox and Safari
   closes this phase.
 
