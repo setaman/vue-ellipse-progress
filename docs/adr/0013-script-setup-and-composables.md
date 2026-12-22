@@ -73,8 +73,15 @@ The peer range is `vue ^3.2.0` (ADR 0007), so the built file has to run on Vue 3
    top-level bindings of the same name in the same component (a composable's result is destructured in
    `<script setup>`). A test is edited only in how it mounts a component (the helper builds the new input) or
    where the internal it reads no longer exists; such a case is replaced by one that asserts the same
-   behaviour on the model or the DOM. Every edited or replaced test is listed with its reason in the pull
+   behaviour on the composable's result or the DOM. Every edited or replaced test is listed with its reason in the pull
    request, as in phase 1. No case is removed without a replacement.
+7. The code uses Vue's terms and stays plain to read. Reactive logic that is shared or that deserves a name is
+   a composable: a function named `use*` that is called in `setup`, takes props or refs and returns refs
+   (`useCircle()`, `useCircleProps()`, `useInitialAnimation()`). Values are named after what they are in the
+   component (`rootProps`, `circleProps`, `circle`), not after a pattern: no "model", "source", "store" or
+   "context" objects and no `create*` factories for reactive state. A pure function without reactivity
+   (parsers, radius maths) is not a composable and keeps a plain name. Where two forms do the same job, the
+   simpler one wins.
 
 ## Consequences
 
@@ -101,7 +108,7 @@ The peer range is `vue ^3.2.0` (ADR 0007), so the built file has to run on Vue 3
   compiled by Vapor. Rejected.
 - Raise the peer range to Vue 3.5 for `useId`, `useTemplateRef` and `toValue`: a breaking change for users on
   3.2 to 3.4 that buys only conveniences. Rejected. The update guarantees of
-  [ADR 0014](0014-per-circle-reactive-model.md) differ slightly on 3.2 and 3.3, which is documented there.
+  [ADR 0014](0014-use-circle-composables.md) differ slightly on 3.2 and 3.3, which is documented there.
 - A CI step that runs the tests of the built file on `vue@3.2.0`: the strongest guard for the floor, but it
   needs a second installation of Vue with its test utilities and adds a run that ADR 0009 removed on the
   owner's decision. Not proposed; the static checks and the run by hand replace it. It can be added if the

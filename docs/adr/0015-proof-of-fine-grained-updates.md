@@ -13,19 +13,20 @@ What exists: 459 unit cases. 270 assert on the DOM only, 89 only on component in
 inside a formatter callback. 9 of the 11 spec files mount an internal component with a parsed `options` object
 from `tests/helper.js`. No test counts work, and no test compares the whole rendered output.
 The redesign replaces exactly the internals that the specs mount and read
-([ADR 0013](0013-script-setup-and-composables.md), [ADR 0014](0014-per-circle-reactive-model.md)).
+([ADR 0013](0013-script-setup-and-composables.md), [ADR 0014](0014-use-circle-composables.md)).
 
 A timing benchmark alone cannot be the proof: timings on CI runners are noisy, and a regression of one extra
 parser call per update is far below the noise. Counts are exact and repeatable. The measurement spike of
 2026-12-22 used counts (function calls through module mocks, renders through an `updated` hook of a global
-mixin in the test) on the unchanged sources and on a prototype; it is the model for point 2.
+mixin in the test) on the unchanged sources and on a prototype; point 2 follows that method.
 
 ## Decision
 
 Four instruments, the first three run in CI as part of `pnpm test`.
 
-1. **Dependency contract** (unit test of the model, no component). For every value of the circle model the test
-   holds the list of props it may read. It evaluates the value against a recording source and fails when a prop
+1. **Dependency contract** (unit test of `useCircle()`, no component). For every value that the composable
+   returns the test holds the list of props it may read. It evaluates the value against props that record
+   every read and fails when a prop
    outside the list is read, and it changes every prop outside the list and fails when the value's getter runs
    again. The same list is printed as a table in `docs/architecture.md`, so the documentation of "what depends
    on what" cannot drift from the code.
@@ -58,8 +59,8 @@ Four instruments, the first three run in CI as part of `pnpm test`.
 
 The 459 ported cases stay the functional safety net (ADR 0013, point 6).
 
-The update cost test runs on the Vue version of the repository (3.5). The dependency contract tests the model
-and does not depend on the Vue version. What ADR 0014 says about renders on Vue 3.2 and 3.3 is not tested in
+The update cost test runs on the Vue version of the repository (3.5). The dependency contract tests the
+composable and does not depend on the Vue version. What ADR 0014 says about renders on Vue 3.2 and 3.3 is not tested in
 CI (ADR 0009 keeps CI to one run): it is measured by hand with the built file at the end of the phase,
 together with the compatibility run of ADR 0013, and reported.
 

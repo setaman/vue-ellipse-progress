@@ -5,7 +5,7 @@
 
 ## Context
 
-The redesign of [ADR 0013](0013-script-setup-and-composables.md) and [ADR 0014](0014-per-circle-reactive-model.md)
+The redesign of [ADR 0013](0013-script-setup-and-composables.md) and [ADR 0014](0014-use-circle-composables.md)
 is internal. Props, defaults, validators, slots, class names and custom properties stay, and the DOM parity
 snapshots of [ADR 0015](0015-proof-of-fine-grained-updates.md) hold the rendered output to v2. Some things
 cannot stay as they are, or should not:
@@ -44,7 +44,7 @@ this. Migration guide: a breaking change for undocumented use.
 ### 2. The `circle-progress` slot scope keeps its content and gets a type (no break)
 
 `attrs` keeps all keys of the v2 object with their v2 values (one exception, below the table), the internals
-included, built from the model only when the slot is used. The scope dump is part of the DOM parity snapshots. The public types get the interface
+included, built from `circleProps` and `circle` only when the slot is used. The scope dump is part of the DOM parity snapshots. The public types get the interface
 `VeProgressCircleAttrs` (an eleventh exported type) in place of `Record<string, any>`. It types the keys that
 the documentation and its examples use, and four more that a custom shape needs; every other key stays
 readable and keeps the type `any` that it has today (an index signature), so code that reads one, such as
