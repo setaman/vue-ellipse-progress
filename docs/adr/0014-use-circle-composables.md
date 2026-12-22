@@ -109,11 +109,11 @@ const previousCircles = computed(() => /* ... */);
 ```vue
 <!-- CircleContainer.vue -->
 <script setup lang="ts">
-const props = defineProps({
-  rootProps: { type: Object as PropType<RootProps>, required: true },
-  index: { type: Number, required: true },
-  previousCircles: { type: Array as PropType<PreviousCircle[]>, required: true },
-});
+const props = defineProps<{
+  rootProps: RootProps;
+  index: number;
+  previousCircles: PreviousCircle[];
+}>();
 
 const circleProps = useCircleProps(props);
 const circle = useCircle(circleProps, props);
@@ -150,9 +150,7 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps) {
 ```vue
 <!-- Circle.vue -->
 <script setup lang="ts">
-const props = defineProps({
-  circle: { type: Object as PropType<UseCircleReturn>, required: true },
-});
+const props = defineProps<{ circle: UseCircleReturn }>();
 // refs from a composable: fine to destructure, the object is never replaced
 const { radius, position, circumference, progressOffset, color } = props.circle;
 </script>

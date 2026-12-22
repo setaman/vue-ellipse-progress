@@ -55,8 +55,13 @@ The peer range is `vue ^3.2.0` (ADR 0007), so the built file has to run on Vue 3
    `components/interface.ts` (type, default and validator per prop, ADR 0012 point 2). Validators and their
    development warnings behave as in v2 through the structural pull requests; the one change is the gradient
    `offset: 0` warning, which goes in PR 4.6 if [ADR 0016](0016-behaviour-changes-of-the-redesign.md), point 3,
-   is approved. Type-only `defineProps<T>()` is still not used: it would drop the
+   is approved. Type-only `defineProps<T>()` is still not used for the root: it would drop the
    validators. The root's template reads every prop as `props.name`, never by its bare name (see Context).
+   The nine internal components have no validators to keep and declare their props with types:
+   `defineProps<{ circle: UseCircleReturn }>()`. Checked on a throwaway component with the 3.5 compiler and
+   TypeScript 7: it compiles, `pnpm typecheck` checks it through the content mapper, and the template reads
+   the props directly. A prop whose type is imported from another file gets no runtime type check in
+   development, which does not matter inside the package.
 3. Component names stay (`defineOptions({ name })`), the root's `name` is public through devtools and is pinned
    by the tests of the built file.
 4. The runtime API is limited to what `vue` 3.2.0 exports. Not used: `toValue`, `useId`, `useTemplateRef`,
