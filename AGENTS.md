@@ -47,9 +47,11 @@ Vite+ does not run on older Node versions.
 | Lint and format            | `pnpm check` (Oxfmt and Oxlint, `vp check`); fix: `pnpm check:fix`. Single tools: `pnpm lint`, `pnpm fmt` |
 | Type check                 | `pnpm typecheck` (`tsc --noEmit --runExternalCode` on three configurations, see below; ADR 0004, 0012)    |
 | Unit tests                 | `pnpm test` (Vitest through Vite+); watch mode: `pnpm exec vp test --project unit`                        |
-| Build                      | `pnpm build` (`vp pack` writes `dist/veprogress.js`)                                                      |
+| Build                      | `pnpm build` (`vp pack` writes `dist/veprogress.js` and `dist/veprogress.d.ts`)                           |
 | Tests of the built package | `pnpm build && pnpm test:dist`                                                                            |
+| Type tests of the package  | `pnpm test:types` (after `pnpm build`): `tsc` on `tests/dist-types`, only the built declaration is used   |
 | Package lint               | `pnpm publint` (after `pnpm build`)                                                                       |
+| Package types lint         | `pnpm attw` (after `pnpm build`): Are the Types Wrong on the packed tarball, `--profile esm-only`         |
 | Bundle size report         | `pnpm size` (after `pnpm build`): raw, gzip and brotli size against v2.2.0                                |
 
 Type tooling (ADR 0004): `typescript` and `@vue/content-mapper` are pinned to exact versions, because the mapper is
@@ -57,16 +59,17 @@ an alpha, and upgraded on purpose (`pnpm-workspace.yaml` excludes that version f
 repository type-checks with TypeScript 7: `tsc` plus the content mapper, which reads the `.vue` files. Never add
 `vue-tsc`, the usual Vue type checker: it still needs TypeScript 6 and crashes on 7. Three configurations: `tsconfig.json` (library sources, ES2016 and DOM,
 no Node types), `tsconfig.node.json` (`vite.config.ts`, `build/`, `tests/helper.js`) and `tests/types/tsconfig.json`
-(type tests, compiled only). The sources are all TypeScript, `allowJs` is on only in `tsconfig.node.json` for `tests/helper.js`, which is checked when it
+(type tests, compiled only). `tsconfig.build.json` is not a type-check configuration: only `vp pack` uses it, for
+the declaration build (isolated declarations, ADR 0011). `tests/dist-types/tsconfig.json` is a fourth one, run by
+`pnpm test:types`, not by `pnpm typecheck`. The sources are all TypeScript, `allowJs` is on only in `tsconfig.node.json` for `tests/helper.js`, which is checked when it
 starts with `// @ts-check`. Never put `isolatedDeclarations` into one of them (ADR 0011). `vp check` does not type-check; only
 `pnpm typecheck` does. Editors: the Vue extension keeps working on TypeScript 6 until the v4 tooling is released; `pnpm typecheck` is the authority. The fallback if the mapper blocks work is in the ADR.
 
 CI (`.github/workflows/build-test.yml`) installs through `voidzero-dev/setup-vp` (exact tag, Vite+ and pnpm
-versions come from `package.json`) and runs `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:dist` and
-`pnpm publint` on Node 26 (`.node-version`, ADR 0009). The `Bundle size` job never blocks a pull request: it
+versions come from `package.json`) and runs `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:dist`, `pnpm test:types`, `pnpm publint` and `pnpm attw` on Node 26 (`.node-version`, ADR 0009). The `Bundle size` job never blocks a pull request: it
 writes the size against v2.2.0 and the base branch into the job summary.
 
-Run `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:dist` and `pnpm publint` before every PR. Never run
+Run `pnpm check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:dist`, `pnpm test:types`, `pnpm publint` and `pnpm attw` before every PR. Never run
 `pnpm run publish-beta`: the owner publishes. Git hooks live in `.vite-hooks` (installed by `vp config` through
 `pnpm install`): pre-commit runs `vp staged`, which runs `vp check --fix` on staged files, commit-msg runs
 commitlint. Keep this table in sync when the tooling changes.
@@ -79,6 +82,11 @@ commitlint. Keep this table in sync when the tooling changes.
   annotations must agree with `VeProgressProps`. `tests/types/props.test-d.ts` fails the type check when a prop is
   missing on one side or its type differs. It cannot see `required` or the validators.
   `tests/types/component.test-d.ts` does the same for the props type of the real component, with the same limits.
+- `src/plugin.ts` is the whole public surface: three value exports, the ten `VeProgress*` type names, the
+  hand-written component type and the `GlobalComponents` declaration. Everything in it ends up in
+  `dist/veprogress.d.ts`, so a new export or type name there is a public API change. A JSDoc comment on a value in
+  this file also lands in the built JavaScript. `tests/dist-types` and `tests/dist/package.spec.js` pin the
+  exports of the built declaration.
 - The components are Options API in `<script lang="ts">` with a plain `export default { ... }`. Do not wrap it in
   `defineComponent`: the content mapper does that for the type check, and with the wrapper in the source the Vue
   compiler reads every template name through the instance proxy, which changes what a template sees when an

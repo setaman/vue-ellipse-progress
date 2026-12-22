@@ -58,6 +58,21 @@ import { VeProgress } from "vue-ellipse-progress";
 
 The package is an ES module. The styles are part of the JavaScript, so there is no CSS file to import.
 
+### TypeScript
+
+The package includes its type declarations. Props and slots are checked and completed in the editor, and
+`<ve-progress>` is typed in templates without any setup. For string props such as `animation="rs 700 300"` the
+types check and complete the keyword (`rs`) and leave the rest of the string open. The types of the props are
+exported, for example:
+
+```ts
+import type { VeProgressProps, VeProgressAnimation } from "vue-ellipse-progress";
+```
+
+If you register the component under another name with `app.use(veProgress, "my-progress")`, see the
+[migration guide](https://github.com/setaman/vue-ellipse-progress/blob/dev/docs/migration/v2-to-v3.md#new-type-declarations)
+for the one line that types it.
+
 ### CDN
 
 To use the component without a build tool, load it as an ES module from [JSDelivr](https://www.jsdelivr.com/package/npm/vue-ellipse-progress)
@@ -93,4 +108,4 @@ pnpm install
 pnpm dev
 ```
 
-Other commands: `pnpm test` (unit tests), `pnpm build` then `pnpm test:dist` (build and test the built package), `pnpm check` (format and lint), `pnpm typecheck` (TypeScript 7 with the Vue content mapper).
+Other commands: `pnpm test` (unit tests), `pnpm build` then `pnpm test:dist` and `pnpm test:types` (build and test the built package and its type declarations), `pnpm check` (format and lint), `pnpm typecheck` (TypeScript 7 with the Vue content mapper).

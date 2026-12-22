@@ -1,6 +1,6 @@
 // Tests of the built package (`dist/veprogress.js`). Run `pnpm build` first, then `pnpm test:dist`.
 // They check what users get from npm: the exports, the automatic style insertion and the package metadata.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it, expect, beforeAll } from "vite-plus/test";
 import { createApp, h } from "vue";
@@ -8,6 +8,7 @@ import { mount } from "@vue/test-utils";
 
 const root = process.cwd(); // `vp test` runs from the package root
 const distFile = resolve(root, "dist/veprogress.js");
+const declarationFile = resolve(root, "dist/veprogress.d.ts");
 const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
 const STYLE_SELECTOR = "style[data-vep-css]";
 
@@ -101,6 +102,67 @@ describe("built package", () => {
     });
   });
 
+  describe("declaration file", () => {
+    const declaration = () => readFileSync(declarationFile, "utf8");
+    const typeNames = [
+      "VeProgressAnimation",
+      "VeProgressCounterTick",
+      "VeProgressData",
+      "VeProgressDot",
+      "VeProgressGradient",
+      "VeProgressLineMode",
+      "VeProgressLinePosition",
+      "VeProgressLoader",
+      "VeProgressProps",
+      "VeProgressSlots",
+    ];
+
+    it("exists next to the built file", () => {
+      expect(existsSync(declarationFile)).toBe(true);
+    });
+
+    it("is the only other file in dist (no source map, no extra chunks)", () => {
+      expect(readdirSync(resolve(root, "dist")).sort()).toEqual(["veprogress.d.ts", "veprogress.js"]);
+    });
+
+    it("imports from vue only the names that exist in every Vue 3 version, and from nothing else", () => {
+      // without the comments: the documentation of a prop may use the word "import"
+      const code = declaration()
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/^\s*\/\/.*$/gm, "");
+      const imports = [...code.matchAll(/\bimport\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g)];
+      // no other form of import (default, namespace, side effect, `import("...")` types) and no `export ... from`
+      expect(code.match(/\bimport\b/g) ?? []).toHaveLength(imports.length);
+      expect(code).not.toMatch(/\bexport\b[^;]*\bfrom\b/);
+      expect(imports.map((m) => m[2])).toEqual(["vue"]);
+      const names = imports.flatMap((m) => m[1].split(",").map((name) => name.trim().replace(/^type\s+/, "")));
+      const allowed = ["App", "AllowedComponentProps", "ComponentCustomProps", "VNodeProps", "CSSProperties"];
+      expect(names.length).toBeGreaterThan(0);
+      for (const name of names) expect(allowed).toContain(name);
+    });
+
+    it("exports exactly VeProgress, install, default and the ten type names", () => {
+      const code = declaration();
+      const exported = [...code.matchAll(/^export (?:declare )?(?:const|function|class|interface|type) (\w+)/gm)].map(
+        (m) => m[1],
+      );
+      for (const list of code.matchAll(/^export \{([^}]*)\};?$/gm)) {
+        for (const item of list[1].split(",")) {
+          const name = item.trim().replace(/^type\s+/, "");
+          if (name) exported.push(name.includes(" as ") ? name.split(" as ")[1].trim() : name);
+        }
+      }
+      expect(exported.sort()).toEqual(["VeProgress", "default", "install", ...typeNames].sort());
+      expect(code).not.toMatch(/\bexport (?:default|\*)/);
+    });
+
+    it("augments GlobalComponents of vue with VeProgress", () => {
+      expect(declaration()).toMatch(
+        /declare module "vue" \{\s*interface GlobalComponents \{\s*VeProgress: typeof VeProgress;\s*\}\s*\}/,
+      );
+    });
+  });
+
   describe("package metadata", () => {
     const rel = (path) => resolve(root, path);
 
@@ -115,6 +177,14 @@ describe("built package", () => {
         expect(target).toBe("./dist/veprogress.js");
         expect(existsSync(rel(target))).toBe(true);
       }
+    });
+
+    it("points the types and the types condition to the built declaration", () => {
+      expect(pkg.types).toBe("./dist/veprogress.d.ts");
+      expect(pkg.exports["."].types).toBe("./dist/veprogress.d.ts");
+      // `types` has to come first, TypeScript takes the first condition that matches
+      expect(Object.keys(pkg.exports["."])[0]).toBe("types");
+      expect(existsSync(rel(pkg.types))).toBe(true);
     });
 
     it("marks the entry as having side effects because it inserts the styles", () => {

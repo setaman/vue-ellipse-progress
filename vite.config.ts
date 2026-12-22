@@ -59,6 +59,8 @@ export default defineConfig({
     alias,
     clean: true,
     css: { minify: true },
+    // Declarations come from `tsconfig.build.json` (isolated declarations, no type checker), see ADR 0011
+    dts: { tsconfig: "tsconfig.build.json" },
     plugins: [vueRolldown({ isProduction: true }), inlineStyles()],
   },
 });

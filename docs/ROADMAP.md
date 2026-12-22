@@ -8,13 +8,13 @@ integrated on `dev`.
 
 ## Phases
 
-| #   | Phase                                                                              | Status                                                           |
-| --- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                       |
-| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                       |
-| 3   | TypeScript and public types                                                        | Plan approved 2026-12-20 (ADR 0010 to 0012), in progress: PR 3.2 |
-| 4   | Props and reactivity redesign                                                      | Not started                                                      |
-| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                      |
+| #   | Phase                                                                              | Status                                                                                           |
+| --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                                                       |
+| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                                                       |
+| 3   | TypeScript and public types                                                        | Plan approved 2026-12-20 (ADR 0010 to 0012), Done 2026-12-21, report below, waiting for approval |
+| 4   | Props and reactivity redesign                                                      | Not started                                                                                      |
+| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                                                      |
 
 Each phase has a research step (ADRs in status Proposed, a plan) and an implementation step (small pull
 requests against `dev`, each leaving checks green). A phase starts after the previous one is approved.
@@ -146,6 +146,70 @@ Tool versions checked against npm on 2026-12-20, unchanged since phase 2: `types
 
 Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and commands it changes.
 
+#### Phase 3 report (2026-12-21)
+
+Done:
+
+- PR 3.1 (#307): the public type contract `src/types.ts` with the keyword lists in `src/keywords.ts` (ADR 0010),
+  the runtime prop declarations typed against it with unchanged validators, `utils`, `optionsParser` and
+  `radiusCalculation` in TypeScript, internal types in `components/internal.ts`, the type check split into three
+  configurations, and a type test that compares the runtime declarations with `VeProgressProps`.
+- PR 3.2 (#308): the 10 components, the circle mixin, the entry and the playground in strict TypeScript, in place
+  and without restructuring (ADR 0012). JavaScript is no longer allowed in the library configuration. A type test
+  compares the props type of the real component with the contract.
+- PR 3.3 (#309): the package ships `dist/veprogress.d.ts` (10.3 kB, most of it the documentation of the props):
+  a hand-written component type, the ten exported type names and the `GlobalComponents` declaration (ADR 0010,
+  0011). `tsconfig.build.json` builds it with isolated declarations, `package.json` has `types` and a `types`
+  condition. `pnpm test:types` tests the built declaration through the package name (exports, props, slots,
+  `h()`, `app.use`, `.vue` files with local and global usage), `pnpm test:dist` checks its imports from `vue` and
+  its export names, `pnpm attw` checks the packed tarball. All of them run in CI. Migration guide and README
+  describe the types.
+
+No runtime change in the whole phase: the 459 unit tests pass unedited, and the built file went from 55,804 to
+56,060 bytes (11.81 kB gzip) through shared keyword lists, the `defineComponent` call of the mixin and two
+documentation comments in the entry.
+
+Checked by hand, not in CI: consumer projects with the packed tarball and `vue-tsc` 3.4.4 on TypeScript 6.0.2
+report their deliberate errors and nothing else on Vue 3.2.0, 3.3.13, 3.4.38 and 3.5.48 (templates with local and
+global registration, a custom component name, `h()`, `app.use`), also with `skipLibCheck: false`. Plain `tsc` of
+TypeScript 4.5.2 reads the declaration, 4.4.4 does not (`export { type X }`). After the change of the component
+type to an alias (Findings), the runs on Vue 3.2.0 and 3.5.48 and the declaration emit of a consumer were
+repeated.
+
+Deferred, with where it is handled:
+
+- The 12 marked escapes in the sources (`// phase 4:`), listed under Findings: phase 4.
+- The types are not tested against several Vue versions or TypeScript versions in CI (ADR 0011, point 6); the
+  runs by hand are above.
+- The slot types are not compared with the templates by a guard; only the tests of the built declaration cover
+  them. The `circle-progress` slot scope stays `Record<string, any>` until its contract is decided in phase 4.
+- The unit tests stay JavaScript until they are modernised (ADR 0008), together with the race in their setup
+  (Findings).
+- The documentation site: the needed changes are listed in the migration guide.
+- Adding the pull requests to the owner's project board: not possible from the agent environment.
+
+Findings:
+
+- `defineComponent` around the default export of a `.vue` file changes what the templates read (Findings, PR
+  3.2); the components keep the plain export.
+- `src/types.ts` imports `src/keywords.ts`, so the declaration build covers three files, not the two that
+  ADR 0011 names. The keyword lists and the unprefixed helper types (`AnimationType`, `LineCap`, `LineModeType`,
+  `LinePositionType`) are in the declaration file but not exported; `pnpm test:dist` and `pnpm test:types` check
+  that.
+- The component type in `src/plugin.ts` is a type alias, not the `interface` that ADR 0011 prints. The shape is
+  the same. With an unexported interface, a project that emits declarations (`declaration: true`, a component
+  library that wraps `ve-progress`) fails with TS4023 as soon as it exports something derived from `VeProgress`,
+  because it cannot write the name. An alias is written out by its structure. Found in review;
+  `tests/dist-types` now compiles with `declaration: true` and has such exports.
+- The playground (`src/App.vue`) reads `size.height` although its `size` is a number. A `@vue-expect-error`
+  comment covers it, the only one left in the playground. To be fixed with the playground, not in this phase.
+- A leftover shim or `GlobalComponents` line of a user wins silently over the shipped types in the usual setup
+  (`skipLibCheck: true`); ADR 0010 expected a TypeScript error there. The migration guide says so.
+- With the `GlobalComponents` declaration in the entry, the playground's `<ve-progress>` is type-checked like a
+  user's template.
+- ADR 0010 calls `progress: null` the "no data" state in its context; the code only hides the legend value (see
+  Findings, PR 3.1). The types document what the code does.
+
 ## Open questions
 
 | Question                                                                                                | Needed by                           | Note                                                                                                                                                                                                                                                                                                                                                   |
@@ -161,13 +225,13 @@ typed props (ADR 0012).
 
 ## Deferred
 
-| Item                                                   | Why                                                                                      | Revisit                                          |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Type check and type-aware lint rules inside `vp check` | Vite+ 1.11 cannot run content mappers in its lint path                                   | When Vite+ supports it                           |
-| Vue template linting                                   | Oxlint lints only the `<script>` blocks of `.vue` files                                  | When Oxlint supports templates                   |
-| Vue 3.6 (Vapor mode)                                   | Pre-release (rc.20)                                                                      | When 3.6 is stable                               |
-| `./style.css` export (ADR 0003, point 3)               | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it | With the style switch-off decision, phase 2 or 3 |
-| `tsrs` as the compiler                                 | First stable release on 2026-12-18                                                       | With the `vp check` item above                   |
+| Item                                                   | Why                                                                                      | Revisit                                                                 |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Type check and type-aware lint rules inside `vp check` | Vite+ 1.11 cannot run content mappers in its lint path                                   | When Vite+ supports it                                                  |
+| Vue template linting                                   | Oxlint lints only the `<script>` blocks of `.vue` files                                  | When Oxlint supports templates                                          |
+| Vue 3.6 (Vapor mode)                                   | Pre-release (rc.20)                                                                      | When 3.6 is stable                                                      |
+| `./style.css` export (ADR 0003, point 3)               | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it | With the style switch-off decision (open question, not part of phase 3) |
+| `tsrs` as the compiler                                 | First stable release on 2026-12-18                                                       | With the `vp check` item above                                          |
 
 ## Findings outside the current scope
 
@@ -223,12 +287,6 @@ typed props (ADR 0012).
   frame timer that is still pending then throws. Not reproduced in 100 local runs (Node 22 and 26, this branch and
   `dev`). To fix when the unit tests are modernised (ADR 0008): stop the pending frames at the end of a spec file.
   For phase 4: the counter should cancel its frame when it is unmounted.
-- For PR 3.3: the playground (`src/App.vue`) has two `@vue-expect-error` comments. The one on its first
-  `<ve-progress>` is there because the global component is not typed yet; it has to go when the
-  `GlobalComponents` declaration lands. The other covers a mistake of the playground (`size.height`).
-- For PR 3.3: `src/types.ts` imports `src/keywords.ts`, so the declaration build covers three files, not the two
-  that ADR 0011 names. The unprefixed helper types in `src/types.ts` (`AnimationType`, `LineCap`, `LineModeType`,
-  `LinePositionType`) are not exported by the entry.
 - The README build badge pointed to a workflow file that does not exist (`build.yml`). Fixed in PR 2.3, it points
   to `build-test.yml` now.
 - `.github/workflows/stale.yml` uses `actions/stale@v3`, a version from 2020 that runs on a retired Node runtime.

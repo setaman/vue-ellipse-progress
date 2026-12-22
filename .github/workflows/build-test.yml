@@ -44,8 +44,12 @@ jobs:
         run: pnpm build
       - name: Tests of the built package
         run: pnpm test:dist
+      - name: Type tests of the built package
+        run: pnpm test:types
       - name: Check the package
         run: pnpm publint
+      - name: Check the types of the package
+        run: pnpm attw
 
   # Reports the size of the built file against v2.2.0 and, on pull requests, against the base branch.
   # It only reports, so a pull request is never blocked by it.

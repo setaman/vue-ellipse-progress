@@ -45,7 +45,6 @@
         <input type="checkbox" v-model="circles[3].loading" />
       </div>-->
       <div style="border: 1px solid red; display: inline-block">
-        <!-- @vue-expect-error `ve-progress` is registered globally by the plugin, the types do not know it yet -->
         <ve-progress
           :progress="progress"
           animation="default 0 0"
