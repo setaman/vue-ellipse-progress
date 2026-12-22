@@ -37,11 +37,11 @@ Two facts about Vue limit what any design can reach:
 Three names carry the design. Everything else is ordinary Vue: `defineProps`, `computed` and composables that
 return refs ([ADR 0013](0013-script-setup-and-composables.md), point 7).
 
-| Name          | What it is                                                                                                                                       | Where it comes from                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| `rootProps`   | The props of `<ve-progress>`                                                                                                                     | The object that `defineProps` returns in the root |
-| `circleProps` | The same props as they apply to one circle: with `data`, the entry's value where the entry has the key. Read like props: `circleProps.thickness` | The composable `useCircleProps()`                 |
-| `circle`      | Every parsed and derived value of one circle, each a computed ref: `circle.radius`, `circle.progressOffset`                                      | The composable `useCircle()`                      |
+| Name          | What it is                                                                                                                                                          | Where it comes from                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `rootProps`   | The props of `<ve-progress>`                                                                                                                                        | The object that `defineProps` returns in the root |
+| `circleProps` | The same props as they apply to one circle: with `data`, the entry's value where the entry has the key. A reactive object, read like props: `circleProps.thickness` | The composable `useCircleProps()`                 |
+| `circle`      | Every parsed and derived value of one circle, each a computed ref: `circle.radius`, `circle.progressOffset`                                                         | The composable `useCircle()`                      |
 
 ### The flow, today and proposed
 
@@ -246,46 +246,44 @@ One change traced, `progress` from 40 to 60 on one circle:
    `animationParser`, `dashParser`, `dotParser`, `calcThickness`, `linePositionParser`, `loaderParser`) and the
    radius functions stay pure functions with their v2 results; their parameter types shrink to what they read.
 
-3. **`useCircleProps()` reads through, it does not copy.** v2 builds `{ ...$props, ...entry }` per circle on
-   every change. `useCircleProps()` returns one small `Proxy` per circle, created once:
+3. **`useCircleProps()` keeps the v2 merge in a reactive object.** v2 builds `{ ...$props, ...entry }` per
+   circle on every change and hands the new object down. `useCircleProps()` builds the same merge and assigns
+   it to one `shallowReactive` object per circle:
 
    ```ts
    // useCircleProps.ts
    export function useCircleProps(container: { rootProps: RootProps; index: number }) {
-     // this circle's entry of `data`, when there are several circles
-     const dataEntry = computed(() => {
-       const { data } = container.rootProps;
-       return data.length > 1 ? data[container.index] : undefined;
+     const circleProps = shallowReactive({} as CircleProps);
+
+     watchSyncEffect(() => {
+       const { rootProps, index } = container;
+       const entry = rootProps.data.length > 1 ? rootProps.data[index] : undefined;
+       Object.assign(circleProps, { ...rootProps, ...entry });
      });
 
-     return new Proxy(container.rootProps, {
-       get(rootProps, name) {
-         const entry = dataEntry.value;
-         if (entry) {
-           // read first, so that Vue also tracks a key that a reactive entry gains later
-           const value = entry[name];
-           if (hasOwn(entry, name)) return value;
-         }
-         return rootProps[name];
-       },
-     });
+     return circleProps;
    }
    ```
 
-   A read of `circleProps.thickness` returns the entry's value when the entry has the key as its own property
-   and the root's value otherwise. That is the rule of the v2 spread: an entry's own key wins, also with the
-   value `undefined`. Vue's own props object is a `Proxy` as well, and this one behaves the same way for the
-   reader: every read goes through to the reactive root props, so Vue tracks it like a prop read in a
-   template. There is no list of prop names and nothing is copied. The two v2 rules for several circles
-   (`lineMode` is parsed as `multiple`, `emptyThickness` follows the entry's `thickness`) sit in `useCircle()`,
-   next to the parsing of those two props.
+   The merge is the rule of v2 unchanged: an entry's own key wins, also with the value `undefined`. The
+   reactive object does the rest, with Vue's own means: assigning a key notifies its readers only when the
+   value changed. So a `progress` change reaches the values that read `circleProps.progress` and nothing else,
+   and a `data` array that is replaced by one with equal values reaches nothing. The merge is done in a plain
+   object first, because assigning root and entry one after the other would write a key twice. The cost is
+   one merge of about 30 keys per circle when a root prop or the entry changes, without any parsing. The two
+   v2 rules for several circles (`lineMode` is parsed as `multiple`, `emptyThickness` follows the entry's
+   `thickness`) sit in `useCircle()`, next to the parsing of those two props.
+
+   A watcher that writes state is unusual: Vue's documentation prefers `computed` for derived values. It is
+   used here because a computed value cannot notify per key, and that is the point of this object. The
+   watcher is synchronous, so the object is up to date before anything reads it, also during server rendering.
 
    Checked with `@vue/reactivity` 3.2.0, 3.3.13, 3.4.38 and with `vue` 3.5.48: a change of `data[1].progress`
-   in a reactive array runs only the `progress` value of circle 1; a change of the root's `progress` runs only
-   the circles whose entry has no own `progress`; a root `thickness` change does not reach a circle whose
-   entry has `thickness: undefined`; and a reactive entry that gains a key later, or loses it, is picked up,
-   as the v2 spread does. The last case is why the entry is read before the own-property check: the check
-   alone is not tracked by Vue.
+   in a reactive array runs only the `progress` value of circle 1; a new `data` array with equal values runs
+   nothing; an entry that gains or loses a key is followed; a root `progress` change runs only the circles
+   whose entry has no own `progress`. Built into a copy of the prototype: the HTML of the 32 parity cases is
+   identical, and so is the server-rendered HTML on Vue 3.2.0 for one circle, several circles and a half
+   circle.
 
 4. **Children get `circle`, not copies.** `Circle`, `HalfCircle`, the loaders and `CircleDot` take `circle` as
    their one prop. Its identity never changes, so a child renders again only when a value it reads changes.
@@ -341,8 +339,11 @@ counter renders once per frame for a second in both structures. The test stub of
 
 Notes on the table: the counter's second render is the count itself. The three parser calls after a colour change
 are the loader options, because the loader's colour falls back to the circle's; the implementation gives the
-loader colour its own value. Replacing `data` gives every circle a new entry object, so the parsers of all entries
-run again, and the identity rule of point 6 keeps the result from reaching circles whose values are equal. A
+loader colour its own value. The prototype read the props of a circle through getters, so replacing `data` ran the parsers of all entries
+again, and the identity rule of point 6 kept the result from reaching circles whose values are equal. With
+the merged object of point 3 that row is 9 parser calls and no radius call, all from `previousCircles` in
+the root, with the same renders; the other rows of the table are unchanged, and updating 100 instances took
+42 ms (34 to 46) against 40 ms (31 to 42) for the getters and 55 ms (44 to 67) for v2 in the same nine runs. A
 fresh gradient object renders the gradient that shows it.
 
 The rendered HTML of the prototype was compared with that of the unchanged sources for 32 full-circle cases of
@@ -354,7 +355,9 @@ narrower scope object; the decision is to keep the scope of v2
 The built file of the prototype on the Vue runtimes 3.2.0 and 3.3.13, used from application templates: the
 `progress` rows are as above. Where the result relies on equal values stopping the propagation, these versions
 do more: a colour change also renders the container, and a replaced `data` array renders all containers and
-circles as v2 does.
+circles as v2 does. That run used the prototype's getters. The merged object of point 3 compares per key on
+every version, which removes the second case at its source; the mounted run on 3.2 and 3.3 is repeated with
+the implementation.
 
 ### What is guaranteed
 
@@ -420,14 +423,24 @@ renders once and Vue's compiled patch flags limit the DOM work to that style.
   patched when the number of circles changes, and children that destructured an old object would hold stale
   values. Calling the composable in the per-circle component ties its lifetime to that component. Rejected.
 - **`circleProps` as a merged computed** (`computed(() => ({ ...rootProps, ...entry }))`): the shortest code,
-  but the merge reads every prop, so any change replaces the object and every value of `useCircle()` runs
-  again. On Vue 3.4 and newer equal results stop there; on 3.2 and 3.3 the renders follow as in v2. Rejected.
-- **`circleProps` as an object with one getter per prop name** (the prototype's form): the same behaviour as
-  the `Proxy`, but it needs the list of prop names and a loop that defines the getters. Rejected as more code
-  for the same result.
-- **A function instead of an object** (`circleProp("thickness")`): no `Proxy`, and equally exact. Rejected
-  because every read then looks different from a prop read.
-  It stays the fallback if the `Proxy` causes trouble with the type checker or the devtools.
+  but any change replaces the object, so every value of `useCircle()` runs again. On Vue 3.4 and newer equal
+  results stop there; on 3.2 and 3.3 the renders follow as in v2. Rejected.
+- **Real props on `CircleContainer`** (`<circle-container v-bind="{ ...props, ...entry }">`, the container
+  declares all props and `useCircle()` reads them): the most conventional form, and Vue's prop diff gives the
+  same per-key behaviour. Measured in a copy of the prototype: identical HTML, no parser call for `progress`,
+  but the container renders on every change, because a component whose props changed always renders, and a
+  change inside a reactive `data` entry renders the root and that container as well. Updating 100 instances
+  took 44 ms (41 to 52), in two other runs 47 and 57, against 42 for the merged object. A `data` entry with
+  keys that are not props would also land in the container's attributes. Rejected; the merged object gives
+  the same simplicity without the extra renders.
+- **A hand-written `Proxy`** over the root props that looks into the entry on every read (the second draft of
+  this ADR), or an object with one getter per prop name (the prototype): exact and lazy, but a mechanism of
+  its own next to Vue's. It has to read the entry before its own-property check to be tracked, a replaced
+  `data` array makes every value of every circle run again (39 parser and 6 radius calls in the table above),
+  and the getter form needs a list of prop names. Rejected in review as reinventing what a reactive object
+  already does.
+- **A function instead of an object** (`circleProp("thickness")`): equally exact, with the same weakness for a
+  replaced `data` array. Rejected because every read then looks different from a prop read.
 - **Factory functions with their own vocabulary** (`createCircleModel(source, context)`, the wording of the
   first draft of this ADR): the same reactivity, but names that a Vue developer has to learn first. Replaced
   by the composables in review.
