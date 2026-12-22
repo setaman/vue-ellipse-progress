@@ -32,7 +32,9 @@ Four instruments, the first three run in CI as part of `pnpm test`.
    on what" cannot drift from the code.
 2. **Update cost** (mounted root component). For a fixed list of scenarios the test counts, between two settled
    states, the calls of every exported parser and radius function and the renders of every component, and
-   compares them with exact expected numbers. The scenarios are those of the table in ADR 0014 (`progress` of a
+   compares them with exact expected numbers. A render is one `updated` call of a component that was already
+   mounted; a component that the change creates (the loader when `loading` is switched on) has no `updated`
+   call, so mounts are counted next to it and are part of the expected numbers. The scenarios are those of the table in ADR 0014 (`progress` of a
    single circle; the same with dot, gradient, loader and `legend`; a colour; `size`; `loading`; `progress` and
    `thickness` of one entry of a reactive `data` array; `data` replaced by an equal array and by one with a
    changed entry; a parent render with unchanged values; `progress` with a `circle-progress` slot and with a
