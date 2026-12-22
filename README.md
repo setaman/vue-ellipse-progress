@@ -60,9 +60,10 @@ The package is an ES module. The styles are part of the JavaScript, so there is 
 
 ### TypeScript
 
-The package includes its type declarations. Props, slots and the string formats of props such as
-`animation="rs 700 300"` are checked and completed in the editor, and `<ve-progress>` is typed in templates without
-any setup. The types of the props are exported, for example:
+The package includes its type declarations. Props and slots are checked and completed in the editor, and
+`<ve-progress>` is typed in templates without any setup. For string props such as `animation="rs 700 300"` the
+types check and complete the keyword (`rs`) and leave the rest of the string open. The types of the props are
+exported, for example:
 
 ```ts
 import type { VeProgressProps, VeProgressAnimation } from "vue-ellipse-progress";

@@ -201,6 +201,8 @@ Findings:
   library that wraps `ve-progress`) fails with TS4023 as soon as it exports something derived from `VeProgress`,
   because it cannot write the name. An alias is written out by its structure. Found in review;
   `tests/dist-types` now compiles with `declaration: true` and has such exports.
+- The playground (`src/App.vue`) reads `size.height` although its `size` is a number. A `@vue-expect-error`
+  comment covers it, the only one left in the playground. To be fixed with the playground, not in this phase.
 - A leftover shim or `GlobalComponents` line of a user wins silently over the shipped types in the usual setup
   (`skipLibCheck: true`); ADR 0010 expected a TypeScript error there. The migration guide says so.
 - With the `GlobalComponents` declaration in the entry, the playground's `<ve-progress>` is type-checked like a
