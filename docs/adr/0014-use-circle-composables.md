@@ -261,7 +261,12 @@ One change traced, `progress` from 40 to 60 on one circle:
      return new Proxy(container.rootProps, {
        get(rootProps, name) {
          const entry = dataEntry.value;
-         return entry && hasOwn(entry, name) ? entry[name] : rootProps[name];
+         if (entry) {
+           // read first, so that Vue also tracks a key that a reactive entry gains later
+           const value = entry[name];
+           if (hasOwn(entry, name)) return value;
+         }
+         return rootProps[name];
        },
      });
    }
@@ -278,7 +283,9 @@ One change traced, `progress` from 40 to 60 on one circle:
    Checked with `@vue/reactivity` 3.2.0, 3.3.13, 3.4.38 and with `vue` 3.5.48: a change of `data[1].progress`
    in a reactive array runs only the `progress` value of circle 1; a change of the root's `progress` runs only
    the circles whose entry has no own `progress`; a root `thickness` change does not reach a circle whose
-   entry has `thickness: undefined`.
+   entry has `thickness: undefined`; and a reactive entry that gains a key later, or loses it, is picked up,
+   as the v2 spread does. The last case is why the entry is read before the own-property check: the check
+   alone is not tracked by Vue.
 
 4. **Children get `circle`, not copies.** `Circle`, `HalfCircle`, the loaders and `CircleDot` take `circle` as
    their one prop. Its identity never changes, so a child renders again only when a value it reads changes.

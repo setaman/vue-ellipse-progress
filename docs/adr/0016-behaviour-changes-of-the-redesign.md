@@ -102,8 +102,9 @@ legend", and a string `angle` with a unit that so far did nothing.
 ### 4. Fixed without a visible effect
 
 The counter cancels its animation frame, and the circle components clear their delay timer and listeners, when
-they are unmounted. The colour validator returns a boolean. Dead code goes: `globalDotSize`, the style keys that
-are never set (among them `baseStyles["animation-duration"]`, always `undefined`), `src/styles/animations.scss`.
+they are unmounted. The colour validator returns a boolean. Dead code goes: `globalDotSize` and
+`src/styles/animations.scss`. The key `baseStyles["animation-duration"]` of the slot scope, which is always
+`undefined` in v2, stays as it is (point 2).
 The radius is computed once per circle instead of once per mixin instance.
 
 ### 5. Side effects of updating only what changed

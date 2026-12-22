@@ -40,7 +40,9 @@ Four instruments, the first three run in CI as part of `pnpm test`.
    and the half circle where it applies. The file is added before the redesign with the numbers of the v2
    structure, so every later pull request shows its effect as a diff of expected numbers. Module mocks do not
    see calls inside a module: the v2 numbers show one `parseOptions` call where 15 parser calls run, and a
-   comment in the spec says so. The specs unmount what they mount and replace the animation frames, so they do
+   comment in the spec says so. After the redesign every parser is called from `useCircle()`, which is another
+   module, so the mock sees each of those calls; the calls a parser makes inside its own module (`dotParser`
+   to `calcThickness`) are a fixed number per call and say nothing about reactivity. The specs unmount what they mount and replace the animation frames, so they do
    not add to the pending-frame fault of the existing specs (roadmap, findings of PR 3.2).
 3. **DOM parity** (golden master). Before any source change, a spec renders the root for a matrix of prop
    combinations (every line mode, line positions, thickness in pixels and percent, dot as number, string and
