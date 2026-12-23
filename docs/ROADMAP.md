@@ -8,13 +8,13 @@ integrated on `dev`.
 
 ## Phases
 
-| #   | Phase                                                                              | Status                                                                                           |
-| --- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                                                       |
-| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                                                       |
-| 3   | TypeScript and public types                                                        | Plan approved 2026-12-20 (ADR 0010 to 0012), Done 2026-12-21, report below, waiting for approval |
-| 4   | Props and reactivity redesign                                                      | Not started                                                                                      |
-| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                                                      |
+| #   | Phase                                                                              | Status                                                                              |
+| --- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                                          |
+| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                                          |
+| 3   | TypeScript and public types                                                        | Done 2026-12-21 and approved 2026-12-22, report below                               |
+| 4   | Props and reactivity redesign                                                      | Researched 2026-12-22 (ADR 0013 to 0016 proposed, plan below), waiting for approval |
+| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                                         |
 
 Each phase has a research step (ADRs in status Proposed, a plan) and an implementation step (small pull
 requests against `dev`, each leaving checks green). A phase starts after the previous one is approved.
@@ -210,12 +210,61 @@ Findings:
 - ADR 0010 calls `progress: null` the "no data" state in its context; the code only hides the legend value (see
   Findings, PR 3.1). The types document what the code does.
 
+## Phase 4: props and reactivity redesign (plan)
+
+Researched on 2026-12-22. The decisions are in [ADR 0013 to 0016](adr/README.md), status Proposed. Nothing is
+implemented before the owner approves them. In short:
+
+- The ten components move to `<script setup lang="ts">` and composables, the mixin goes, and the runtime stays
+  within what Vue 3.2 exports (ADR 0013).
+- Each circle is set up by two composables in `CircleContainer`: `useCircleProps()` gives the props as they
+  apply to that circle, and `useCircle()` returns one computed ref per parsed or derived value. Nothing spreads
+  or copies the props any more, and the children receive that `circle` object instead of option objects
+  (ADR 0014, with diagrams of the flow).
+- The proof is a set of tests: a dependency contract per value, exact update costs per scenario, DOM snapshots
+  taken from the v2 structure before it changes, and a benchmark as a report (ADR 0015).
+- What users can notice needs the owner's approval: instance internals are no longer reachable through a ref,
+  six small v2 faults are fixed, and a few edge cases behave differently because only what changed is updated.
+  The experimental `circle-progress` slot keeps its scope and gets a type (ADR 0016).
+
+Measured with a throwaway prototype (full circle only) against the unchanged sources (Vue 3.5.48, details and
+the counting method in ADR 0014): a `progress` change on one circle runs 15 parser calls and 2 radius calls and
+renders root, container, circle and counter today; in the prototype it runs none and renders root, circle and
+counter. With three circles in a reactive `data` array, a changed `progress` costs 45 parser calls and 7
+renders today and one render in the prototype. Updating 100 instances took 65 ms against 42 ms; mounting them
+216 ms against 226 ms (about 5% slower at the median, ranges overlap). The prototype's HTML is identical to v2
+in 31 full-circle cases of props and slots, and its built file runs on Vue 3.2.0 to 3.5.48. Its gzip size is 4%
+above today's without the half circle, so the final size is open.
+
+Versions checked against npm on 2026-12-22: `vue` 3.5.48 (`latest`), 3.6.0-rc.20 (`rc`), `@vue/test-utils` 2.6.0,
+`vite-plus` 1.11.1, `typescript` 7.1.2, `@vue/content-mapper` 4.0.0-alpha.16 on the `alpha` tag (the repository
+pins alpha.15; an upgrade is not part of this phase), `happy-dom` 21.0.4. No new dev dependency is planned.
+
+| PR  | Content                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Done when                                                                                                                                                                                                                                       |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 4.1 | Safety net, no source change: the DOM parity snapshots (with the dump of the `circle-progress` scope), the update cost spec with the numbers of the v2 structure, the benchmark file, a case for the `animationstart` and `animationend` listeners, and the static checks of the built file (its `vue` imports against the 3.2.0 export list). `AGENTS.md` gets the phase 4 rules in place of "do not restructure, do not edit the unit tests". ADR 0013 to 0016 become Accepted (ADR 0013, 0015)                                                           | Everything passes on the unchanged sources                                                                                                                                                                                                      |
+| 4.2 | The composables `useCircleProps()` and `useCircle()` with their unit tests and the dependency contract test; the parsers and radius functions take only what they read. No component uses them yet. The dependency table in `docs/architecture.md` (ADR 0014, 0015)                                                                                                                                                                                                                                                                                         | Contract test passes; the built file is unchanged                                                                                                                                                                                               |
+| 4.3 | Root and `CircleContainer` on `<script setup>`: the root passes its props object and the list of previous circles, the container calls the two composables. The children that are not converted yet get a v2-shaped options object as a temporary bridge, built from `circleProps` (values that are passed through, such as a `progress` of `null`) and `circle` (parsed values). Breaking: instance internals are gone (ADR 0016, point 1). Migration guide: that entry, objects changed in place, a `circle-progress` slot added or removed while mounted | Snapshots identical; the ported cases pass, edited and replaced tests listed; no parser runs in the root on a `progress` change; the built file has no `_ctx` prop read                                                                         |
+| 4.4 | `Circle`, `HalfCircle`, both loaders, `CircleDot`, `Gradient` and `FadeInTransition` on `<script setup>` with `circle` as their one prop. `circleMixin.ts`, `parseOptions` and the bridge are deleted, `components/internal.ts` is reduced to the types that are left. The slot scope is built from `circleProps` and `circle` with all v2 keys. Migration guide: input that no longer throws                                                                                                                                                               | Snapshots identical, the scope dump included; the update cost spec shows no parser or radius call and no container render for a `progress` change, full and half circle; the built file runs on Vue 3.2.0, 3.3, 3.4 and 3.5, by hand (ADR 0013) |
+| 4.5 | `Counter` and the legend: `<script setup>`, the count as a composable, frames and timers released on unmount. Migration guide: when `legendFormatter` is called, a default slot added or removed while mounted                                                                                                                                                                                                                                                                                                                                              | Counter cases pass; the pending-frame cause of the CI flake (findings, PR 3.2) is gone                                                                                                                                                          |
+| 4.6 | The approved changes of ADR 0016: the fixes of point 3, each as its own commit with a test and its snapshot diff, the two validator markers in `interface.ts`, and the type `VeProgressCircleAttrs` for the slot scope with its type tests (eleven exported types in `AGENTS.md` and the tests of the built file). Migration guide entries and notes for the documentation site                                                                                                                                                                             | Each change is visible as one commit; `pnpm test:types` covers the slot scope; no `// phase 4:` marker left in `src`                                                                                                                            |
+| 4.7 | Report: dead code and `src/styles/animations.scss` removed, a last pass over `docs/architecture.md` and `AGENTS.md`, benchmark numbers against the commit before the redesign, the built file run by hand on Vue 3.2.0, 3.3, 3.4 and 3.5, a manual pass through the playground in Chrome, Firefox and Safari, phase report in this file                                                                                                                                                                                                                     | All checks green; the report has the numbers                                                                                                                                                                                                    |
+
+Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and rules it changes, adds the
+migration guide entry of every behaviour it changes, reports the size of the built file and lists every edited
+or replaced test with its reason. No test is removed without a replacement.
+
+Order matters: 4.1 comes before any source change so that the snapshots and the cost numbers describe v2; 4.6
+comes after 4.4 and 4.5 so that a fix cannot hide a regression of the restructuring. For that reason the
+structural pull requests reproduce the faults of ADR 0016, point 3, with their `// phase 4:` markers, until 4.6
+removes both.
+
 ## Open questions
 
 | Question                                                                                                | Needed by                           | Note                                                                                                                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | How users switch off the automatic style insertion when they load `style.css` themselves                | Before the `style.css` export lands | PR 2.1 inserts the styles automatically (one `<style data-vep-css="<hash>">` in `document.head`, skipped without a `document`) and does not export `style.css` yet, see Deferred. The attribute is not public API. The switch needs a deliberate design, for example a documented marker element, and an owner decision, because it becomes public API |
-| Real-browser tests for the CSS animations (Vitest browser mode with Playwright)                         | Phase 4                             | The DOM emulation cannot observe animations                                                                                                                                                                                                                                                                                                            |
+| Real-browser tests for the CSS animations (Vitest browser mode with Playwright)                         | Phase 5                             | The DOM emulation cannot observe animations. Not needed to prove phase 4: the redesign does not touch the CSS and the DOM snapshots pin the classes, styles and custom properties that drive it (ADR 0015). A manual browser pass closes phase 4                                                                                                       |
 | Pages that load the unversioned jsDelivr URL of the removed UMD file get a 404 when v3 becomes `latest` | Phase 5                             | Options: announce it in a last 2.x release and README with the advice to pin `@2`; ship a small file at the old path that logs an error with a link to the migration guide                                                                                                                                                                             |
 | Changelog and release tooling. `auto-changelog` stays for now; Vite+ plans a `vp release` command       | Phase 5                             | Version scheme and dist-tags are decided in ADR 0006. The owner releases                                                                                                                                                                                                                                                                               |
 
@@ -225,13 +274,14 @@ typed props (ADR 0012).
 
 ## Deferred
 
-| Item                                                   | Why                                                                                      | Revisit                                                                 |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Type check and type-aware lint rules inside `vp check` | Vite+ 1.11 cannot run content mappers in its lint path                                   | When Vite+ supports it                                                  |
-| Vue template linting                                   | Oxlint lints only the `<script>` blocks of `.vue` files                                  | When Oxlint supports templates                                          |
-| Vue 3.6 (Vapor mode)                                   | Pre-release (rc.20)                                                                      | When 3.6 is stable                                                      |
-| `./style.css` export (ADR 0003, point 3)               | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it | With the style switch-off decision (open question, not part of phase 3) |
-| `tsrs` as the compiler                                 | First stable release on 2026-12-18                                                       | With the `vp check` item above                                          |
+| Item                                                         | Why                                                                                                                                                                                                                                | Revisit                                                                 |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Type check and type-aware lint rules inside `vp check`       | Vite+ 1.11 cannot run content mappers in its lint path                                                                                                                                                                             | When Vite+ supports it                                                  |
+| Vue template linting                                         | Oxlint lints only the `<script>` blocks of `.vue` files                                                                                                                                                                            | When Oxlint supports templates                                          |
+| Vue 3.6 (Vapor mode)                                         | Pre-release (rc.20)                                                                                                                                                                                                                | When 3.6 is stable                                                      |
+| `./style.css` export (ADR 0003, point 3)                     | Needs the switch-off design above, and nothing in the PR 2.1 "done when" column needs it                                                                                                                                           | With the style switch-off decision (open question, not part of phase 3) |
+| `tsrs` as the compiler                                       | First stable release on 2026-12-18                                                                                                                                                                                                 | With the `vp check` item above                                          |
+| Interactive explainer of the props flow in the documentation | The diagrams of ADR 0014 exist as a standalone interactive page (a scenario picker over the component tree and a clickable dependency graph), built during the phase 4 research against the prototype. It is not in the repository | Phase 5, with the docs work, updated to the final implementation        |
 
 ## Findings outside the current scope
 
@@ -287,6 +337,15 @@ typed props (ADR 0012).
   frame timer that is still pending then throws. Not reproduced in 100 local runs (Node 22 and 26, this branch and
   `dev`). To fix when the unit tests are modernised (ADR 0008): stop the pending frames at the end of a spec file.
   For phase 4: the counter should cancel its frame when it is unmounted.
+- Phase 4 research (2026-12-22), not part of the redesign: the legend height is measured on mount and when
+  `hideLegend` changes, so legend slot content that changes its height later is clipped or leaves a gap (v2
+  users could call the undocumented `updateLegendHeight()` through a ref, which ADR 0016 closes; a
+  `ResizeObserver` would remove the need). The gradient ids use the component instance uid, which is not stable
+  between server and client; `useId` needs Vue 3.5 (ADR 0013). The `circle-progress` slot exists only for the
+  full circle. `null` throws for 14 props (ADR 0010); accepting it everywhere is a widening for a minor release.
+  Object formats next to the shorthand strings (`animation`, `lineMode`, `dash`) would be additive and can
+  follow in a 3.x minor release. The slot scope's `color` is the prop as passed, so it is no stroke paint for
+  a gradient (ADR 0016, point 6).
 - The README build badge pointed to a workflow file that does not exist (`build.yml`). Fixed in PR 2.3, it points
   to `build-test.yml` now.
 - `.github/workflows/stale.yml` uses `actions/stale@v3`, a version from 2020 that runs on a retired Node runtime.
