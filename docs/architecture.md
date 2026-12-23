@@ -127,12 +127,19 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
 - Playground: `pnpm dev` (`vp dev`) serves `index.html`, `src/main.ts` and `src/App.vue`. They are not part of the
   package.
 - Unit tests: `pnpm test`, Vitest 5 with `@vue/test-utils` and happy-dom, the `unit` project in `vite.config.ts`.
-  11 spec files in `tests/unit`, helpers in `tests/helper.js`. `expect`, `describe` and `it` come from
-  `vite-plus/test`.
+  14 spec files in `tests/unit`, helpers in `tests/helper.js`. `expect`, `describe` and `it` come from
+  `vite-plus/test`. 11 of the files are the ported v2 suite. Three are the safety net of the internals redesign
+  ([ADR 0015](adr/0015-proof-of-fine-grained-updates.md)), written against the v2 structure:
+  `parity/dom-parity.spec.js` (snapshots of the rendered DOM for a matrix of props), `reactivity/update-cost.spec.js`
+  (parser calls, radius calls, renders and mounts per change, with fixtures in `tests/fixtures`) and
+  `circle/animation-events.spec.js`. `pnpm bench` runs `tests/bench` (timings, a report, not part of `pnpm test`
+  or CI).
 - Tests of the built package: `pnpm test:dist` (the `dist` project, run after `pnpm build`). `tests/dist` loads
   `dist/veprogress.js` and checks the exports, that the styles are inserted exactly once without a CSS import
   (and match the components' scope ids), server rendering without a DOM, resolution through the `exports` map in
   Node, closed deep imports, the package metadata and the declaration file (its imports from `vue`, its export names).
+  `vue-imports.spec.js` checks that the built file imports only what `vue` 3.2.0 exports (the list is a fixture) and
+  `source-parity.spec.js` that it renders the same HTML as the sources.
   `pnpm publint` lints the package.
 - Type tests of the built declaration: `pnpm test:types` (after `pnpm build`) runs `tsc` on `tests/dist-types`,
   which imports the package by its name and has only `dist/veprogress.d.ts` in the program: exports, props, slots,

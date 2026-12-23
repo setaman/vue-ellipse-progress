@@ -1,6 +1,6 @@
 # 0016. What users can notice: instance internals, `circle-progress` slot scope, fixed and kept v2 behaviour
 
-- Status: Proposed
+- Status: Accepted (owner approval on 2026-12-23, as proposed: the break of point 1 and the fixes of point 3 included)
 - Date: 2026-12-22
 
 ## Context

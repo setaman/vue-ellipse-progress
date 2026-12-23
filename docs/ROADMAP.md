@@ -8,13 +8,13 @@ integrated on `dev`.
 
 ## Phases
 
-| #   | Phase                                                                              | Status                                                                              |
-| --- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                                          |
-| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                                          |
-| 3   | TypeScript and public types                                                        | Done 2026-12-21 and approved 2026-12-22, report below                               |
-| 4   | Props and reactivity redesign                                                      | Researched 2026-12-22 (ADR 0013 to 0016 proposed, plan below), waiting for approval |
-| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                                         |
+| #   | Phase                                                                              | Status                                                                        |
+| --- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                                    |
+| 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                                    |
+| 3   | TypeScript and public types                                                        | Done 2026-12-21 and approved 2026-12-22, report below                         |
+| 4   | Props and reactivity redesign                                                      | Plan approved 2026-12-23 (ADR 0013 to 0016 accepted), in progress, plan below |
+| 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                                   |
 
 Each phase has a research step (ADRs in status Proposed, a plan) and an implementation step (small pull
 requests against `dev`, each leaving checks green). A phase starts after the previous one is approved.
@@ -212,8 +212,8 @@ Findings:
 
 ## Phase 4: props and reactivity redesign (plan)
 
-Researched on 2026-12-22. The decisions are in [ADR 0013 to 0016](adr/README.md), status Proposed. Nothing is
-implemented before the owner approves them. In short:
+Researched on 2026-12-22, approved by the owner on 2026-12-23. The decisions are in
+[ADR 0013 to 0016](adr/README.md), status Accepted. In short:
 
 - The ten components move to `<script setup lang="ts">` and composables, the mixin goes, and the runtime stays
   within what Vue 3.2 exports (ADR 0013).
@@ -223,7 +223,7 @@ implemented before the owner approves them. In short:
   (ADR 0014, with diagrams of the flow).
 - The proof is a set of tests: a dependency contract per value, exact update costs per scenario, DOM snapshots
   taken from the v2 structure before it changes, and a benchmark as a report (ADR 0015).
-- What users can notice needs the owner's approval: instance internals are no longer reachable through a ref,
+- What users can notice, approved by the owner with the plan: instance internals are no longer reachable through a ref,
   six small v2 faults are fixed, and a few edge cases behave differently because only what changed is updated.
   The experimental `circle-progress` slot keeps its scope and gets a type (ADR 0016).
 
@@ -246,9 +246,16 @@ pins alpha.15; an upgrade is not part of this phase), `happy-dom` 21.0.4. No new
 | 4.2 | The composables `useCircleProps()` and `useCircle()` with their unit tests and the dependency contract test; the parsers and radius functions take only what they read. No component uses them yet. The dependency table in `docs/architecture.md` (ADR 0014, 0015)                                                                                                                                                                                                                                                                                         | Contract test passes; the built file is unchanged                                                                                                                                                                                               |
 | 4.3 | Root and `CircleContainer` on `<script setup>`: the root passes its props object and the list of previous circles, the container calls the two composables. The children that are not converted yet get a v2-shaped options object as a temporary bridge, built from `circleProps` (values that are passed through, such as a `progress` of `null`) and `circle` (parsed values). Breaking: instance internals are gone (ADR 0016, point 1). Migration guide: that entry, objects changed in place, a `circle-progress` slot added or removed while mounted | Snapshots identical; the ported cases pass, edited and replaced tests listed; no parser runs in the root on a `progress` change; the built file has no `_ctx` prop read                                                                         |
 | 4.4 | `Circle`, `HalfCircle`, both loaders, `CircleDot`, `Gradient` and `FadeInTransition` on `<script setup>` with `circle` as their one prop. `circleMixin.ts`, `parseOptions` and the bridge are deleted, `components/internal.ts` is reduced to the types that are left. The slot scope is built from `circleProps` and `circle` with all v2 keys. Migration guide: input that no longer throws                                                                                                                                                               | Snapshots identical, the scope dump included; the update cost spec shows no parser or radius call and no container render for a `progress` change, full and half circle; the built file runs on Vue 3.2.0, 3.3, 3.4 and 3.5, by hand (ADR 0013) |
-| 4.5 | `Counter` and the legend: `<script setup>`, the count as a composable, frames and timers released on unmount. Migration guide: when `legendFormatter` is called, a default slot added or removed while mounted                                                                                                                                                                                                                                                                                                                                              | Counter cases pass; the pending-frame cause of the CI flake (findings, PR 3.2) is gone                                                                                                                                                          |
+| 4.5 | `Counter` and the legend: `<script setup>`, the count as a composable, frames and timers released on unmount. Migration guide: when `legendFormatter` is called, a default slot added or removed while mounted. Expected snapshot diff, in its own commit: the `<span>` around the legend value is rendered by `Counter` (ADR 0014, point 7) and loses the root's scope attribute, which no scoped rule uses                                                                                                                                                | Counter cases pass; the pending-frame cause of the CI flake (findings, PR 3.2) is gone                                                                                                                                                          |
 | 4.6 | The approved changes of ADR 0016: the fixes of point 3, each as its own commit with a test and its snapshot diff, the two validator markers in `interface.ts`, and the type `VeProgressCircleAttrs` for the slot scope with its type tests (eleven exported types in `AGENTS.md` and the tests of the built file). Migration guide entries and notes for the documentation site                                                                                                                                                                             | Each change is visible as one commit; `pnpm test:types` covers the slot scope; no `// phase 4:` marker left in `src`                                                                                                                            |
 | 4.7 | Report: dead code and `src/styles/animations.scss` removed, a last pass over `docs/architecture.md` and `AGENTS.md`, benchmark numbers against the commit before the redesign, the built file run by hand on Vue 3.2.0, 3.3, 3.4 and 3.5, a manual pass through the playground in Chrome, Firefox and Safari, phase report in this file                                                                                                                                                                                                                     | All checks green; the report has the numbers                                                                                                                                                                                                    |
+
+Progress: 4.1 is done (2026-12-23). Its numbers for the unchanged sources, the starting point of every later
+diff: 117 cases of DOM snapshots at three moments (590 snapshots, 232 of them the legend text while it counts;
+three cases also record the `circle-progress` scope, one mounts two components and checks that their ids are
+unique), 27 update cost cases, 14 cases that compare the built file with the sources. `pnpm test` runs 607
+cases, the 459 ported ones unedited. Benchmark on the machine of the pull request: mounting 100 instances
+249 ms, a `progress` update on 100 instances 51 ms, three circles through `data` 0.8 ms (means).
 
 Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and rules it changes, adds the
 migration guide entry of every behaviour it changes, reports the size of the built file and lists every edited
@@ -346,6 +353,15 @@ typed props (ADR 0012).
   Object formats next to the shorthand strings (`animation`, `lineMode`, `dash`) would be additive and can
   follow in a 3.x minor release. The slot scope's `color` is the prop as passed, so it is no stroke paint for
   a gradient (ADR 0016, point 6).
+- PR 4.1 (safety net), v2 behaviour seen while the tests were written. For the structural pull requests: the
+  `animationstart` and `animationend` listeners are never removed, because `unmounted` reads the element from
+  `$refs`, which Vue has already emptied (the cleanup of ADR 0016, point 4, is new behaviour, not a port; the
+  spec has a `todo` case for it). Both events call one toggle, so an `animationend` without a start would set
+  `ep-animation-playing`. A string `angle` with a unit also breaks the dot's transform
+  (`rotate(45deg90144deg)`), not only the circle's. With `noData` a `progress` change still moves the
+  `--ep-*` offsets and `--ep-dot-end`. Not part of the redesign: the ported v2 specs depend on their order
+  (with `--sequence.shuffle` 2 to 5 of the old spec files fail; the new specs pass shuffled), to fix when the
+  unit tests are modernised (ADR 0008).
 - The README build badge pointed to a workflow file that does not exist (`build.yml`). Fixed in PR 2.3, it points
   to `build-test.yml` now.
 - `.github/workflows/stale.yml` uses `actions/stale@v3`, a version from 2020 that runs on a retired Node runtime.

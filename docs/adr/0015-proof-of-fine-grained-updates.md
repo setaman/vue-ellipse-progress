@@ -1,6 +1,6 @@
 # 0015. How the redesign is proven: dependency contract, update cost, DOM parity, benchmark
 
-- Status: Proposed
+- Status: Accepted (owner approval on 2026-12-23)
 - Date: 2026-12-22
 
 ## Context
@@ -50,12 +50,17 @@ Four instruments, the first three run in CI as part of `pnpm test`.
    combinations (every line mode, line positions, thickness in pixels and percent, dot as number, string and
    object, gradients, `dash`, `half`, `data` with several entries and `gap`, `loading`, `determinate`,
    `noData`, `reverse`, `angle`, legend variants and slots, and the dump of the `circle-progress` scope) at
-   three moments (after mount, after the animation delay, after a `progress` change) and stores the HTML as
-   snapshots. The instance uid in gradient ids is normalised, and each scope id (`data-v-*`) is replaced by the
-   name of the component it belongs to, not removed: an element that left its component's scoped styles would
-   otherwise go unnoticed. The structural pull requests must reproduce the snapshots byte for
-   byte. A deliberate change of [ADR 0016](0016-behaviour-changes-of-the-redesign.md) updates exactly the
-   snapshots it affects, in its own commit.
+   three moments (the first paint after mount, the settled state after the initial animation, the settled state
+   after a change, which is `progress` unless the case names another) and stores the DOM as snapshots, together
+   with the legend text in the middle of both counts. The instance uid in gradient ids is normalised, and each
+   scope id (`data-v-*`) is replaced by the name of the component it belongs to, not removed: an element that
+   left its component's scoped styles would otherwise go unnoticed. Not recorded, because no user can observe
+   them: the order of an element's attributes and Vue's comment anchors. The structural pull requests must
+   reproduce the snapshots byte for byte. A deliberate change of
+   [ADR 0016](0016-behaviour-changes-of-the-redesign.md), or one that the roadmap row of a pull request names
+   as expected, updates exactly the snapshots it affects, in its own commit. A second, short list of cases
+   compares the HTML of the built file with that of the sources (`tests/dist`), because the build compiles
+   `<script setup>` components differently from the unit tests.
 4. **Benchmark** (`vp test bench`, reported, not a gate). Mount 100 instances, update `progress` on 100
    instances, update three circles through `data`. Run locally for the pull requests that change the structure
    and at the end of the phase, against the commit before the redesign; the numbers go into the pull request

@@ -1,6 +1,6 @@
 # 0013. Components on `<script setup>` and composables, within the Vue 3.2 API
 
-- Status: Proposed
+- Status: Accepted (owner approval on 2026-12-23)
 - Date: 2026-12-22
 
 ## Context
@@ -54,8 +54,8 @@ The peer range is `vue ^3.2.0` (ADR 0007), so the built file has to run on Vue 3
 2. The root component declares its props with `defineProps(props)` and the unchanged runtime declarations of
    `components/interface.ts` (type, default and validator per prop, ADR 0012 point 2). Validators and their
    development warnings behave as in v2 through the structural pull requests; the one change is the gradient
-   `offset: 0` warning, which goes in PR 4.6 if [ADR 0016](0016-behaviour-changes-of-the-redesign.md), point 3,
-   is approved. Type-only `defineProps<T>()` is still not used for the root: it would drop the
+   `offset: 0` warning, which goes in PR 4.6 ([ADR 0016](0016-behaviour-changes-of-the-redesign.md), point 3).
+   Type-only `defineProps<T>()` is still not used for the root: it would drop the
    validators. The root's template reads every prop as `props.name`, never by its bare name (see Context).
    The nine internal components have no validators to keep and declare their props with types, each with its
    own inputs: `CircleContainer` takes `rootProps`, `index` and `previousCircles`, the circle components take
