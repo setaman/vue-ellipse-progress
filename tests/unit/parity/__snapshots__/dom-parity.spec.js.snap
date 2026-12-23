@@ -2793,8 +2793,8 @@ exports[`DOM parity > data-entry-overrides > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -2995,8 +2995,8 @@ exports[`DOM parity > data-entry-overrides > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -3195,8 +3195,8 @@ exports[`DOM parity > data-entry-overrides > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -4319,8 +4319,8 @@ exports[`DOM parity > data-loading-nodata-determinate > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -4452,8 +4452,8 @@ exports[`DOM parity > data-loading-nodata-determinate > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -4548,8 +4548,8 @@ exports[`DOM parity > data-loading-nodata-determinate > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -4681,8 +4681,8 @@ exports[`DOM parity > data-loading-nodata-determinate > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -4775,8 +4775,8 @@ exports[`DOM parity > data-loading-nodata-determinate > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -4908,8 +4908,8 @@ exports[`DOM parity > data-loading-nodata-determinate > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -6111,8 +6111,8 @@ exports[`DOM parity > determinate > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -6220,8 +6220,8 @@ exports[`DOM parity > determinate > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -6327,8 +6327,8 @@ exports[`DOM parity > determinate > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -6451,8 +6451,8 @@ exports[`DOM parity > determinate-loader-options > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -6575,8 +6575,8 @@ exports[`DOM parity > determinate-loader-options > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -6697,8 +6697,8 @@ exports[`DOM parity > determinate-loader-options > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -9831,8 +9831,8 @@ exports[`DOM parity > fault-loader-opacity-zero > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -9940,8 +9940,8 @@ exports[`DOM parity > fault-loader-opacity-zero > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -10047,8 +10047,8 @@ exports[`DOM parity > fault-loader-opacity-zero > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -10442,8 +10442,8 @@ exports[`DOM parity > gradient-color-only-determinate > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -10581,8 +10581,8 @@ exports[`DOM parity > gradient-color-only-determinate > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -10718,8 +10718,8 @@ exports[`DOM parity > gradient-color-only-determinate > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -13252,8 +13252,8 @@ exports[`DOM parity > half-determinate > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-half-circle=""
                           @data-v-fade-in-transition=""
+                          @data-v-half-circle=""
                             <g>
                               @class="ep-half-circle--loader__container"
                               @data-v-half-circle=""
@@ -13358,8 +13358,8 @@ exports[`DOM parity > half-determinate > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-half-circle=""
                           @data-v-fade-in-transition=""
+                          @data-v-half-circle=""
                             <g>
                               @class="ep-half-circle--loader__container"
                               @data-v-half-circle=""
@@ -13462,8 +13462,8 @@ exports[`DOM parity > half-determinate > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-half-circle=""
                           @data-v-fade-in-transition=""
+                          @data-v-half-circle=""
                             <g>
                               @class="ep-half-circle--loader__container"
                               @data-v-half-circle=""
@@ -14901,8 +14901,8 @@ exports[`DOM parity > half-loader-duration > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-half-circle=""
                           @data-v-fade-in-transition=""
+                          @data-v-half-circle=""
                             <g>
                               @class="ep-half-circle--loader__container"
                               @data-v-half-circle=""
@@ -15007,8 +15007,8 @@ exports[`DOM parity > half-loader-duration > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-half-circle=""
                           @data-v-fade-in-transition=""
+                          @data-v-half-circle=""
                             <g>
                               @class="ep-half-circle--loader__container"
                               @data-v-half-circle=""
@@ -15111,8 +15111,8 @@ exports[`DOM parity > half-loader-duration > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-half-circle=""
                           @data-v-fade-in-transition=""
+                          @data-v-half-circle=""
                             <g>
                               @class="ep-half-circle--loader__container"
                               @data-v-half-circle=""
@@ -15217,8 +15217,8 @@ exports[`DOM parity > half-loading > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-half-circle=""
                           @data-v-fade-in-transition=""
+                          @data-v-half-circle=""
                             <g>
                               @class="ep-half-circle--loader__container"
                               @data-v-half-circle=""
@@ -15347,8 +15347,8 @@ exports[`DOM parity > half-loading > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-half-circle=""
                           @data-v-fade-in-transition=""
+                          @data-v-half-circle=""
                             <g>
                               @class="ep-half-circle--loader__container"
                               @data-v-half-circle=""
@@ -15475,8 +15475,8 @@ exports[`DOM parity > half-loading > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-half-circle=""
                           @data-v-fade-in-transition=""
+                          @data-v-half-circle=""
                             <g>
                               @class="ep-half-circle--loader__container"
                               @data-v-half-circle=""
@@ -22975,8 +22975,8 @@ exports[`DOM parity > loading > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -23108,8 +23108,8 @@ exports[`DOM parity > loading > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -23239,8 +23239,8 @@ exports[`DOM parity > loading > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -25073,8 +25073,8 @@ exports[`DOM parity > progress-missing-determinate > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -25182,8 +25182,8 @@ exports[`DOM parity > progress-missing-determinate > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -25289,8 +25289,8 @@ exports[`DOM parity > progress-missing-determinate > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -26410,8 +26410,8 @@ exports[`DOM parity > scope-data > 1 mounted dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -26559,8 +26559,8 @@ exports[`DOM parity > scope-data > 1 mounted dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -26678,8 +26678,8 @@ exports[`DOM parity > scope-data > 1 mounted dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -27239,8 +27239,8 @@ exports[`DOM parity > scope-data > 2 settled dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -27388,8 +27388,8 @@ exports[`DOM parity > scope-data > 2 settled dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -27507,8 +27507,8 @@ exports[`DOM parity > scope-data > 2 settled dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -28066,8 +28066,8 @@ exports[`DOM parity > scope-data > 3 updated dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -28215,8 +28215,8 @@ exports[`DOM parity > scope-data > 3 updated dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -28334,8 +28334,8 @@ exports[`DOM parity > scope-data > 3 updated dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -28895,8 +28895,8 @@ exports[`DOM parity > scope-full-circle > 1 mounted dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -29206,8 +29206,8 @@ exports[`DOM parity > scope-full-circle > 2 settled dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -29515,8 +29515,8 @@ exports[`DOM parity > scope-full-circle > 3 updated dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -29825,8 +29825,8 @@ exports[`DOM parity > scope-half-circle > 1 mounted dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-half-circle=""
                           @data-v-fade-in-transition=""
+                          @data-v-half-circle=""
                             <g>
                               @class="ep-half-circle--loader__container"
                               @data-v-half-circle=""
@@ -30003,8 +30003,8 @@ exports[`DOM parity > scope-half-circle > 2 settled dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-half-circle=""
                           @data-v-fade-in-transition=""
+                          @data-v-half-circle=""
                             <g>
                               @class="ep-half-circle--loader__container"
                               @data-v-half-circle=""
@@ -30179,8 +30179,8 @@ exports[`DOM parity > scope-half-circle > 3 updated dom 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-half-circle=""
                           @data-v-fade-in-transition=""
+                          @data-v-half-circle=""
                             <g>
                               @class="ep-half-circle--loader__container"
                               @data-v-half-circle=""
@@ -34213,8 +34213,8 @@ exports[`DOM parity > two components on one page > settled 1`] = `
                               @style="transition: 1000ms, opacity 0.3s;"
                             <g>
                               @class=""
-                              @data-v-fade-in-transition=""
                               @data-v-circle=""
+                              @data-v-fade-in-transition=""
                                 <g>
                                   @class="ep-circle--loader__container"
                                   @data-v-circle=""
@@ -34409,8 +34409,8 @@ exports[`DOM parity > two components on one page > settled 1`] = `
                               @style="transition: 1000ms, opacity 0.3s;"
                             <g>
                               @class=""
-                              @data-v-fade-in-transition=""
                               @data-v-circle=""
+                              @data-v-fade-in-transition=""
                                 <g>
                                   @class="ep-circle--loader__container"
                                   @data-v-circle=""
@@ -37135,8 +37135,8 @@ exports[`DOM parity > update-determinate-on > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -38963,8 +38963,8 @@ exports[`DOM parity > update-loading-off > 1 mounted 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class="fade-enter-from fade-enter-active"
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -39072,8 +39072,8 @@ exports[`DOM parity > update-loading-off > 2 settled 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""
@@ -39429,8 +39429,8 @@ exports[`DOM parity > update-loading-on > 3 updated 1`] = `
                               transition-timing-function: ease-in-out;"
                         <g>
                           @class=""
-                          @data-v-fade-in-transition=""
                           @data-v-circle=""
+                          @data-v-fade-in-transition=""
                             <g>
                               @class="ep-circle--loader__container"
                               @data-v-circle=""

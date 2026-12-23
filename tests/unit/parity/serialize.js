@@ -64,12 +64,15 @@ const serializeNode = (node, uids, indent, parentNamespace) => {
   // an element created in the wrong namespace looks right as markup but is not drawn, so record every switch
   const namespace = node.namespaceURI === parentNamespace ? "" : ` (${node.namespaceURI.split("/").pop()})`;
   const lines = [`${indent}<${node.localName}>${namespace}`];
-  // sorted: the order follows the template and the history of patches
-  const attributes = [...node.attributes].sort((a, b) => (a.name < b.name ? -1 : 1));
+  // sorted by the recorded name: the order follows the template and the history of patches, and for two scope
+  // ids on one element their hashes
+  const attributes = [...node.attributes]
+    .map(({ name, value }) => ({ name: attributeName(name), value }))
+    .sort((a, b) => (a.name < b.name ? -1 : 1));
   for (const { name, value } of attributes) {
     // one style declaration per line, so a diff shows the declaration that changed
     const shown = name === "style" ? value.split("; ").join(`;\n${indent}      `) : value;
-    lines.push(`${indent}  @${attributeName(name)}="${uids.text(shown)}"`);
+    lines.push(`${indent}  @${name}="${uids.text(shown)}"`);
   }
   for (const child of node.childNodes) {
     lines.push(...serializeNode(child, uids, `${indent}    `, node.namespaceURI));
