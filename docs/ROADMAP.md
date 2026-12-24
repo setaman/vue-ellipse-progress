@@ -262,6 +262,15 @@ and for `animation`, `line`, `angle`, `reverse`, `dash`, `loader`, `half` and `s
 `size`, `angle` and `legend`; `hideLegend` switched while mounted; the legend text in the middle of a count;
 the gradient ids of two components on one page are different.
 
+4.2 is done: `useCircleProps()`, `useCircle()` and `stableComputed()` are in the sources, no component uses them and
+the built file is byte-identical to the one before. 89 new cases (9 for the merge, 21 for values, 59 for the
+dependency contract), `pnpm test` runs 579 cases and 1 todo. Checked by hand and not kept in the repository: for 84
+sets of props the values equal the internals of the mounted v2 components (5928 comparisons, no difference), and
+the three new spec files also pass with `vue` 3.2.0 and 3.3.13. Left for 4.4: the `circle-progress` slot scope needs
+`circleProps`, `index` and `uid` next to the values of `circle`, plus `previousCircles`, `globalThickness`,
+`globalDot` and `globalGap`, which `useCircle()` computes and does not return. v2's scope has `multiple: true`,
+`data: undefined` and the parsed `emptyThickness` for several circles, which `circleProps` does not have.
+
 Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and rules it changes, adds the
 migration guide entry of every behaviour it changes, reports the size of the built file and lists every edited
 or replaced test with its reason. No test is removed without a replacement.
@@ -367,6 +376,10 @@ typed props (ADR 0012).
   `--ep-*` offsets and `--ep-dot-end`. Not part of the redesign: the ported v2 specs depend on their order
   (with `--sequence.shuffle` 2 to 5 of the old spec files fail; the new specs pass shuffled), to fix when the
   unit tests are modernised (ADR 0008).
+- PR 4.2: in v2 a `data` entry with the keys `opacity` or `duration`, which are not props, sets them for the loader
+  of its circle when `loader` has none, because the loader gets the circle's options with the loader options on
+  top. `useCircle()` reads them from `loader` only, so this would stop with PR 4.4. ADR 0016, point 5, names this
+  for keys of `loader`, not for keys of an entry. PR 4.4 reproduces it or asks for approval.
 - The README build badge pointed to a workflow file that does not exist (`build.yml`). Fixed in PR 2.3, it points
   to `build-test.yml` now.
 - `.github/workflows/stale.yml` uses `actions/stale@v3`, a version from 2020 that runs on a retired Node runtime.

@@ -1,0 +1,318 @@
+import { computed } from "vue";
+import type { CSSProperties } from "vue";
+import type { LineCap, VeProgressGradient } from "@/types";
+import { isValidNumber } from "@/utils";
+import type { ParsedDashParts, ParsedLineMode, ParsedLoader, PreviousCircle, RadiusOptions } from "../internal";
+import {
+  animationParser,
+  calcThickness,
+  dashParser,
+  dotParser,
+  lineModeParser,
+  linePositionParser,
+  loaderParser,
+} from "../optionsParser";
+import {
+  emptyRadius as calcEmptyRadius,
+  fillRadius as calcFillRadius,
+  radius as calcRadius,
+} from "./radiusCalculation";
+import { shallowEqual, stableComputed } from "./stableComputed";
+import type { CircleProps, RootProps } from "./useCircleProps";
+
+/** The props of `CircleContainer`. `previousCircles` may list every circle, only those before `index` are used. */
+export interface ContainerProps {
+  rootProps: RootProps;
+  index: number;
+  previousCircles: readonly PreviousCircle[];
+}
+
+const isGradient = (color: unknown): boolean => Array.isArray((color as VeProgressGradient).colors);
+
+const calculateProgressOffset = (progress: number, pathLength: number): number => {
+  const offset = pathLength - (progress / 100) * pathLength;
+  if (Math.abs(pathLength - offset) < 1) return pathLength - 0.5;
+  return offset;
+};
+
+const isSamePreviousCircles = (a: readonly PreviousCircle[], b: readonly PreviousCircle[]): boolean =>
+  a.length === b.length &&
+  a.every(
+    (circle, i) =>
+      Object.is(circle.gap, b[i].gap) &&
+      Object.is(circle.thickness, b[i].thickness) &&
+      shallowEqual(circle.dot, b[i].dot),
+  );
+
+// the parser returns a new `lineMode` object on every call
+const isSameLoader = (a: ParsedLoader, b: ParsedLoader): boolean =>
+  shallowEqual(a.lineMode, b.lineMode) && shallowEqual({ ...a, lineMode: undefined }, { ...b, lineMode: undefined });
+
+/**
+ * The parsed and derived values of one circle. Every value is a `computed` that reads only what it needs, so
+ * nothing is calculated before it is read. `uid` makes the gradient ids of this circle unique.
+ */
+export function useCircle(circleProps: CircleProps, container: ContainerProps, uid: number) {
+  // several circles
+  const multiple = computed(() => container.rootProps.data.length > 1);
+  const previousCircles = stableComputed(
+    () => container.previousCircles.slice(0, container.index),
+    isSamePreviousCircles,
+  );
+
+  // passed through to the templates
+  // phase 4: `size` and `line` can be `null`, which the code treats as `0` and as no attribute. Accept it in the types
+  const size = computed(() => circleProps.size as number);
+  const line = computed(() => circleProps.line as LineCap);
+  const half = computed(() => circleProps.half);
+  const loading = computed(() => circleProps.loading);
+  const reverse = computed(() => circleProps.reverse);
+
+  // parse
+  const thickness = computed(() => calcThickness(circleProps.thickness, size.value));
+  // with several circles the empty line is as thick as the progress line, an entry's `emptyThickness` is ignored
+  const emptyThickness = computed(() => {
+    if (!multiple.value) return calcThickness(circleProps.emptyThickness, size.value);
+    return calcThickness(
+      isValidNumber(circleProps.thickness) ? circleProps.thickness : container.rootProps.thickness,
+      size.value,
+    );
+  });
+  const globalThickness = computed(() => calcThickness(container.rootProps.thickness, size.value));
+  // phase 4: `gap` can be `null`, which the radius calculation adds as `0`
+  const globalGap = computed(() => container.rootProps.gap as number);
+  const dot = stableComputed(() => dotParser(circleProps.dot, size.value));
+  const globalDot = stableComputed(() => dotParser(container.rootProps.dot, size.value));
+  const dash = stableComputed(() => dashParser(circleProps.dash));
+  // with several circles the line mode is always `multiple`
+  const lineMode = stableComputed(() => lineModeParser(circleProps.lineMode, multiple.value));
+  const linePosition = stableComputed(() => linePositionParser(circleProps.linePosition));
+  const emptyLinePosition = stableComputed(() => linePositionParser(circleProps.emptyLinePosition));
+  const animation = stableComputed(() => animationParser(circleProps.animation));
+  const loader = stableComputed(
+    () =>
+      loaderParser(circleProps.loader, {
+        color: circleProps.color,
+        line: line.value,
+        lineMode: circleProps.lineMode,
+        multiple: multiple.value,
+        thickness: circleProps.thickness,
+        size: size.value,
+      }),
+    isSameLoader,
+  );
+  // phase 4: `progress` is a number, parse it without the string coercion
+  const progress = computed(() => parseFloat((circleProps.progress || 0) as unknown as string));
+  // phase 4: a string `angle` is returned as it is, parse it (ADR 0016, point 3)
+  const angle = computed(() => (isValidNumber(circleProps.angle) ? (circleProps.angle as number) : -90));
+
+  // geometry
+  const radiusOptions = (lineThickness: number, mode: ParsedLineMode): RadiusOptions => ({
+    size: size.value,
+    thickness: lineThickness,
+    emptyThickness: emptyThickness.value,
+    dot: dot.value,
+    lineMode: mode,
+    index: container.index,
+    gap: circleProps.gap,
+    globalGap: globalGap.value,
+    globalDot: globalDot.value,
+    globalThickness: globalThickness.value,
+    previousCircles: previousCircles.value,
+  });
+
+  const radius = computed(() => calcRadius(radiusOptions(thickness.value, lineMode.value)));
+  const emptyRadius = computed(() => calcEmptyRadius(radiusOptions(thickness.value, lineMode.value)));
+  const fillRadius = computed(() => calcFillRadius(linePosition.value, thickness.value, radius.value));
+  const emptyFillRadius = computed(() =>
+    calcFillRadius(emptyLinePosition.value, emptyThickness.value, emptyRadius.value),
+  );
+  const position = computed(() => size.value / 2);
+  const circumference = computed(() => (half.value ? (radius.value * 2 * Math.PI) / 2 : radius.value * 2 * Math.PI));
+  const halfCirclePath = (pathRadius: number): string =>
+    ` M ${size.value / 2 - pathRadius}, ${size.value / 2} a ${pathRadius},${pathRadius} 0 1,1 ${pathRadius * 2},0`;
+  const path = computed(() => halfCirclePath(radius.value));
+  const fillPath = computed(() => halfCirclePath(fillRadius.value));
+  const emptyPath = computed(() => halfCirclePath(emptyRadius.value));
+  const emptyFillPath = computed(() => halfCirclePath(emptyFillRadius.value));
+
+  // state that follows from the props
+  const dataIsAvailable = computed(() => isValidNumber(progress.value) && !circleProps.noData);
+  // the progress is drawn once the component is also initialised, which is not a prop
+  const isProgressShown = computed(() => !circleProps.loading && dataIsAvailable.value);
+  const isLoading = computed(() => (circleProps.determinate || circleProps.loading) && dataIsAvailable.value);
+
+  // stroke offsets and styles
+  const progressOffset = computed(() => calculateProgressOffset(progress.value, circumference.value));
+  // the `--ep-*` properties of the progress line, in the order of the style attribute
+  const customProperties = computed(() => ({
+    "--ep-circumference": circumference.value,
+    "--ep-negative-circumference": circumference.value * -1,
+    "--ep-double-circumference": circumference.value * 2,
+    "--ep-stroke-offset": progressOffset.value,
+    "--ep-loop-stroke-offset": circumference.value * -1 - (circumference.value - progressOffset.value),
+    "--ep-bounce-out-stroke-offset": progressOffset.value < 100 ? 0 : progressOffset.value - 100,
+    "--ep-bounce-in-stroke-offset":
+      circumference.value - progressOffset.value < 100 ? progressOffset.value : progressOffset.value + 100,
+    "--ep-reverse-stroke-offset": circumference.value * 2 + progressOffset.value,
+    "--ep-loading-stroke-offset": circumference.value * 0.2,
+  }));
+  const animationDuration = computed(() => `${animation.value.duration}ms`);
+  const emptyDasharray = computed(() => {
+    const parts = dash.value as ParsedDashParts;
+    if (!parts.count || !parts.spacing) {
+      // phase 4: this is an object for a strict dash whose count or spacing is zero or not a number (ADR 0016, point 3)
+      return dash.value as string;
+    }
+    const dashPercent = (1 - parts.spacing) / parts.count;
+    const spacingPercent = parts.spacing / parts.count;
+    // the line break and the spaces are part of the attribute as v2 renders it
+    return `${2 * Math.PI * emptyRadius.value * dashPercent},
+              ${2 * Math.PI * emptyRadius.value * spacingPercent}`.trim();
+  });
+
+  // paints and gradients
+  const isColorGradient = computed(() => isGradient(circleProps.color));
+  const isColorFillGradient = computed(() => isGradient(circleProps.colorFill));
+  const isEmptyColorGradient = computed(() => isGradient(circleProps.emptyColor));
+  const isEmptyColorFillGradient = computed(() => isGradient(circleProps.emptyColorFill));
+  const color = computed(() =>
+    isColorGradient.value ? `url(#ep-progress-gradient-${uid})` : (circleProps.color as string),
+  );
+  const emptyColor = computed(() =>
+    isEmptyColorGradient.value ? `url(#ep-empty-gradient-${uid})` : (circleProps.emptyColor as string),
+  );
+  const colorFill = computed(() =>
+    isColorFillGradient.value ? `url(#ep-progress-fill-gradient-${uid})` : (circleProps.colorFill as string),
+  );
+  const emptyColorFill = computed(() =>
+    isEmptyColorFillGradient.value ? `url(#ep-empty-fill-gradient-${uid})` : (circleProps.emptyColorFill as string),
+  );
+
+  // dot
+  const dotContainerSize = computed(() => radius.value * 2 + dot.value.size);
+  const dotContainerFullRotationDeg = computed(() => (half.value ? 180 : 360));
+  // phase 4: with a string `angle` these concatenate strings (ADR 0016, point 3)
+  const dotStart = computed(() => (half.value ? angle.value - 90 : angle.value + 90));
+  const dotEnd = computed(() => {
+    const value = half.value && progress.value < 0 ? progress.value - 100 : progress.value;
+    return dotStart.value + (value * dotContainerFullRotationDeg.value) / 100;
+  });
+  const dotContainerAnimationStyle = stableComputed((): Record<string, string | number> | undefined => {
+    const { type, duration } = animation.value;
+    if (type === "loop") {
+      return {
+        opacity: half.value ? 0 : 1,
+        "--ep-dot-loop-end": `${dotStart.value + dotContainerFullRotationDeg.value + dotEnd.value}deg`,
+      };
+    }
+    if (type === "bounce") {
+      return { opacity: 0, "animation-duration": `${duration + (duration * 10) / 100}ms` };
+    }
+    return undefined;
+  });
+  const dotStyle = stableComputed((): CSSProperties => ({
+    borderRadius: `${dot.value.size / 2}px`,
+    width: `${dot.value.size}px`,
+    backgroundColor: dot.value.color,
+    ...dot.value,
+    transitionDuration: isProgressShown.value ? animationDuration.value : "0s",
+    height: `${dot.value.size}px`,
+  }));
+
+  // loader
+  const loaderRadius = computed(() => calcRadius(radiusOptions(loader.value.thickness, loader.value.lineMode)));
+  const loaderPosition = computed(() => (half.value ? size.value / 2 - loaderRadius.value : size.value / 2));
+  const loaderCircumference = computed(() =>
+    half.value ? (loaderRadius.value * 2 * Math.PI) / 2 : loaderRadius.value * 2 * Math.PI,
+  );
+  const loaderPath = computed(() => halfCirclePath(loaderRadius.value));
+  // not read from `loader`: a colour change must not parse the loader options again
+  const loaderColorOption = computed(() => circleProps.loader.color || circleProps.color);
+  const isLoaderColorGradient = computed(() => isGradient(loaderColorOption.value));
+  const loaderColor = computed(() =>
+    isLoaderColorGradient.value ? `url(#ep-loader-gradient-${uid})` : (loaderColorOption.value as string),
+  );
+  // phase 4: `opacity` and `duration` may be strings and are passed on as they are, parse them to numbers
+  const loaderOpacity = computed(() => {
+    const value = circleProps.loader.opacity as number | undefined;
+    // phase 4: `0` counts as not set (ADR 0016, point 3)
+    return value && value >= 0 ? value : 0.55;
+  });
+  const loaderDuration = computed(() => {
+    const value = circleProps.loader.duration as number | undefined;
+    return value && value >= 0 ? value : 1000;
+  });
+  const loaderAnimationDuration = computed(() =>
+    half.value ? `${loaderDuration.value}ms` : `${loaderDuration.value * 2}ms, ${loaderDuration.value}ms`,
+  );
+
+  return {
+    // passed through to the templates
+    size,
+    line,
+    half,
+    loading,
+    reverse,
+    // parse
+    thickness,
+    emptyThickness,
+    dot,
+    dash,
+    lineMode,
+    linePosition,
+    emptyLinePosition,
+    animation,
+    loader,
+    progress,
+    angle,
+    // geometry
+    radius,
+    emptyRadius,
+    fillRadius,
+    emptyFillRadius,
+    position,
+    circumference,
+    path,
+    fillPath,
+    emptyPath,
+    emptyFillPath,
+    // state that follows from the props
+    dataIsAvailable,
+    isProgressShown,
+    isLoading,
+    // stroke offsets and styles
+    progressOffset,
+    customProperties,
+    animationDuration,
+    emptyDasharray,
+    // paints and gradients
+    isColorGradient,
+    isColorFillGradient,
+    isEmptyColorGradient,
+    isEmptyColorFillGradient,
+    color,
+    emptyColor,
+    colorFill,
+    emptyColorFill,
+    // dot
+    dotContainerSize,
+    dotContainerFullRotationDeg,
+    dotStart,
+    dotEnd,
+    dotContainerAnimationStyle,
+    dotStyle,
+    // loader
+    loaderRadius,
+    loaderPosition,
+    loaderCircumference,
+    loaderPath,
+    isLoaderColorGradient,
+    loaderColor,
+    loaderOpacity,
+    loaderDuration,
+    loaderAnimationDuration,
+  };
+}
+
+export type UseCircleReturn = ReturnType<typeof useCircle>;

@@ -1,26 +1,26 @@
 import { isValidNumber } from "../../utils";
-import type { ParsedCircleOptions, ParsedLinePosition } from "../internal";
+import type { ParsedLinePosition, RadiusOptions } from "../internal";
 
 const half = (val: number): number => val / 2;
 
-const thicknessWithDot = (options: ParsedCircleOptions): number => {
+const thicknessWithDot = (options: RadiusOptions): number => {
   return Math.max(options.thickness, options.dot.size);
 };
 
-const baseRadius = (options: ParsedCircleOptions): number => {
+const baseRadius = (options: RadiusOptions): number => {
   return half(options.size) - half(thicknessWithDot(options));
 };
-const emptyBaseRadius = ({ size, emptyThickness }: ParsedCircleOptions): number => {
+const emptyBaseRadius = ({ size, emptyThickness }: RadiusOptions): number => {
   return half(size) - half(emptyThickness);
 };
-const centerLineModeRadius = (options: ParsedCircleOptions): number => {
+const centerLineModeRadius = (options: RadiusOptions): number => {
   if (thicknessWithDot(options) < options.emptyThickness) {
     return emptyBaseRadius(options);
   }
   return baseRadius(options);
 };
 
-const previousCirclesThickness = (options: ParsedCircleOptions): number => {
+const previousCirclesThickness = (options: RadiusOptions): number => {
   if (options.index === 0) return 0;
   // `isValidNumber` does not narrow: a valid `gap` is a number
   const currentCircleGap = isValidNumber(options.gap) ? (options.gap as number) : options.globalGap;
@@ -36,52 +36,52 @@ const previousCirclesThickness = (options: ParsedCircleOptions): number => {
   return preCirclesThickness.reduce((acc, current) => acc + current) + currentCircleGap;
 };
 
-const radiusCenterMode = (options: ParsedCircleOptions): number => centerLineModeRadius(options);
-const radiusInMode = (options: ParsedCircleOptions): number =>
+const radiusCenterMode = (options: RadiusOptions): number => centerLineModeRadius(options);
+const radiusInMode = (options: RadiusOptions): number =>
   emptyRadius(options) - (half(options.emptyThickness) + half(options.thickness) + options.lineMode.offset);
-const radiusOutOverMode = (options: ParsedCircleOptions): number => {
+const radiusOutOverMode = (options: RadiusOptions): number => {
   if (options.emptyThickness <= options.thickness) {
     return baseRadius(options);
   }
   return emptyBaseRadius(options) - half(options.emptyThickness) + half(options.thickness);
 };
-const radiusTopMode = (options: ParsedCircleOptions): number => emptyRadius(options) + half(options.emptyThickness);
-const radiusBottomMode = (options: ParsedCircleOptions): number => emptyRadius(options) - half(options.emptyThickness);
+const radiusTopMode = (options: RadiusOptions): number => emptyRadius(options) + half(options.emptyThickness);
+const radiusBottomMode = (options: RadiusOptions): number => emptyRadius(options) - half(options.emptyThickness);
 
-const emptyRadiusCenterMode = (options: ParsedCircleOptions): number => centerLineModeRadius(options);
-const emptyRadiusInMode = (options: ParsedCircleOptions): number => {
+const emptyRadiusCenterMode = (options: RadiusOptions): number => centerLineModeRadius(options);
+const emptyRadiusInMode = (options: RadiusOptions): number => {
   const dotSizeLimit = half(options.thickness) + options.emptyThickness + options.lineMode.offset;
   if (half(options.dot.size) > dotSizeLimit) {
     return emptyBaseRadius(options) - (half(options.dot.size) - dotSizeLimit);
   }
   return emptyBaseRadius(options);
 };
-const emptyRadiusInOverMode = (options: ParsedCircleOptions): number => {
+const emptyRadiusInOverMode = (options: RadiusOptions): number => {
   const dotToThicknessDifference = options.dot.size - options.thickness;
   if (dotToThicknessDifference > 0) {
     return emptyBaseRadius(options) - half(dotToThicknessDifference);
   }
   return emptyBaseRadius(options);
 };
-const emptyRadiusOutMode = (options: ParsedCircleOptions): number =>
+const emptyRadiusOutMode = (options: RadiusOptions): number =>
   baseRadius(options) - (half(options.thickness) + half(options.emptyThickness) + options.lineMode.offset);
 
-const emptyRadiusOutOverMode = (options: ParsedCircleOptions): number => {
+const emptyRadiusOutOverMode = (options: RadiusOptions): number => {
   if (options.emptyThickness <= options.thickness) {
     return baseRadius(options) - half(options.thickness) + half(options.emptyThickness);
   }
   return emptyBaseRadius(options);
 };
-const emptyRadiusBottomMode = (options: ParsedCircleOptions): number => {
+const emptyRadiusBottomMode = (options: RadiusOptions): number => {
   if (options.emptyThickness < half(thicknessWithDot(options))) {
     return emptyBaseRadius(options) - (half(thicknessWithDot(options)) - options.emptyThickness);
   }
   return emptyBaseRadius(options);
 };
-const emptyRadiusTopMode = (options: ParsedCircleOptions): number =>
+const emptyRadiusTopMode = (options: RadiusOptions): number =>
   emptyBaseRadius(options) - half(thicknessWithDot(options));
 
-export const radius = (options: ParsedCircleOptions): number => {
+export const radius = (options: RadiusOptions): number => {
   const modes: Record<string, (() => number) | undefined> = {
     multiple: () => baseRadius(options) - previousCirclesThickness(options),
     center: () => radiusCenterMode(options),
@@ -94,7 +94,7 @@ export const radius = (options: ParsedCircleOptions): number => {
   return modeHandler ? modeHandler() : baseRadius(options);
 };
 
-export const emptyRadius = (options: ParsedCircleOptions): number => {
+export const emptyRadius = (options: RadiusOptions): number => {
   const modes: Record<string, (() => number) | undefined> = {
     multiple: () => baseRadius(options) - previousCirclesThickness(options),
     center: () => emptyRadiusCenterMode(options),
