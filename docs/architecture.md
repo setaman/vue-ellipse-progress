@@ -36,7 +36,8 @@ VueEllipseProgress.vue            root: wrapper, legend, option normalisation
 ```
 
 `Circle`, `HalfCircle`, `CircleLoader`, `HalfCircleLoader` and `CircleDot` share `Circle/circleMixin.ts`. Radius maths lives in
-`Circle/radiusCalculation.ts`. Props are declared in `components/interface.ts`; string-shorthand props are
+`Circle/radiusCalculation.ts`. `Circle/useCircleProps.ts`, `Circle/useCircle.ts` and
+`Circle/stableComputed.ts` belong to the redesign and are not used yet (see below). Props are declared in `components/interface.ts`; string-shorthand props are
 parsed in `components/optionsParser.ts`.
 
 **Types.** `src/types.ts` is the public type contract (`VeProgressProps`, `VeProgressSlots` and the value types,
@@ -92,6 +93,71 @@ honestly carry a cast with a `// phase 4:` comment.
 7. **Legend.** For a single circle only (`data` with more than one entry hides it), `Counter` counts from the previous to the new value with `requestAnimationFrame` and passes a
    `counterTick` to the default slot or to `legendFormatter`. Counting is JavaScript, not CSS.
 
+## The composables of the redesign (not used by any component yet)
+
+Phase 4 ([ADR 0014](adr/0014-use-circle-composables.md)) replaces the option objects above by two composables.
+Both are in the sources and tested, but no component calls them, and the built file does not contain them. PR 4.3
+(root and `CircleContainer`) and PR 4.4 (the circle components) switch over.
+
+- `Circle/useCircleProps.ts`: `useCircleProps(container)` takes `{ rootProps, index }` and returns the props as
+  they apply to one circle, a `shallowReactive` object kept equal to `{ ...rootProps, ...entry }` by a synchronous
+  watcher. A reader is notified only when its own key changes.
+- `Circle/useCircle.ts`: `useCircle(circleProps, container, uid)` returns the parsed props and the values that a
+  component's template or script reads, each a `computed`. `container` is `{ rootProps, index, previousCircles }`,
+  `uid` makes the gradient ids unique. It has no lifecycle hooks and calculates nothing before a value is read.
+  `customProperties` holds the `--ep-*` properties of the progress line. The loader's thickness, line mode and line are
+  read from the parsed `loader`. State that is not a prop (the initial delay, the running animation)
+  stays in the components, which combine it with `isProgressShown`, `progressOffset`, `circumference`,
+  `dotStart`, `dotEnd` and `animation`.
+- `Circle/stableComputed.ts`: a `computed` that keeps its previous object while the content is the same. Used for
+  the parsed objects.
+
+What each value may read, directly or through other values. A plain name is a prop of the circle
+(`circleProps`), `root.` a prop of the root, `index` and `previousCircles` are props of `CircleContainer`. The test
+`tests/unit/composables/use-circle-dependencies.spec.js` fails when a value reads anything else or when this table
+differs from its own.
+
+| Values                                                           | Read                                                                                                                                               |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `size`, `position`                                               | `size`                                                                                                                                             |
+| `line`                                                           | `line`                                                                                                                                             |
+| `half`, `dotContainerFullRotationDeg`                            | `half`                                                                                                                                             |
+| `loading`                                                        | `loading`                                                                                                                                          |
+| `reverse`                                                        | `reverse`                                                                                                                                          |
+| `thickness`                                                      | `thickness`, `size`                                                                                                                                |
+| `emptyThickness`                                                 | `emptyThickness`, `thickness`, `size`, `root.data`, `root.thickness`                                                                               |
+| `dot`                                                            | `dot`, `size`                                                                                                                                      |
+| `dash`                                                           | `dash`                                                                                                                                             |
+| `lineMode`                                                       | `lineMode`, `root.data`                                                                                                                            |
+| `linePosition`                                                   | `linePosition`                                                                                                                                     |
+| `emptyLinePosition`                                              | `emptyLinePosition`                                                                                                                                |
+| `animation`, `animationDuration`                                 | `animation`                                                                                                                                        |
+| `loader`                                                         | `loader`, `color`, `line`, `lineMode`, `thickness`, `size`, `root.data`                                                                            |
+| `progress`                                                       | `progress`                                                                                                                                         |
+| `angle`                                                          | `angle`                                                                                                                                            |
+| `radius`, `emptyRadius`, `path`, `emptyPath`, `dotContainerSize` | `size`, `thickness`, `emptyThickness`, `dot`, `lineMode`, `gap`, `root.data`, `root.thickness`, `root.dot`, `root.gap`, `index`, `previousCircles` |
+| `fillRadius`, `fillPath`                                         | what `radius` reads, `linePosition`                                                                                                                |
+| `emptyFillRadius`, `emptyFillPath`                               | what `radius` reads, `emptyLinePosition`                                                                                                           |
+| `circumference`                                                  | what `radius` reads, `half`                                                                                                                        |
+| `dataIsAvailable`                                                | `progress`, `noData`                                                                                                                               |
+| `isProgressShown`                                                | `progress`, `noData`, `loading`                                                                                                                    |
+| `isLoading`                                                      | `progress`, `noData`, `loading`, `determinate`                                                                                                     |
+| `progressOffset`, `customProperties`                             | what `radius` reads, `half`, `progress`                                                                                                            |
+| `emptyDasharray`                                                 | what `radius` reads, `dash`                                                                                                                        |
+| `isColorGradient`, `color`                                       | `color`                                                                                                                                            |
+| `isColorFillGradient`, `colorFill`                               | `colorFill`                                                                                                                                        |
+| `isEmptyColorGradient`, `emptyColor`                             | `emptyColor`                                                                                                                                       |
+| `isEmptyColorFillGradient`, `emptyColorFill`                     | `emptyColorFill`                                                                                                                                   |
+| `dotStart`                                                       | `angle`, `half`                                                                                                                                    |
+| `dotEnd`                                                         | `angle`, `half`, `progress`                                                                                                                        |
+| `dotContainerAnimationStyle`                                     | `animation`, `angle`, `half`, `progress`                                                                                                           |
+| `dotStyle`                                                       | `dot`, `size`, `progress`, `noData`, `loading`, `animation`                                                                                        |
+| `loaderRadius`, `loaderPath`                                     | what `radius` reads, `loader`, `color`, `line`                                                                                                     |
+| `loaderPosition`, `loaderCircumference`                          | what `radius` reads, `loader`, `color`, `line`, `half`                                                                                             |
+| `isLoaderColorGradient`, `loaderColor`                           | `loader`, `color`                                                                                                                                  |
+| `loaderOpacity`, `loaderDuration`                                | `loader`                                                                                                                                           |
+| `loaderAnimationDuration`                                        | `loader`, `half`                                                                                                                                   |
+
 ## Public surface in the DOM and slots
 
 Class names (`ep-*`) and custom properties (`--ep-*`) are public API, see the project rules. Slots:
@@ -127,11 +193,12 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
 - Playground: `pnpm dev` (`vp dev`) serves `index.html`, `src/main.ts` and `src/App.vue`. They are not part of the
   package.
 - Unit tests: `pnpm test`, Vitest 5 with `@vue/test-utils` and happy-dom, the `unit` project in `vite.config.ts`.
-  13 spec files in `tests/unit`, helpers in `tests/helper.js`. `expect`, `describe` and `it` come from
+  16 spec files in `tests/unit`, helpers in `tests/helper.js`. `expect`, `describe` and `it` come from
   `vite-plus/test`. 11 of the files are the ported v2 suite. Two were added for the internals redesign
   ([ADR 0015](adr/0015-proof-of-fine-grained-updates.md)), written against the v2 structure:
   `reactivity/update-cost.spec.js` (parser calls, radius calls, renders and mounts per change, with fixtures in
-  `tests/fixtures`) and `circle/animation-events.spec.js`. `pnpm bench` runs `tests/bench` (timings, a report, not part of `pnpm test`
+  `tests/fixtures`) and `circle/animation-events.spec.js`. Three in `tests/unit/composables` test the composables
+  without mounting a component. `pnpm bench` runs `tests/bench` (timings, a report, not part of `pnpm test`
   or CI).
 - Tests of the built package: `pnpm test:dist` (the `dist` project, run after `pnpm build`). `tests/dist` loads
   `dist/veprogress.js` and checks the exports, that the styles are inserted exactly once without a CSS import

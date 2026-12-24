@@ -77,7 +77,10 @@ export const linePositionParser = (linePosition: string): ParsedLinePosition => 
   };
 };
 
-export const loaderParser = (loader: VeProgressLoader, options: RawCircleOptions): ParsedLoader => ({
+export const loaderParser = (
+  loader: VeProgressLoader,
+  options: Pick<RawCircleOptions, "color" | "line" | "lineMode" | "multiple" | "thickness" | "size">,
+): ParsedLoader => ({
   ...loader,
   color: loader.color || options.color,
   line: loader.line || options.line,
