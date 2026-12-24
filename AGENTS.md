@@ -125,8 +125,10 @@ The safety net (ADR 0015), written against the v2 structure in PR 4.1:
 
 - No test in the repository compares the whole rendered output with v2 (the owner dropped the DOM snapshots).
   A structural pull request therefore reports a comparison of the rendered DOM before and after, run locally.
-  The spec for it is in the history, not in the tree: `git checkout 3e2378e -- tests/unit/parity`, run
-  `pnpm exec vp test run --project unit tests/unit/parity` on the base and on the branch, and do not commit it.
+  The spec for it is in the history, not in the tree: `git checkout 3e2378e -- tests/unit/parity`. Its snapshots
+  describe v2. Once an approved change has altered the DOM, record them again on the base first
+  (`pnpm exec vp test run --project unit tests/unit/parity -u`), then run the same command without `-u` on the
+  branch. Do not commit the spec or its snapshots.
   Move formulas as they are and do not reorder an expression: the results are floating point numbers.
 - `tests/dist/source-parity.spec.js`: the built file renders the same HTML as the sources for a short list of
   cases, because the build compiles `<script setup>` differently from the unit tests.
