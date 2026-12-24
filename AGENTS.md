@@ -100,8 +100,8 @@ commitlint. Keep this table in sync when the tooling changes.
 ## Internals redesign (phase 4, ADR 0013 to 0016)
 
 The plan with its pull requests (4.1 to 4.7) is in `docs/ROADMAP.md`. Keep to its order: a structural pull request
-changes nothing that the parity cases render, and the fixes of ADR 0016 come after the structure (PR 4.6), each as
-its own commit.
+changes nothing that a user can observe beyond what its roadmap row names, and the fixes of ADR 0016 come after
+the structure (PR 4.6), each as its own commit.
 
 Rules for converted code (ADR 0013, 0014):
 
@@ -121,16 +121,11 @@ Rules for converted code (ADR 0013, 0014):
   `onWatcherCleanup`. Template refs are function refs (`:ref="setElement"`), never names.
   `tests/dist/vue-imports.spec.js` checks the imports of the built file against the export list of 3.2.0.
 
-The safety net (ADR 0015), all taken from the v2 structure in PR 4.1:
+The safety net (ADR 0015), written against the v2 structure in PR 4.1:
 
-- `tests/unit/parity/dom-parity.spec.js`: snapshots of the root's DOM for a matrix of props at three moments, with
-  the legend text while it counts. A structural pull request must reproduce them byte for byte: never update a
-  snapshot (`-u`) to get one green, and the `.snap` file must not show up in its diff at all (a renamed case writes
-  a new snapshot without `-u`). A snapshot changes only for a change that ADR 0016 or the roadmap row of the pull
-  request names, in its own commit, and only in the snapshots that change affects. Numbers are pinned to the last
-  digit and the strict dash value contains the line break of its template literal: move formulas and that literal
-  as they are, do not reorder an expression. Not recorded: attribute order, comment anchors, scope id hashes (the
-  attribute is kept under the component's name).
+- No test in the repository compares the whole rendered output with v2 (the owner dropped the DOM snapshots).
+  A structural pull request therefore reports a comparison of the rendered DOM before and after, run locally.
+  Move formulas as they are and do not reorder an expression: the results are floating point numbers.
 - `tests/dist/source-parity.spec.js`: the built file renders the same HTML as the sources for a short list of
   cases, because the build compiles `<script setup>` differently from the unit tests.
 - `tests/unit/circle/animation-events.spec.js`: the `animationstart` and `animationend` listeners, which the DOM

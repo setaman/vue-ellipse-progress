@@ -6,8 +6,8 @@
 ## Context
 
 The redesign of [ADR 0013](0013-script-setup-and-composables.md) and [ADR 0014](0014-use-circle-composables.md)
-is internal. Props, defaults, validators, slots, class names and custom properties stay, and the DOM parity
-snapshots of [ADR 0015](0015-proof-of-fine-grained-updates.md) hold the rendered output to v2. Some things
+is internal. Props, defaults, validators, slots, class names and custom properties stay, and the rendered
+output is held to v2 by the means of [ADR 0015](0015-proof-of-fine-grained-updates.md). Some things
 cannot stay as they are, or should not:
 
 1. **The component instance.** With the Options API a template ref to `<ve-progress>` reaches every data
@@ -44,7 +44,7 @@ this. Migration guide: a breaking change for undocumented use.
 ### 2. The `circle-progress` slot scope keeps its content and gets a type (no break)
 
 `attrs` keeps all keys of the v2 object with their v2 values (one exception, below the table), the internals
-included, built from `circleProps` and `circle` only when the slot is used. The scope dump is part of the DOM parity snapshots. The public types get the interface
+included, built from `circleProps` and `circle` only when the slot is used. A unit case pins the list of keys. The public types get the interface
 `VeProgressCircleAttrs` (an eleventh exported type) in place of `Record<string, any>`. It types the keys that
 the documentation and its examples use, and four more that a custom shape needs; every other key stays
 readable and keeps the type `any` that it has today (an index signature), so code that reads one, such as
@@ -146,7 +146,7 @@ The radius is computed once per circle instead of once per mixin instance.
   entry's `thickness` when that parses as a number (a number, a numeric string or a percentage such as `"20%"`)
   and the root's `thickness` otherwise, so an entry's own
   `emptyThickness` has no effect. `dash` applies to the empty line only; the validators only warn.
-- Everything else that the DOM parity snapshots pin, including oddities such as the `color` style on the dot.
+- Everything else that v2 renders, including oddities such as the `color` style on the dot.
 
 ## Consequences
 
@@ -154,8 +154,8 @@ The radius is computed once per circle instead of once per mixin instance.
   documented API change nothing, apart from the edge cases of points 3 and 5.
 - The slot scope becomes part of the type tests of the built declaration, and `AGENTS.md` and the tests of the
   built file count eleven exported types.
-- Each row of point 3 lands as its own commit with a test and its snapshot diff, after the structural pull
-  requests have reproduced v2 byte for byte, so a fix cannot hide a regression.
+- Each row of point 3 lands as its own commit with a test, after the structural pull requests have reproduced
+  v2, so a fix cannot hide a regression.
 - Notes for the documentation site are collected in the migration guide: the typed slot keys, that internals
   are not reachable through a ref, and that objects have to be reactive or replaced.
 

@@ -1,6 +1,6 @@
 // The built file renders what the sources render. The unit tests compile the components for development, while
 // the build compiles them for production (with `<script setup>`: inline templates, no instance proxy), so the
-// DOM snapshots of `tests/unit/parity` alone say nothing about `dist/veprogress.js`. Run `pnpm build` first.
+// unit tests alone say nothing about `dist/veprogress.js`. Run `pnpm build` first.
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vite-plus/test";

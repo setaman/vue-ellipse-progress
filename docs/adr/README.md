@@ -19,5 +19,5 @@ Decision, Consequences and Alternatives considered. An accepted ADR is not edite
 | [0012](0012-typescript-sources-in-place.md)                  | Convert the sources to TypeScript in place and keep the runtime prop declarations                    | Accepted                               |
 | [0013](0013-script-setup-and-composables.md)                 | Components on `<script setup>` and composables, within the Vue 3.2 API                               | Accepted                               |
 | [0014](0014-use-circle-composables.md)                       | One `useCircle()` per circle: circle props, parse, derive                                            | Accepted                               |
-| [0015](0015-proof-of-fine-grained-updates.md)                | How the redesign is proven: dependency contract, update cost, DOM parity, benchmark                  | Accepted                               |
+| [0015](0015-proof-of-fine-grained-updates.md)                | How the redesign is proven: dependency contract, update cost, benchmark                              | Accepted                               |
 | [0016](0016-behaviour-changes-of-the-redesign.md)            | What users can notice: instance internals, `circle-progress` slot scope, fixed and kept v2 behaviour | Accepted                               |
