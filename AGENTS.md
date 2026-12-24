@@ -100,8 +100,8 @@ commitlint. Keep this table in sync when the tooling changes.
 ## Internals redesign (phase 4, ADR 0013 to 0016)
 
 The plan with its pull requests (4.1 to 4.7) is in `docs/ROADMAP.md`. Keep to its order: a structural pull request
-changes nothing that a user can observe beyond what its roadmap row names, and the fixes of ADR 0016 come after
-the structure (PR 4.6), each as its own commit.
+changes nothing that a user can observe beyond what its roadmap row names, and the fixes of ADR 0016, point 3,
+come after the structure (PR 4.6), each as its own commit.
 
 Rules for converted code (ADR 0013, 0014):
 
@@ -125,6 +125,8 @@ The safety net (ADR 0015), written against the v2 structure in PR 4.1:
 
 - No test in the repository compares the whole rendered output with v2 (the owner dropped the DOM snapshots).
   A structural pull request therefore reports a comparison of the rendered DOM before and after, run locally.
+  The spec for it is in the history, not in the tree: `git checkout 3e2378e -- tests/unit/parity`, run
+  `pnpm exec vp test run --project unit tests/unit/parity` on the base and on the branch, and do not commit it.
   Move formulas as they are and do not reorder an expression: the results are floating point numbers.
 - `tests/dist/source-parity.spec.js`: the built file renders the same HTML as the sources for a short list of
   cases, because the build compiles `<script setup>` differently from the unit tests.
