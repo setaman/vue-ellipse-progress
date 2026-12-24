@@ -53,6 +53,7 @@
     "fmt": "vp fmt",
     "test": "vp test run --project unit",
     "test:dist": "vp test run --project dist",
+    "bench": "vp test bench --run --project \"unit (bench)\" --reporter=verbose",
     "typecheck": "tsc --noEmit --runExternalCode -p tsconfig.json && tsc --noEmit --runExternalCode -p tsconfig.node.json && tsc --noEmit --runExternalCode -p tests/types/tsconfig.json",
     "test:types": "tsc --noEmit --runExternalCode -p tests/dist-types/tsconfig.json",
     "publint": "publint",

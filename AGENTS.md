@@ -47,6 +47,7 @@ Vite+ does not run on older Node versions.
 | Lint and format            | `pnpm check` (Oxfmt and Oxlint, `vp check`); fix: `pnpm check:fix`. Single tools: `pnpm lint`, `pnpm fmt` |
 | Type check                 | `pnpm typecheck` (`tsc --noEmit --runExternalCode` on three configurations, see below; ADR 0004, 0012)    |
 | Unit tests                 | `pnpm test` (Vitest through Vite+); watch mode: `pnpm exec vp test --project unit`                        |
+| Benchmark                  | `pnpm bench` (mount and update timings, a report for phase 4 pull requests, not run in CI)                |
 | Build                      | `pnpm build` (`vp pack` writes `dist/veprogress.js` and `dist/veprogress.d.ts`)                           |
 | Tests of the built package | `pnpm build && pnpm test:dist`                                                                            |
 | Type tests of the package  | `pnpm test:types` (after `pnpm build`): `tsc` on `tests/dist-types`, only the built declaration is used   |
@@ -91,10 +92,57 @@ commitlint. Keep this table in sync when the tooling changes.
   `defineComponent`: the content mapper does that for the type check, and with the wrapper in the source the Vue
   compiler reads every template name through the instance proxy, which changes what a template sees when an
   application has a global mixin (roadmap, findings of PR 3.2). Only the mixin, a `.ts` file, uses
-  `defineComponent`. Phase 3 converted the files in place: a fix for the type checker is an annotation or a cast, never a different
-  runtime expression. Do not restructure before phase 4, and do not edit the unit tests. An unavoidable escape (a cast
-  through `unknown`, or one that claims something that is not true at runtime) carries a `// phase 4:` comment that
-  says what phase 4 should do instead; `grep -rn "phase 4:" src` lists them.
+  `defineComponent`. This holds for every component that phase 4 has not converted yet (see the next section).
+  Phase 3 converted the files in place; an escape it could not avoid (a cast through `unknown`, or one that claims
+  something that is not true at runtime) carries a `// phase 4:` comment that says what phase 4 does instead;
+  `grep -rn "phase 4:" src` lists the ones that are left.
+
+## Internals redesign (phase 4, ADR 0013 to 0016)
+
+The plan with its pull requests (4.1 to 4.7) is in `docs/ROADMAP.md`. Keep to its order: a structural pull request
+changes nothing that a user can observe beyond what its roadmap row names, and the fixes of ADR 0016, point 3,
+come after the structure (PR 4.6), each as its own commit.
+
+Rules for converted code (ADR 0013, 0014):
+
+- Components are `<script setup lang="ts">`. No Options API, no mixin, no `this`, no `defineExpose`.
+- Reactive logic that is shared or deserves a name is a Vue composable: a function named `use*`, called in `setup`,
+  that takes props or refs and returns refs (`useCircleProps()`, `useCircle()`, `useInitialAnimation()`). Name values
+  after what they are in the component: `rootProps` (what `defineProps` returns in the root), `circleProps` (the props
+  as they apply to one circle), `circle` (the parsed and derived values of one circle). No "model", "source", "store"
+  or "context" objects, no `create*` factories for reactive state. Parsers and radius maths are pure functions with
+  plain names. Where two forms do the same job, the simpler one wins.
+- A derived value reads only the props it needs. Never spread or copy the props of a circle; a new value is one more
+  computed ref in `useCircle()`.
+- The root keeps `defineProps(props)` with the runtime declarations of `components/interface.ts` (validators), and its
+  template reads every prop as `props.name`, never by the bare name. The internal components declare their props
+  with types (`defineProps<{ circle: UseCircleReturn }>()`).
+- Runtime API of `vue` 3.2.0 only (peer range, ADR 0007): no `toValue`, `useId`, `useTemplateRef`, `defineModel`,
+  `onWatcherCleanup`. Template refs are function refs (`:ref="setElement"`), never names.
+  `tests/dist/vue-imports.spec.js` checks the imports of the built file against the export list of 3.2.0.
+
+The safety net (ADR 0015), written against the v2 structure in PR 4.1:
+
+- No test in the repository compares the whole rendered output with v2 (the owner dropped the DOM snapshots).
+  A structural pull request therefore reports a comparison of the rendered DOM before and after, run locally.
+  The spec for it is in the history, not in the tree: `git checkout 3e2378e -- tests/unit/parity`. Its snapshots
+  describe v2. Once an approved change has altered the DOM, record them again on the base first
+  (`pnpm exec vp test run --project unit tests/unit/parity -u`), then run the same command without `-u` on the
+  branch. Do not commit the spec or its snapshots.
+  Move formulas as they are and do not reorder an expression: the results are floating point numbers.
+- `tests/dist/source-parity.spec.js`: the built file renders the same HTML as the sources for a short list of
+  cases, because the build compiles `<script setup>` differently from the unit tests.
+- `tests/unit/circle/animation-events.spec.js`: the `animationstart` and `animationend` listeners, which the DOM
+  emulation never fires on its own.
+- `tests/unit/reactivity/update-cost.spec.js`: exact counts of parser calls, radius calls, renders and mounts per
+  scenario. The expected numbers are edited on purpose, so that a pull request shows its effect as their diff. A
+  number that gets worse needs a reason in the pull request. The spec mocks the parser and radius modules by path:
+  when one of them moves, move the mock with it, or the counts are empty for the wrong reason.
+- `pnpm bench` (`tests/bench`): timings for 100 instances. A report for the pull request, never a gate, and not
+  part of `pnpm test`.
+- The ported v2 cases stay. Edit a case only in how it mounts a component, or where the internal it reads no
+  longer exists; then replace it by a case that asserts the same behaviour on the composable's result or the DOM.
+  List every edited or replaced case with its reason in the pull request. Remove no case without a replacement.
 
 ## Agent skills
 

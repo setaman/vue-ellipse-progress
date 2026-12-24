@@ -1,6 +1,6 @@
 # 0014. One `useCircle()` per circle: circle props, parse, derive
 
-- Status: Proposed
+- Status: Accepted (owner approval on 2026-12-23)
 - Date: 2026-12-22
 
 ## Context
