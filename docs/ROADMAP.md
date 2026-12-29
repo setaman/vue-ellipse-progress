@@ -272,7 +272,7 @@ the three new spec files also pass with `vue` 3.2.0 and 3.3.13. Left for 4.4: th
 `data: undefined` and the parsed `emptyThickness` for several circles, which `circleProps` does not have.
 
 4.3 is done: the root and `CircleContainer` are `<script setup lang="ts">` and use the composables; the other
-components get the v2 options object from a temporary bridge in the container. `pnpm test` runs 585 cases and 1 todo
+components get the v2 options object from a temporary bridge in the container. `pnpm test` runs 586 cases and 1 todo
 (5 new contract cases, `useCircle()` returns 5 more values) and `pnpm test:dist` two more (no `_ctx` read, what a
 template ref reaches). Checked by hand and not kept in the repository: the 117 DOM snapshot cases of v2 pass
 unchanged, and for 89 sets of props the built files before and after render the same DOM and server HTML and hand
@@ -402,4 +402,7 @@ typed props (ADR 0012).
   counted with the calls inside the parsers), because the root parses `thickness` and `dot` of every entry for
   `previousCircles` and each circle parses its own. A single circle parses `animation` twice (circle and legend).
   An entry of `data` with a key `index` changed the position v2 computed for its circle; `useCircle()` takes the
-  position from the list and ignores such a key (it is not a prop).
+  position from the list and ignores such a key (it is not a prop). With several circles v2 took the thickness of
+  the empty line from `entry.thickness` read directly, so a `thickness` that an entry inherits (a getter of a class,
+  a prototype) or that is not enumerable applied to the empty line and not to the progress line. Since `useCircle()`
+  both lines use the merged props, which hold only the entry's own enumerable keys.

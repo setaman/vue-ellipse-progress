@@ -87,11 +87,11 @@ const circleCount = computed(() => (isMultiple.value ? props.data.length : 1));
 const previousCircles = stableComputed((): PreviousCircle[] => {
   if (!isMultiple.value) return [];
   return props.data.map((entry) => {
-    // the entry's own key wins, also with `undefined`. The key is read before the own property check, because Vue
-    // does not track that check
+    // the entry's own enumerable key wins, also with `undefined`, as in the merge of `useCircleProps()`. The key is
+    // read before that check, because Vue does not track the check
     const read = <Key extends keyof VeProgressData>(key: Key): RootProps[Key] => {
       const value = entry?.[key] as RootProps[Key];
-      return entry && Object.prototype.hasOwnProperty.call(entry, key) ? value : props[key];
+      return entry && Object.prototype.propertyIsEnumerable.call(entry, key) ? value : props[key];
     };
     const size = read("size") as number;
     return {
