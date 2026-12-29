@@ -62,6 +62,22 @@ export interface ParsedLoader extends Omit<VeProgressLoader, "color" | "line" | 
   thickness: number;
 }
 
+/** What `radius` and `emptyRadius` read. The properties from `index` on are read with several circles only. */
+export interface RadiusOptions {
+  size: number;
+  /** Thicknesses in pixels. */
+  thickness: number;
+  emptyThickness: number;
+  dot: Pick<ParsedDot, "size">;
+  lineMode: ParsedLineMode;
+  index: number;
+  gap?: number | null;
+  globalGap: number;
+  globalDot: Pick<ParsedDot, "size">;
+  globalThickness: number;
+  previousCircles: readonly PreviousCircle[];
+}
+
 /** What `VueEllipseProgress.vue` pushes to `previousCircles` for every parsed circle. */
 export interface PreviousCircle {
   /**
