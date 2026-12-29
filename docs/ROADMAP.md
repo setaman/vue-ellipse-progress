@@ -286,7 +286,9 @@ out the same `circle-progress` scope, key order included, also after changes to 
 3.5.48. Update cost: a `progress` change runs no parser any more
 (2 radius calls and the renders of container and circle stay until 4.4), and a change inside one `data` entry that
 no other circle depends on reaches only its own circle. The built file grew by about 11 kB (2.6 kB gzip), because
-the composables are in it next to the mixin until 4.4.
+the composables are in it next to the mixin until 4.4. The two template branches that forward the
+`circle-progress` slot only when it is passed (root and container) stay for now, by the owner's decision on the
+review: 4.4 measures what they save per render once the bridge is gone, and removes them if that is small.
 
 Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and rules it changes, adds the
 migration guide entry of every behaviour it changes, reports the size of the built file and lists every edited

@@ -37,7 +37,7 @@ VueEllipseProgress.vue            root: wrapper, legend, the list of previous ci
 
 `Circle`, `HalfCircle`, `CircleLoader`, `HalfCircleLoader` and `CircleDot` share `Circle/circleMixin.ts`. Radius maths lives in
 `Circle/radiusCalculation.ts`. The root and `CircleContainer` are `<script setup lang="ts">` and work through the
-composables `Circle/useCircleProps.ts` and `Circle/useCircle.ts` (with `Circle/stableComputed.ts`, see below). Props
+composables `Circle/useCircleProps.ts` and `Circle/useCircle.ts` (with `stableComputed.ts`, see below). Props
 are declared in `components/interface.ts`; string-shorthand props are parsed by the functions of
 `components/optionsParser.ts`.
 
@@ -121,7 +121,7 @@ Phase 4 ([ADR 0014](adr/0014-use-circle-composables.md)) replaces the option obj
   read from the parsed `loader`. State that is not a prop (the initial delay, the running animation)
   stays in the components, which combine it with `isProgressShown`, `progressOffset`, `circumference`,
   `dotStart`, `dotEnd` and `animation`.
-- `Circle/stableComputed.ts`: a `computed` that keeps its previous object while the content is the same. Used for
+- `stableComputed.ts`: a `computed` that keeps its previous object while the content is the same. Used for
   the parsed objects.
 
 What each value may read, directly or through other values. A plain name is a prop of the circle

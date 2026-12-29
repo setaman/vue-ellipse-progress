@@ -65,8 +65,7 @@ import { getNumberIfValid, isValidNumber, defaultCounterTick } from "../utils";
 import propsDeclaration from "./interface";
 import CircleContainer from "./Circle/CircleContainer.vue";
 import Counter from "./Counter.vue";
-import { isSamePreviousCircles } from "./Circle/useCircle";
-import { stableComputed } from "./Circle/stableComputed";
+import { isSamePreviousCircles, stableComputed } from "./stableComputed";
 import { animationParser, calcThickness, dotParser } from "./optionsParser";
 
 // the name of the exported component, as in v2. `<script setup>` alone gives it only to the devtools of Vue 3.2.34+
