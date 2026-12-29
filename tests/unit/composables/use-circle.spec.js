@@ -3,10 +3,8 @@ import { describe, it, expect, afterEach } from "vite-plus/test";
 import { effectScope, ref, shallowReactive } from "vue";
 import { useCircle } from "@/components/Circle/useCircle";
 import { useCircleProps } from "@/components/Circle/useCircleProps";
-import { propDefaults } from "@/components/props";
 import { stableComputed } from "@/components/stableComputed";
-
-const defaults = { ...propDefaults, data: propDefaults.data(), loader: propDefaults.loader() };
+import { propDefaults } from "../../helper";
 
 const scopes = [];
 afterEach(() => scopes.splice(0).forEach((scope) => scope.stop()));
@@ -26,7 +24,7 @@ const setupCircles = (rootProps) => {
     });
   });
 };
-const root = (overrides) => shallowReactive({ ...defaults, progress: 50, ...overrides });
+const root = (overrides) => shallowReactive({ ...propDefaults, progress: 50, ...overrides });
 const setup = (overrides) => setupCircles(root(overrides))[0];
 const values = (circle, names) => Object.fromEntries(names.map((name) => [name, circle[name].value]));
 

@@ -4,8 +4,7 @@ import VueEllipseProgress from "@/components/VueEllipseProgress.vue";
 import CircleContainer from "@/components/Circle/CircleContainer.vue";
 import Counter from "@/components/Counter.vue";
 import { animationParser, dotParser, dashParser, lineModeParser, linePositionParser } from "@/components/optionsParser";
-import { propDefaults } from "@/components/props";
-import { defaultCounterTick, wait } from "../helper";
+import { defaultCounterTick, propDefaults, wait } from "../helper";
 import { nextTick } from "vue";
 
 const factory = (propsData, slots = {}) => {

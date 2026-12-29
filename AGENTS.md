@@ -79,8 +79,9 @@ commitlint. Keep this table in sync when the tooling changes.
 
 - `src/types.ts` is the public type contract and `src/keywords.ts` the keyword lists behind it. A change to either is
   a public API change (rules above). Internal types live in `src/components/internal.ts`.
-- The root component declares its props with `defineProps<VeProgressProps>()`. `src/components/props.ts` has their
-  defaults and `RootProps`. `tests/types/component.test-d.ts` fails the type check when the props type of the real
+- The root component destructures its props with their defaults
+  (`const { size = 200, ... } = defineProps<VeProgressProps>()`) and passes `$props` to `CircleContainer`, typed as
+  `RootProps` from `src/components/internal.ts`. `tests/types/component.test-d.ts` fails the type check when the props type of the real
   component differs from `VeProgressProps`.
 - `src/plugin.ts` is the whole public surface: three value exports, the ten `VeProgress*` type names, the
   hand-written component type and the `GlobalComponents` declaration. Everything in it ends up in
@@ -115,7 +116,8 @@ Rules for converted code (ADR 0013, 0014):
 - A derived value reads only the props it needs. Never spread or copy the props of a circle; a new value is one more
   computed ref in `useCircle()`.
 - Components declare their props with types (`defineProps<VeProgressProps>()` in the root,
-  `defineProps<{ circle: UseCircleReturn }>()` in an internal component). No runtime prop declarations.
+  `defineProps<{ circle: UseCircleReturn }>()` in an internal component). No runtime prop declarations. A default
+  is a destructure default (`const { size = 200 } = defineProps<Props>()`), `withDefaults` is not used.
 - Runtime API of `vue` 3.2.0 only (peer range, ADR 0007): no `toValue`, `useId`, `useTemplateRef`, `defineModel`,
   `onWatcherCleanup`. Template refs are function refs (`:ref="setElement"`), never names.
   `tests/dist/vue-imports.spec.js` checks the imports of the built file against the export list of 3.2.0.

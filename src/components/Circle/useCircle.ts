@@ -2,7 +2,14 @@ import { computed } from "vue";
 import type { CSSProperties } from "vue";
 import type { LineCap, VeProgressGradient, VeProgressLoader } from "@/types";
 import { isValidNumber } from "@/utils";
-import type { ParsedDashParts, ParsedLineMode, ParsedLoader, PreviousCircle, RadiusOptions } from "../internal";
+import type {
+  ParsedDashParts,
+  ParsedLineMode,
+  ParsedLoader,
+  PreviousCircle,
+  RadiusOptions,
+  RootProps,
+} from "../internal";
 import {
   animationParser,
   calcThickness,
@@ -18,7 +25,6 @@ import {
   radius as calcRadius,
 } from "./radiusCalculation";
 import { isSamePreviousCircles, shallowEqual, stableComputed } from "../stableComputed";
-import type { RootProps } from "../props";
 import type { CircleProps } from "./useCircleProps";
 
 /** The props of `CircleContainer`. `previousCircles` may list every circle, only those before `index` are used. */

@@ -38,12 +38,12 @@ VueEllipseProgress.vue            root: wrapper, legend, the list of previous ci
 `Circle`, `HalfCircle`, `CircleLoader`, `HalfCircleLoader` and `CircleDot` share `Circle/circleMixin.ts`. Radius maths lives in
 `Circle/radiusCalculation.ts`. The root and `CircleContainer` are `<script setup lang="ts">` and work through the
 composables `Circle/useCircleProps.ts` and `Circle/useCircle.ts` (with `stableComputed.ts`, see below). The root
-declares the props with types, their defaults are in `components/props.ts`; string-shorthand props are parsed by the
-functions of `components/optionsParser.ts`.
+destructures its typed props with their defaults (`const { size = 200, ... } = defineProps<VeProgressProps>()`);
+string-shorthand props are parsed by the functions of `components/optionsParser.ts`.
 
 **Types.** `src/types.ts` is the public type contract (`VeProgressProps`, `VeProgressSlots` and the value types,
 [ADR 0010](adr/0010-public-type-contract.md)), and the root component declares its props with it. `RootProps` in
-`components/props.ts` is the same type with every prop that has a default set. `src/keywords.ts` holds the keyword
+`components/internal.ts` is the same type with every prop that has a default set. `src/keywords.ts` holds the keyword
 lists of the string props, from which the types are derived.
 `components/internal.ts` has the types of the internal data: the options of one circle before and after parsing.
 All sources are strict TypeScript. The root and `CircleContainer` are `<script setup lang="ts">`
@@ -55,13 +55,13 @@ place ([ADR 0012](adr/0012-typescript-sources-in-place.md)): a plain `export def
 
 ## From props to SVG
 
-1. **Props.** `VueEllipseProgress` declares all public props with `defineProps<VeProgressProps>()` and takes the
-   defaults from `propDefaults` in `components/props.ts` (`progress`, `legend`, `fontSize`, `fontColor`,
+1. **Props.** `VueEllipseProgress` declares all public props by destructuring them with their defaults,
+   `const { size = 200, ... } = defineProps<VeProgressProps>()` (`progress`, `legend`, `fontSize`, `fontColor`,
    `legendClass` and `legendFormatter` have none). Values are not
    validated at runtime. The build (`isProduction`) keeps a runtime type only for the booleans and `legendFormatter`, so in an
    application Vue warns about a wrong type of those props alone.
 2. **Circles list.** The root renders one `CircleContainer` per circle: one, or one per entry when `data` has more
-   than one. It passes its props object (`rootProps`), the `index` and `previousCircles`, and parses no options of
+   than one. It passes its `$props` (`rootProps`), the `index` and `previousCircles`, and parses no options of
    a circle. `previousCircles` is a computed list of gap, thickness in pixels and parsed dot of every circle, empty
    for a single circle. It reads only `gap`, `thickness`, `dot` and `size` of the entries and the root, and stays
    the same array while its content is the same, so a `progress` change neither recomputes it nor renders a

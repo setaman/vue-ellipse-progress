@@ -1,5 +1,5 @@
 import { shallowReactive, toRaw, watchSyncEffect } from "vue";
-import type { RootProps } from "../props";
+import type { RootProps } from "../internal";
 
 /**
  * The props as they apply to one circle. An entry's values have the types of the props. An entry can also set a

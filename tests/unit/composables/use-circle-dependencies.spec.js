@@ -5,8 +5,8 @@ import { resolve } from "node:path";
 import { describe, it, expect } from "vite-plus/test";
 import { effectScope, shallowReactive } from "vue";
 import { useCircle } from "@/components/Circle/useCircle";
-import { propDefaults } from "@/components/props";
 import VueEllipseProgress from "@/components/VueEllipseProgress.vue";
+import { propDefaults } from "../../helper";
 
 // A plain name is a prop of the circle, `root.` a prop of the root, `index` and `previousCircles` are the other
 // props of `CircleContainer`
@@ -98,7 +98,6 @@ const contract = {
   loaderAnimationDuration: ["loader", "duration", "half"],
 };
 
-const defaults = { ...propDefaults, data: propDefaults.data(), loader: propDefaults.loader() };
 // every prop, those without a default too
 const propNames = Object.keys(VueEllipseProgress.props);
 
@@ -123,7 +122,7 @@ const setup = ({ rootProps: ofRoot, index = 0, previousCircles = [], ...ofCircle
         return Reflect.get(object, key);
       },
     });
-  const base = { ...defaults, progress: 50, dash: "strict 10 0.5", dot: 5 };
+  const base = { ...propDefaults, progress: 50, dash: "strict 10 0.5", dot: 5 };
   const circleProps = shallowReactive({ ...base, ...ofCircle });
   const rootProps = shallowReactive({ ...base, ...ofRoot });
   const container = shallowReactive({ rootProps: recorded(rootProps, "root."), index, previousCircles });
