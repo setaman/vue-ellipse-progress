@@ -1,6 +1,6 @@
 import { computed } from "vue";
 import type { CSSProperties } from "vue";
-import type { LineCap, VeProgressGradient } from "@/types";
+import type { LineCap, VeProgressGradient, VeProgressLoader } from "@/types";
 import { isValidNumber } from "@/utils";
 import type { ParsedDashParts, ParsedLineMode, ParsedLoader, PreviousCircle, RadiusOptions } from "../internal";
 import {
@@ -26,6 +26,9 @@ export interface ContainerProps {
   index: number;
   previousCircles: readonly PreviousCircle[];
 }
+
+/** The loader options that are not props of a circle (`opacity`, `duration`), taken from the public types. */
+type LoaderOnlyOption = Exclude<keyof VeProgressLoader, keyof CircleProps>;
 
 const isGradient = (color: unknown): boolean => Array.isArray((color as VeProgressGradient).colors);
 
@@ -234,19 +237,19 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
     isLoaderColorGradient.value ? `url(#ep-loader-gradient-${uid})` : (loaderColorOption.value as string),
   );
   // v2 hands the loader the circle's options with the loader options on top. So where `loader` has no such key,
-  // the `opacity` or `duration` of a `data` entry applies, although neither is a prop
-  const loaderOption = (key: "opacity" | "duration") =>
-    (key in circleProps.loader ? circleProps.loader[key] : (circleProps as Record<string, unknown>)[key]) as
-      | number
-      | undefined;
+  // the key of a `data` entry applies, also for the loader options that are not props
+  const loaderOption = <Key extends LoaderOnlyOption>(key: Key): VeProgressLoader[Key] =>
+    key in circleProps.loader
+      ? circleProps.loader[key]
+      : (circleProps as CircleProps & Pick<VeProgressLoader, LoaderOnlyOption>)[key];
   // phase 4: `opacity` and `duration` may be strings and are passed on as they are, parse them to numbers
   const loaderOpacity = computed(() => {
-    const value = loaderOption("opacity");
+    const value = loaderOption("opacity") as number | undefined;
     // phase 4: `0` counts as not set (ADR 0016, point 3)
     return value && value >= 0 ? value : 0.55;
   });
   const loaderDuration = computed(() => {
-    const value = loaderOption("duration");
+    const value = loaderOption("duration") as number | undefined;
     return value && value >= 0 ? value : 1000;
   });
   const loaderAnimationDuration = computed(() =>
