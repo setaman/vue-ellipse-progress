@@ -4,8 +4,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it, expect } from "vite-plus/test";
 import { effectScope, shallowReactive } from "vue";
-import props from "@/components/interface";
 import { useCircle } from "@/components/Circle/useCircle";
+import { propDefaults } from "@/components/props";
+import VueEllipseProgress from "@/components/VueEllipseProgress.vue";
 
 // A plain name is a prop of the circle, `root.` a prop of the root, `index` and `previousCircles` are the other
 // props of `CircleContainer`
@@ -97,12 +98,9 @@ const contract = {
   loaderAnimationDuration: ["loader", "duration", "half"],
 };
 
-const defaults = Object.fromEntries(
-  Object.entries(props).map(([name, prop]) => [
-    name,
-    ["data", "loader"].includes(name) ? prop.default() : prop.default,
-  ]),
-);
+const defaults = { ...propDefaults, data: propDefaults.data(), loader: propDefaults.loader() };
+// every prop, those without a default too
+const propNames = Object.keys(VueEllipseProgress.props);
 
 // Together the scenarios take every branch in which a value reads a prop
 const scenarios = [
@@ -144,7 +142,7 @@ const setup = ({ rootProps: ofRoot, index = 0, previousCircles = [], ...ofCircle
 const read = (value) => value.value;
 
 const changeAllBut = (allowed, { circleProps, rootProps, container }) => {
-  for (const name of Object.keys(props)) {
+  for (const name of propNames) {
     if (!allowed.includes(name)) circleProps[name] = "changed";
     if (!allowed.includes(`root.${name}`)) rootProps[name] = "changed";
   }

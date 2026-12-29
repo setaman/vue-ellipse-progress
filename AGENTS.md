@@ -79,10 +79,9 @@ commitlint. Keep this table in sync when the tooling changes.
 
 - `src/types.ts` is the public type contract and `src/keywords.ts` the keyword lists behind it. A change to either is
   a public API change (rules above). Internal types live in `src/components/internal.ts`.
-- `src/components/interface.ts` keeps the runtime prop declarations (`type`, `default`, `validator`); its `PropType`
-  annotations must agree with `VeProgressProps`. `tests/types/props.test-d.ts` fails the type check when a prop is
-  missing on one side or its type differs. It cannot see `required` or the validators.
-  `tests/types/component.test-d.ts` does the same for the props type of the real component, with the same limits.
+- The root component declares its props with `defineProps<VeProgressProps>()`. `src/components/props.ts` has their
+  defaults and `RootProps`. `tests/types/component.test-d.ts` fails the type check when the props type of the real
+  component differs from `VeProgressProps`.
 - `src/plugin.ts` is the whole public surface: three value exports, the ten `VeProgress*` type names, the
   hand-written component type and the `GlobalComponents` declaration. Everything in it ends up in
   `dist/veprogress.d.ts`, so a new export or type name there is a public API change. A JSDoc comment on a value in
@@ -115,9 +114,8 @@ Rules for converted code (ADR 0013, 0014):
   plain names. Where two forms do the same job, the simpler one wins.
 - A derived value reads only the props it needs. Never spread or copy the props of a circle; a new value is one more
   computed ref in `useCircle()`.
-- The root keeps `defineProps(props)` with the runtime declarations of `components/interface.ts` (validators), and its
-  template reads every prop as `props.name`, never by the bare name. The internal components declare their props
-  with types (`defineProps<{ circle: UseCircleReturn }>()`).
+- Components declare their props with types (`defineProps<VeProgressProps>()` in the root,
+  `defineProps<{ circle: UseCircleReturn }>()` in an internal component). No runtime prop declarations.
 - Runtime API of `vue` 3.2.0 only (peer range, ADR 0007): no `toValue`, `useId`, `useTemplateRef`, `defineModel`,
   `onWatcherCleanup`. Template refs are function refs (`:ref="setElement"`), never names.
   `tests/dist/vue-imports.spec.js` checks the imports of the built file against the export list of 3.2.0.

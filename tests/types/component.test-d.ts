@@ -1,6 +1,6 @@
-// The props type of the real component (`VueEllipseProgress.vue`) against the public contract. `props.test-d.ts`
-// compares the runtime declarations; this file compares what the component exposes to its users in a template or in
-// `h()`: the type Vue builds from the declarations, through `defineComponent` and the content mapper.
+// The props type of the real component (`VueEllipseProgress.vue`) against the public contract: what the component
+// exposes to its users in a template or in `h()`, the type Vue builds from `defineProps` through `defineComponent`
+// and the content mapper.
 import type { AllowedComponentProps, ComponentCustomProps, VNodeProps } from "vue";
 import { expectTypeOf } from "vite-plus/test";
 import VueEllipseProgress from "@/components/VueEllipseProgress.vue";
@@ -34,8 +34,7 @@ expectTypeOf<keyof Contract>().toEqualTypeOf<Extract<keyof ComponentProps, keyof
 type GlobalKeys = keyof VNodeProps | keyof AllowedComponentProps | keyof ComponentCustomProps;
 expectTypeOf<Exclude<keyof ComponentProps, GlobalKeys>>().toEqualTypeOf<keyof Contract>();
 
-// Nothing is required: v2 renders `<ve-progress />`. As in `props.test-d.ts`, this cannot see a `required: true` in
-// the declarations as they are written (the object is widened, so `true` is a `boolean` for the type checker)
+// Nothing is required: v2 renders `<ve-progress />`
 expectTypeOf<Record<string, never>>().toExtend<ComponentProps>();
 
 // What the contract allows is accepted ...

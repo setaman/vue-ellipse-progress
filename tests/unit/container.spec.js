@@ -4,7 +4,7 @@ import VueEllipseProgress from "@/components/VueEllipseProgress.vue";
 import CircleContainer from "@/components/Circle/CircleContainer.vue";
 import Counter from "@/components/Counter.vue";
 import { animationParser, dotParser, dashParser, lineModeParser, linePositionParser } from "@/components/optionsParser";
-import props from "@/components/interface";
+import { propDefaults } from "@/components/props";
 import { defaultCounterTick, wait } from "../helper";
 import { nextTick } from "vue";
 
@@ -330,7 +330,7 @@ describe("[ EllipseProgressContainer.vue ]", () => {
           duration: 1000,
           delay: 400,
         };
-        const parsedAnimation = animationParser(props.animation.default);
+        const parsedAnimation = animationParser(propDefaults.animation);
         for (const prop in defaultAnimation) {
           expect(parsedAnimation[prop]).to.equal(defaultAnimation[prop]);
         }
@@ -344,13 +344,13 @@ describe("[ EllipseProgressContainer.vue ]", () => {
       it("parses #animation correctly with default duration", () => {
         const { type, duration } = animationParser("bounce");
         expect(type).to.equal("bounce");
-        expect(duration).to.equal(animationParser(props.animation.default).duration);
+        expect(duration).to.equal(animationParser(propDefaults.animation).duration);
       });
       it("parses #animation correctly with default delay", () => {
         const { type, duration, delay } = animationParser("bounce 2000");
         expect(type).to.equal("bounce");
         expect(duration).to.equal(2000);
-        expect(delay).to.equal(animationParser(props.animation.default).delay);
+        expect(delay).to.equal(animationParser(propDefaults.animation).delay);
       });
       it("parses #animation incorrectly with wrong arguments order", () => {
         const { type, duration, delay } = animationParser("300 rs 2000");
@@ -360,8 +360,8 @@ describe("[ EllipseProgressContainer.vue ]", () => {
       });
       it("applies default values for duration and delay if invalid values provided", () => {
         const { duration, delay } = animationParser("loop f20%0 sdf");
-        expect(duration).to.equal(animationParser(props.animation.default).duration);
-        expect(delay).to.equal(animationParser(props.animation.default).delay);
+        expect(duration).to.equal(animationParser(propDefaults.animation).duration);
+        expect(delay).to.equal(animationParser(propDefaults.animation).delay);
       });
       it("applies 0 as duration", () => {
         const { duration } = animationParser("loop 0");
@@ -384,7 +384,7 @@ describe("[ EllipseProgressContainer.vue ]", () => {
         expect(spacing).to.equal(0.5);
       });
       it("parses default value correctly", () => {
-        expect(dashParser(props.dash.default)).to.equal("");
+        expect(dashParser(propDefaults.dash)).to.equal("");
       });
     });
     describe("#lineMode parser", () => {
@@ -393,7 +393,7 @@ describe("[ EllipseProgressContainer.vue ]", () => {
           mode: "center",
           offset: 0,
         };
-        const { mode, offset } = lineModeParser(props.lineMode.default, false);
+        const { mode, offset } = lineModeParser(propDefaults.lineMode, false);
         expect(mode).to.equal(defaultLineMode.mode);
         expect(offset).to.equal(defaultLineMode.offset);
       });
@@ -419,7 +419,7 @@ describe("[ EllipseProgressContainer.vue ]", () => {
           position: "center",
           offset: 0,
         };
-        const { position, offset } = linePositionParser(props.linePosition.default);
+        const { position, offset } = linePositionParser(propDefaults.linePosition);
         expect(position).to.equal(defaultLineMode.position);
         expect(offset).to.equal(defaultLineMode.offset);
       });

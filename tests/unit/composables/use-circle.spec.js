@@ -1,17 +1,12 @@
 // The expected numbers are those of v2: radius maths, offsets and attributes of the components of the v2 structure.
 import { describe, it, expect, afterEach } from "vite-plus/test";
 import { effectScope, ref, shallowReactive } from "vue";
-import props from "@/components/interface";
 import { useCircle } from "@/components/Circle/useCircle";
 import { useCircleProps } from "@/components/Circle/useCircleProps";
+import { propDefaults } from "@/components/props";
 import { stableComputed } from "@/components/stableComputed";
 
-const defaults = Object.fromEntries(
-  Object.entries(props).map(([name, prop]) => [
-    name,
-    ["data", "loader"].includes(name) ? prop.default() : prop.default,
-  ]),
-);
+const defaults = { ...propDefaults, data: propDefaults.data(), loader: propDefaults.loader() };
 
 const scopes = [];
 afterEach(() => scopes.splice(0).forEach((scope) => scope.stop()));

@@ -37,13 +37,14 @@ VueEllipseProgress.vue            root: wrapper, legend, the list of previous ci
 
 `Circle`, `HalfCircle`, `CircleLoader`, `HalfCircleLoader` and `CircleDot` share `Circle/circleMixin.ts`. Radius maths lives in
 `Circle/radiusCalculation.ts`. The root and `CircleContainer` are `<script setup lang="ts">` and work through the
-composables `Circle/useCircleProps.ts` and `Circle/useCircle.ts` (with `stableComputed.ts`, see below). Props
-are declared in `components/interface.ts`; string-shorthand props are parsed by the functions of
-`components/optionsParser.ts`.
+composables `Circle/useCircleProps.ts` and `Circle/useCircle.ts` (with `stableComputed.ts`, see below). The root
+declares the props with types, their defaults are in `components/props.ts`; string-shorthand props are parsed by the
+functions of `components/optionsParser.ts`.
 
 **Types.** `src/types.ts` is the public type contract (`VeProgressProps`, `VeProgressSlots` and the value types,
-[ADR 0010](adr/0010-public-type-contract.md)); the runtime prop declarations in `interface.ts` are typed against
-it. `src/keywords.ts` holds the keyword lists of the string props, used by the types and by the validators.
+[ADR 0010](adr/0010-public-type-contract.md)), and the root component declares its props with it. `RootProps` in
+`components/props.ts` is the same type with every prop that has a default set. `src/keywords.ts` holds the keyword
+lists of the string props, from which the types are derived.
 `components/internal.ts` has the types of the internal data: the options of one circle before and after parsing.
 All sources are strict TypeScript. The root and `CircleContainer` are `<script setup lang="ts">`
 ([ADR 0013](adr/0013-script-setup-and-composables.md)). The other components are still Options API, converted in
@@ -54,10 +55,11 @@ place ([ADR 0012](adr/0012-typescript-sources-in-place.md)): a plain `export def
 
 ## From props to SVG
 
-1. **Props.** `VueEllipseProgress` declares all public props from `interface.ts`. Each has a type. Most have a
-   default, and most have a validator that warns in development (`progress`, `legend`, `fontSize`,
-   `fontColor`, `legendClass` and `legendFormatter` have no default; `data`, `fontSize`, `fontColor`,
-   `legendClass`, `angle`, `legendFormatter` and the booleans have no validator).
+1. **Props.** `VueEllipseProgress` declares all public props with `defineProps<VeProgressProps>()` and takes the
+   defaults from `propDefaults` in `components/props.ts` (`progress`, `legend`, `fontSize`, `fontColor`,
+   `legendClass` and `legendFormatter` have none). Values are not
+   validated at runtime. The build (`isProduction`) keeps a runtime type only for the booleans and `legendFormatter`, so in an
+   application Vue warns about a wrong type of those props alone.
 2. **Circles list.** The root renders one `CircleContainer` per circle: one, or one per entry when `data` has more
    than one. It passes its props object (`rootProps`), the `index` and `previousCircles`, and parses no options of
    a circle. `previousCircles` is a computed list of gap, thickness in pixels and parsed dot of every circle, empty
@@ -207,7 +209,9 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
   import ([ADR 0003](adr/0003-package-outputs-and-styles.md)). The styles are folded in by
   `build/inline-styles.ts`. The same build writes `dist/veprogress.d.ts` from `src/plugin.ts`, `src/types.ts` and
   `src/keywords.ts` through `tsconfig.build.json` (isolated declarations, no type checker, build only;
-  [ADR 0011](adr/0011-hand-written-component-type-and-declarations.md)).
+  [ADR 0011](adr/0011-hand-written-component-type-and-declarations.md)). Both Vue plugins
+  (build, and dev server and tests) get file system access (`compilerFs`) to read the imported props type of the
+  root component.
 - Package entry: `package.json` is `"type": "module"` with an `exports` map; `main`, `module`, `unpkg` and
   `jsdelivr` point to the built file, `types` and the `types` condition of `exports["."]` to the declaration,
   `sideEffects` lists it because it inserts the styles. There is no `engines`
@@ -237,8 +241,8 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
   [ADR 0004](adr/0004-typescript-7-and-vue-type-checking.md)) on three configurations: `tsconfig.json` for the
   library sources (ES2016 and DOM, no Node types), `tsconfig.node.json` for `vite.config.ts`, `build/` and
   `tests/helper.js`, and `tests/types/tsconfig.json` for the type tests. The type tests in `tests/types` are
-  compiled, not run: they check that the runtime prop declarations and the props type of the real component agree
-  with `VeProgressProps`, and which values the public types accept and reject.
+  compiled, not run: they check that the props type of the real component agrees with `VeProgressProps`, and which
+  values the public types accept and reject.
 - Format and lint: `pnpm check` (`vp check`) runs Oxfmt and Oxlint with their default configuration
   ([ADR 0008](adr/0008-default-lint-and-format-config.md)); the `fmt` and `lint` blocks of `vite.config.ts` only
   ignore generated and mirrored files and add the `vue` plugin, which lints the `<script>` of `.vue` files (not

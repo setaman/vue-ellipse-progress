@@ -51,7 +51,7 @@ import CircleProgress from "./Circle.vue";
 import CircleDot from "./CircleDot.vue";
 import { useCircle } from "./useCircle";
 import { useCircleProps } from "./useCircleProps";
-import type { RootProps } from "./useCircleProps";
+import type { RootProps } from "../props";
 
 const props = defineProps<{ rootProps: RootProps; index: number; previousCircles: PreviousCircle[] }>();
 

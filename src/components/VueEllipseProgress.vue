@@ -2,8 +2,8 @@
   <div
     class="ep-container"
     :style="{
-      width: `${props.size}px`,
-      height: `${props.size}px`,
+      width: `${size}px`,
+      height: `${size}px`,
     }"
   >
     <div class="ep-content">
@@ -29,20 +29,20 @@
           :previous-circles="previousCircles"
         />
       </template>
-      <div class="ep-legend--container" :style="{ maxWidth: `${props.size}px` }">
+      <div class="ep-legend--container" :style="{ maxWidth: `${size}px` }">
         <div
           v-if="!isMultiple"
           class="ep-legend--value"
-          :class="[props.legendClass, { 'ep-hidden': shouldHideLegendValue }]"
-          :style="{ height: `${legendHeight}px`, fontSize: props.fontSize, color: props.fontColor }"
+          :class="[legendClass, { 'ep-hidden': shouldHideLegendValue }]"
+          :style="{ height: `${legendHeight}px`, fontSize: fontSize, color: fontColor }"
           style="transition: 0.3s"
         >
           <div :ref="setLegendElement">
-            <counter :value="computedLegend" :animation="animation" :loading="props.loading">
+            <counter :value="computedLegend" :animation="animation" :loading="loading">
               <template #default="{ counterTick }">
-                <template v-if="props.legendFormatter">
-                  <span v-if="isHTML" v-html="props.legendFormatter(counterTick) as string"></span>
-                  <span v-else>{{ props.legendFormatter(counterTick) }}</span>
+                <template v-if="legendFormatter">
+                  <span v-if="isHTML" v-html="legendFormatter(counterTick) as string"></span>
+                  <span v-else>{{ legendFormatter(counterTick) }}</span>
                 </template>
                 <slot v-else :counterTick="counterTick">
                   <span>{{ counterTick.currentFormattedValue }}</span>
@@ -62,7 +62,8 @@
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import type { PreviousCircle } from "./internal";
 import { getNumberIfValid, isValidNumber, defaultCounterTick } from "../utils";
-import propsDeclaration from "./interface";
+import type { VeProgressProps } from "../types";
+import { propDefaults } from "./props";
 import CircleContainer from "./Circle/CircleContainer.vue";
 import Counter from "./Counter.vue";
 import { isSamePreviousCircles, stableComputed } from "./stableComputed";
@@ -73,10 +74,7 @@ defineOptions({ name: "VueEllipseProgress" });
 
 // The template forwards the `circle-progress` slot only when the application passed it (ADR 0014, rule 7).
 
-// The compiler does not know the names of imported declarations: the template reads every prop as `props.name`,
-// a bare name would be read through the instance proxy
-// oxlint-disable-next-line vue/valid-define-props -- the rule takes the imported declarations for a local variable
-const props = defineProps(propsDeclaration);
+const props = withDefaults(defineProps<VeProgressProps>(), propDefaults);
 
 const isMultiple = computed(() => props.data.length > 1);
 const circleCount = computed(() => (isMultiple.value ? props.data.length : 1));

@@ -18,7 +18,8 @@ import {
   radius as calcRadius,
 } from "./radiusCalculation";
 import { isSamePreviousCircles, shallowEqual, stableComputed } from "../stableComputed";
-import type { CircleProps, RootProps } from "./useCircleProps";
+import type { RootProps } from "../props";
+import type { CircleProps } from "./useCircleProps";
 
 /** The props of `CircleContainer`. `previousCircles` may list every circle, only those before `index` are used. */
 export interface ContainerProps {

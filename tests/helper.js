@@ -1,30 +1,15 @@
 // @ts-check
 // Type-checked by `pnpm typecheck`. The unit tests that use it are JavaScript, so the types here stay loose (ADR 0012).
 import { mount } from "@vue/test-utils";
-import interfaceProps from "@/components/interface";
 import { parseOptions } from "@/components/optionsParser";
+import { propDefaults } from "@/components/props";
 import CircleContainer from "@/components/Circle/CircleContainer.vue";
 
 // the defaults of the props of the component
-const defaultRootProps = Object.fromEntries(
-  Object.entries(/** @type {Record<string, any>} */ (interfaceProps)).map(([name, prop]) => [
-    name,
-    typeof prop.default === "function" ? prop.default() : prop.default,
-  ]),
-);
+const defaultRootProps = { ...propDefaults, data: propDefaults.data(), loader: propDefaults.loader() };
 
 /** @type {Record<string, any>} */
-const defaultProps = {
-  progress: 50,
-  index: 0,
-  id: 0,
-};
-for (const prop in interfaceProps) {
-  defaultProps[prop] = /** @type {Record<string, any>} */ (interfaceProps)[prop].default;
-}
-defaultProps.progress = 50;
-defaultProps.index = 0;
-defaultProps.id = 0;
+const defaultProps = { ...propDefaults, progress: 50, index: 0, id: 0 };
 defaultProps.globalThickness = defaultProps.thickness;
 defaultProps.globalDot = defaultProps.dot;
 defaultProps.globalGap = defaultProps.gap;

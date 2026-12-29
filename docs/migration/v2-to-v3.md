@@ -131,6 +131,26 @@ that renders nothing shows the default circle:
 
 v2 threw on `:data="[entry, null]"`. v3 renders a circle with the props of the component for that entry.
 
+### No development warnings for wrong prop values
+
+Approved by the owner and recorded in [ADR 0017](../adr/0017-typed-root-props.md).
+
+v2 declared its props with runtime types and validators. In development, Vue logged a warning for a value of the
+wrong type (`size="200"`) or the wrong format (`progress` outside -100 to 100, an unknown `line` or `animation`
+keyword, a malformed `dash`, `dot`, colour or `loader`). v3 declares the props with TypeScript types only, and these
+warnings are gone. The boolean props and `legend-formatter` still warn about a wrong type.
+
+Nothing changes in what is rendered: the warnings never stopped a value from being used, and they never ran in
+production.
+
+**Who is affected:** projects that relied on the console warnings to find wrong values.
+
+**What to do:** in a TypeScript project the shipped types report most of these as errors in templates and in `h()`
+(see "New: type declarations" below). In a JavaScript project, the editor still shows the types of the props.
+
+`VeProgress.props` still lists every prop with its default, so a wrapper component can keep using it. The entries
+have no `validator` any more, and a `type` only for the boolean props and `legend-formatter`.
+
 ## New: type declarations
 
 v3 ships its own TypeScript declarations (`dist/veprogress.d.ts`), v2 had none. Nothing changes at runtime and
