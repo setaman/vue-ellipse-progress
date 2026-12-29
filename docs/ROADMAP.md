@@ -272,9 +272,14 @@ the three new spec files also pass with `vue` 3.2.0 and 3.3.13. Left for 4.4: th
 `data: undefined` and the parsed `emptyThickness` for several circles, which `circleProps` does not have.
 
 4.3 is done: the root and `CircleContainer` are `<script setup lang="ts">` and use the composables; the other
-components get the v2 options object from a temporary bridge in the container. `pnpm test` runs 586 cases and 1 todo
-(5 new contract cases, `useCircle()` returns 5 more values) and `pnpm test:dist` two more (no `_ctx` read, what a
-template ref reaches). Checked by hand and not kept in the repository: the 117 DOM snapshot cases of v2 pass
+components get the v2 options object from a temporary bridge in the container. `pnpm test` runs 585 cases and 1 todo
+(5 new contract cases, `useCircle()` returns 5 more values). The `_ctx` guard that ADR 0013 names for
+`tests/dist` is not added, on the owner's review of the pull request (no tests of what the Vue compiler emits): the
+built root and container were checked once by hand to read nothing but `$slots` through `_ctx`, and the typed root
+props remove the cause. Also on that review, the internal components get no `defineOptions({ name })`:
+`<script setup>` takes the name from the file name, and only the devtools of Vue before 3.2.34 show such a component
+without it. The root keeps its `name`, which is on the exported component. Checked by hand and not kept in the
+repository: the 117 DOM snapshot cases of v2 pass
 unchanged, and for 89 sets of props the built files before and after render the same DOM and server HTML and hand
 out the same `circle-progress` scope, key order included, also after changes to mounted components (props, entries of
 `data` changed in place, `data` replaced). The built file mounts and updates on `vue` 3.2.0, 3.3.13, 3.4.38 and
@@ -405,4 +410,6 @@ typed props (ADR 0012).
   position from the list and ignores such a key (it is not a prop). With several circles v2 took the thickness of
   the empty line from `entry.thickness` read directly, so a `thickness` that an entry inherits (a getter of a class,
   a prototype) or that is not enumerable applied to the empty line and not to the progress line. Since `useCircle()`
-  both lines use the merged props, which hold only the entry's own enumerable keys.
+  both lines use the merged props, which hold only the entry's own enumerable keys. An entry that sets `gap` to
+  `undefined` used the gap of the component in v2 as well, but showed `undefined` in `previousCircles` of the
+  `circle-progress` scope; the scope now shows the gap that is used.

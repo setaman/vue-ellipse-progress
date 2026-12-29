@@ -60,7 +60,6 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import type { VeProgressData, VeProgressDot } from "@/types";
 import type { PreviousCircle } from "./internal";
 import { getNumberIfValid, isValidNumber, defaultCounterTick } from "../utils";
 import propsDeclaration from "./interface";
@@ -68,9 +67,9 @@ import CircleContainer from "./Circle/CircleContainer.vue";
 import Counter from "./Counter.vue";
 import { isSamePreviousCircles } from "./Circle/useCircle";
 import { stableComputed } from "./Circle/stableComputed";
-import type { RootProps } from "./Circle/useCircleProps";
 import { animationParser, calcThickness, dotParser } from "./optionsParser";
 
+// the name of the exported component, as in v2. `<script setup>` alone gives it only to the devtools of Vue 3.2.34+
 defineOptions({ name: "VueEllipseProgress" });
 
 // The template forwards the `circle-progress` slot only when the application passed it (ADR 0014, rule 7).
@@ -83,22 +82,14 @@ const props = defineProps(propsDeclaration);
 const isMultiple = computed(() => props.data.length > 1);
 const circleCount = computed(() => (isMultiple.value ? props.data.length : 1));
 
-// What a circle must know about the circles before it. Reads only `gap`, `thickness`, `dot` and `size`.
+// Gap, thickness and dot of every circle: a circle finds its radius from those of the circles before it.
 const previousCircles = stableComputed((): PreviousCircle[] => {
   if (!isMultiple.value) return [];
   return props.data.map((entry) => {
-    // the entry's own enumerable key wins, also with `undefined`, as in the merge of `useCircleProps()`. The key is
-    // read before that check, because Vue does not track the check
-    const read = <Key extends keyof VeProgressData>(key: Key): RootProps[Key] => {
-      const value = entry?.[key] as RootProps[Key];
-      return entry && Object.prototype.propertyIsEnumerable.call(entry, key) ? value : props[key];
-    };
-    const size = read("size") as number;
-    return {
-      gap: read("gap"),
-      thickness: calcThickness(read("thickness") as number | string, size),
-      dot: dotParser(read("dot") as VeProgressDot, size),
-    };
+    // what the entry does not set comes from the props of the component
+    const { gap = props.gap, thickness = props.thickness, dot = props.dot, size = props.size } = entry ?? {};
+    // phase 4: `size` can be `null`, which the parsers treat as `0`. Accept it in their types
+    return { gap, thickness: calcThickness(thickness, size as number), dot: dotParser(dot, size as number) };
   });
 }, isSamePreviousCircles);
 

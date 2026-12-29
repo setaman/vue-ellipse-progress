@@ -1,15 +1,8 @@
 import { describe, it, expect } from "vite-plus/test";
-import CircleContainer from "@/components/Circle/CircleContainer.vue";
 import Circle from "@/components/Circle/Circle.vue";
 import CircleDot from "@/components/Circle/CircleDot.vue";
 import { dotParser } from "@/components/optionsParser";
-import { containerProps, factory, parseRawOptions, wait } from "@/../tests/helper";
-
-// `CircleContainer` takes the raw props, the circle components still take parsed options
-const localFactory = (props = {}, container = CircleContainer) =>
-  container === CircleContainer
-    ? factory({ container, props: containerProps(props), isCircleFactory: false })
-    : factory({ container, props: parseRawOptions(props) });
+import { mountCircle, wait } from "@/../tests/helper";
 
 describe("#dot", () => {
   const progress = 50;
@@ -18,11 +11,11 @@ describe("#dot", () => {
   const globalDot = "5%";
 
   it("does not renders dot component with 0 size", () => {
-    expect(localFactory().findComponent(CircleDot).exists()).to.be.false;
+    expect(mountCircle().findComponent(CircleDot).exists()).to.be.false;
   });
 
   it(`calculates and applies correct rotation of the dot container depending on progress`, async () => {
-    const wrapper = localFactory({ progress, dot: 5, animation: "default 0 0" });
+    const wrapper = mountCircle({ progress, dot: 5, animation: "default 0 0" });
     const circleDotWrapper = wrapper.findComponent(CircleDot);
     const rotationStart = wrapper.props("rootProps").angle + 90;
     const rotation = rotationStart + (progress * 360) / 100;
@@ -31,7 +24,7 @@ describe("#dot", () => {
   });
 
   it(`applies correct initial rotation of the dot container`, async () => {
-    const wrapper = localFactory({ progress, dot: 5, animation: "default 0 1000" });
+    const wrapper = mountCircle({ progress, dot: 5, animation: "default 0 1000" });
     const circleDotWrapper = wrapper.findComponent(CircleDot);
     const angle = wrapper.props("rootProps").angle;
     const rotationStart = angle + 90;
@@ -43,7 +36,7 @@ describe("#dot", () => {
   });
 
   it(`applies custom style to dot`, async () => {
-    const wrapper = localFactory(
+    const wrapper = mountCircle(
       {
         progress,
         dot: { size: 10, background: "red", border: "2px solid green" },
@@ -56,7 +49,7 @@ describe("#dot", () => {
   });
 
   it(`do not apply custom height to dot`, async () => {
-    const wrapper = localFactory(
+    const wrapper = mountCircle(
       { progress, dot: { size: 10, height: "20px" }, animation: "default 0 1000" },
       CircleDot,
     ).find("span.ep-circle--progress__dot");
@@ -77,7 +70,7 @@ describe("#dot", () => {
 
   for (let i = 0; i < data.length; i++) {
     const circleData = data[i];
-    const wrapper = localFactory({ ...circleData, size, dot: circleData.dot });
+    const wrapper = mountCircle({ ...circleData, size, dot: circleData.dot });
     const circleDotSpanWrapper = wrapper.find("span.ep-circle--progress__dot");
     const circleDotWrapper = wrapper.findComponent(CircleDot);
     const circleWrapper = wrapper.findComponent(Circle);

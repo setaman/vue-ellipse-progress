@@ -53,8 +53,6 @@ import { useCircle } from "./useCircle";
 import { useCircleProps } from "./useCircleProps";
 import type { RootProps } from "./useCircleProps";
 
-defineOptions({ name: "CircleContainer" });
-
 const props = defineProps<{ rootProps: RootProps; index: number; previousCircles: PreviousCircle[] }>();
 
 // The template forwards the `circle-progress` slot only when it was passed (ADR 0014, rule 7).

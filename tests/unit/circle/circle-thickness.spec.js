@@ -1,21 +1,17 @@
 import { describe, it, expect } from "vite-plus/test";
-import CircleContainer from "@/components/Circle/CircleContainer.vue";
-import { containerProps, factory } from "@/../tests/helper";
+import { mountCircle } from "@/../tests/helper";
 import { calcThickness } from "@/components/optionsParser";
-
-const localFactory = (props) =>
-  factory({ container: CircleContainer, props: containerProps(props), isCircleFactory: false });
 
 const thicknessTests = (thicknessProp, selector, half) => {
   it("applies default 5% thickness", () => {
     const expectedThickness = calcThickness("5%", 200);
-    const thickness = localFactory({ half }).find(selector).element.getAttribute("stroke-width");
+    const thickness = mountCircle({ half }).find(selector).element.getAttribute("stroke-width");
     expect(`${expectedThickness}`).to.equal(`${thickness}`);
   });
   it("renders the circle line stroke thickness correctly", () => {
     const thickness = 4;
 
-    const wrapper = localFactory({ [thicknessProp]: thickness, half });
+    const wrapper = mountCircle({ [thicknessProp]: thickness, half });
     const circleProgressWrapper = wrapper.find(selector);
 
     expect(circleProgressWrapper.element.getAttribute("stroke-width")).to.equal(`${thickness}`);
@@ -23,7 +19,7 @@ const thicknessTests = (thicknessProp, selector, half) => {
   it("renders and calculates circle line stroke relative thickness correctly", () => {
     const thickness = "8%";
 
-    const circleProgressWrapper = localFactory({ [thicknessProp]: thickness, half }).find(selector);
+    const circleProgressWrapper = mountCircle({ [thicknessProp]: thickness, half }).find(selector);
     expect(circleProgressWrapper.element.getAttribute("stroke-width")).to.equal(`${calcThickness(thickness, 200)}`);
   });
 };

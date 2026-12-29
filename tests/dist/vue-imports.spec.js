@@ -46,16 +46,4 @@ describe("built file and Vue 3.2.0", () => {
   it("contains no ref_key", () => {
     expect(code).not.toContain("ref_key");
   });
-
-  // In `<script setup>` components (they have a `__name`) the template reads its bindings directly. A read through
-  // `_ctx` would go through the instance proxy, which a global mixin of an application can shadow (ADR 0013).
-  it("reads nothing but the slots through _ctx in the script setup components", () => {
-    const components = [...code.matchAll(/__name: "(\w+)",[\s\S]*?(?=^\/\/ src\/|^\/\*\* |^export )/gm)];
-    expect(components.map(([, name]) => name)).toEqual(
-      expect.arrayContaining(["VueEllipseProgress", "CircleContainer"]),
-    );
-    for (const [component] of components) {
-      expect(component.match(/\b_ctx\b(?!\.\$slots\b)(\.[\w$]+|\[)/g)).toBeNull();
-    }
-  });
 });

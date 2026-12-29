@@ -1,15 +1,9 @@
 import { describe, it, expect } from "vite-plus/test";
-import CircleContainer from "@/components/Circle/CircleContainer.vue";
 import Circle from "@/components/Circle/Circle.vue";
 import HalfCircle from "@/components/Circle/HalfCircle.vue";
-import { containerProps, factory } from "@/../tests/helper";
+import { mountCircle } from "@/../tests/helper";
 
-const localFactory = (props) =>
-  factory({
-    container: CircleContainer,
-    props: containerProps({ colorFill: "black", emptyColorFill: "black", ...props }),
-    isCircleFactory: false,
-  });
+const localFactory = (props) => mountCircle({ colorFill: "black", emptyColorFill: "black", ...props });
 
 const linePositionTests = (linePositionProp, selector, half = false, empty = false) => {
   describe("linePosition.mode", () => {

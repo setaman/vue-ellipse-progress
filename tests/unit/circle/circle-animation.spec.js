@@ -3,18 +3,11 @@ import Circle from "@/components/Circle/Circle.vue";
 import HalfCircle from "@/components/Circle/HalfCircle.vue";
 import CircleContainer from "@/components/Circle/CircleContainer.vue";
 import CircleDot from "@/components/Circle/CircleDot.vue";
-import { containerProps, factory, parseRawOptions, setCircleProps, wait } from "@/../tests/helper";
+import { mountCircle, setCircleProps, wait } from "@/../tests/helper";
 import { animationParser } from "@/components/optionsParser";
 
-// `CircleContainer` takes the raw props, the circle components still take parsed options
-const localFactory = (props = {}, container = Circle) => {
-  return container === CircleContainer
-    ? factory({ container, props: containerProps(props), isCircleFactory: false })
-    : factory({ container, props: parseRawOptions(props) });
-};
-
 const animationTypeTests = (container, circleClass, prefix = "circle |") => {
-  const wrapper = localFactory({}, container);
+  const wrapper = mountCircle({}, container);
   const circleProgressWrapper = wrapper.find(circleClass);
   it(`${prefix} does not apply any animation type before delay`, () => {
     expect(circleProgressWrapper.classes())
@@ -51,19 +44,19 @@ const animationTypeTests = (container, circleClass, prefix = "circle |") => {
 };
 const animationDurationTests = (container, circleClass, prefix = "circle | ") => {
   it(`${prefix} applies default @1000 duration value as transition and animation duration`, () => {
-    const circleProgressWrapper = localFactory({}, container).find(circleClass);
+    const circleProgressWrapper = mountCircle({}, container).find(circleClass);
 
     expect(circleProgressWrapper.element.style.transition).to.include("1000ms");
     expect(circleProgressWrapper.element.style.animationDuration).to.equal("1000ms");
   });
   it(`${prefix} applies provided duration value as transition and animation duration`, () => {
-    const circleProgressWrapper = localFactory({ animation: "rs 500" }, container).find(circleClass);
+    const circleProgressWrapper = mountCircle({ animation: "rs 500" }, container).find(circleClass);
 
     expect(circleProgressWrapper.element.style.transition).to.include("500ms");
     expect(circleProgressWrapper.element.style.animationDuration).to.equal("500ms");
   });
   it(`${prefix} applies @0 duration value as transition and animation duration`, () => {
-    const circleProgressWrapper = localFactory({ animation: "rs 0" }, container).find(circleClass);
+    const circleProgressWrapper = mountCircle({ animation: "rs 0" }, container).find(circleClass);
 
     expect(circleProgressWrapper.element.style.transition).to.include("0ms");
     expect(circleProgressWrapper.element.style.animationDuration).to.equal("0ms");
@@ -71,7 +64,7 @@ const animationDurationTests = (container, circleClass, prefix = "circle | ") =>
 };
 const animationDelayTests = (container, circleClass, prefix = "circle | ") => {
   it(`${prefix} awaits default @400ms on initialization`, async () => {
-    const wrapper = localFactory({}, container);
+    const wrapper = mountCircle({}, container);
     await wait(350);
     expect(wrapper.vm.isInitialized).to.be.false;
   });
@@ -88,7 +81,7 @@ const animationDelayTests = (container, circleClass, prefix = "circle | ") => {
   const expectedOffset = circumference - (progress / 100) * circumference;
 
   it(`${prefix} don not applies progress before delay`, () => {
-    const wrapper = localFactory(
+    const wrapper = mountCircle(
       { progress, size, thickness, emptyThickness: thickness, animation: "rs 500 100" },
       container,
     );
@@ -97,7 +90,7 @@ const animationDelayTests = (container, circleClass, prefix = "circle | ") => {
     expect(circleProgressWrapper.element.style.strokeDashoffset).to.equal(`${circumference}`);
   });
   it(`${prefix} applies the progress after delay`, async () => {
-    const wrapper = localFactory(
+    const wrapper = mountCircle(
       { progress, size, thickness, emptyThickness: thickness, animation: "rs 500 100" },
       container,
     );
@@ -109,7 +102,7 @@ const animationDelayTests = (container, circleClass, prefix = "circle | ") => {
 };
 
 describe("#animation", () => {
-  const circleContainerWrapper = localFactory({ progress: 50, dot: 5, animation: "rs 500 5" }, CircleContainer);
+  const circleContainerWrapper = mountCircle({ progress: 50, dot: 5, animation: "rs 500 5" }, CircleContainer);
   const circleDotWrapper = circleContainerWrapper.findComponent(CircleDot);
 
   describe("#animation.type", () => {
@@ -123,7 +116,7 @@ describe("#animation", () => {
     it("circle dot | adds additional 10% animation duration for @bounce type", () => {
       const expectedDuration = 500 + 500 * (10 / 100);
       expect(
-        localFactory({ progress: 50, dot: 5, animation: "bounce 500 0" }, CircleContainer).findComponent(CircleDot)
+        mountCircle({ progress: 50, dot: 5, animation: "bounce 500 0" }, CircleContainer).findComponent(CircleDot)
           .element.style.animationDuration,
       ).to.equal(`${expectedDuration}ms`);
     });
@@ -143,7 +136,7 @@ describe("#animation", () => {
     animationDelayTests(HalfCircle, "path.ep-half-circle--progress", "half circle |");
 
     const progress = 50;
-    const wrapper = localFactory({ dot: 5, animation: "rs 500 50" }, CircleContainer);
+    const wrapper = mountCircle({ dot: 5, animation: "rs 500 50" }, CircleContainer);
     const cdWrapper = wrapper.findComponent(CircleDot);
     const startRotation = wrapper.props("rootProps").angle + 90;
 
@@ -160,7 +153,7 @@ describe("#animation", () => {
     });
     it(`circle dot | do not applies rotation before delay`, () => {
       expect(
-        localFactory({ dot: 5, animation: "rs 500 200" }, CircleContainer).findComponent(CircleDot).element.style
+        mountCircle({ dot: 5, animation: "rs 500 200" }, CircleContainer).findComponent(CircleDot).element.style
           .transform,
       ).to.equal(`rotate(${startRotation}deg)`);
     });

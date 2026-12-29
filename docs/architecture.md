@@ -227,8 +227,7 @@ Vite+ (`vp`) is the entry point, configured in `vite.config.ts` ([ADR 0002](adr/
   (and match the components' scope ids), server rendering without a DOM, resolution through the `exports` map in
   Node, closed deep imports, the package metadata and the declaration file (its imports from `vue`, its export names).
   `vue-imports.spec.js` checks that the built file imports only what `vue` 3.2.0 exports (the list is a fixture) and
-  `source-parity.spec.js` that it renders the same HTML as the sources. They also pin that the built root reads no
-  prop through `_ctx` and that a template ref to it reaches the props and no internals.
+  `source-parity.spec.js` that it renders the same HTML as the sources.
   `pnpm publint` lints the package.
 - Type tests of the built declaration: `pnpm test:types` (after `pnpm build`) runs `tsc` on `tests/dist-types`,
   which imports the package by its name and has only `dist/veprogress.d.ts` in the program: exports, props, slots,

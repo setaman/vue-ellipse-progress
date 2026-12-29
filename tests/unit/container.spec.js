@@ -234,20 +234,6 @@ describe("[ EllipseProgressContainer.vue ]", () => {
         }
       }
     });
-    it("takes only the enumerable keys of an entry, also for the circles after it", () => {
-      const hidden = Object.defineProperty({ progress: 10 }, "dot", { value: 40 });
-      const circles = (entries) =>
-        mount(VueEllipseProgress, { props: { size: 200, thickness: 10, dot: 0, data: entries } }).findAllComponents(
-          CircleContainer,
-        );
-      const radiusOfSecond = (entries) => circles(entries)[1].find(".ep-circle--progress").attributes("r");
-
-      expect(circles([hidden, { progress: 20 }])[0].vm.circleProps.dot).to.equal(0);
-      expect(radiusOfSecond([hidden, { progress: 20 }])).to.equal(radiusOfSecond([{ progress: 10 }, { progress: 20 }]));
-      expect(radiusOfSecond([{ progress: 10, dot: 40 }, { progress: 20 }])).not.to.equal(
-        radiusOfSecond([{ progress: 10 }, { progress: 20 }]),
-      );
-    });
   });
   describe("#legendFormatter", () => {
     it("calls the #legendFormatter method with counter tick object data as argument ", () => {

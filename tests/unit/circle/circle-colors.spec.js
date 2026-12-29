@@ -1,19 +1,8 @@
 import { describe, it, expect } from "vite-plus/test";
-import CircleContainer from "@/components/Circle/CircleContainer.vue";
 import Gradient from "@/components/Gradient.vue";
-import { containerProps, factory } from "@/../tests/helper";
+import { mountCircle } from "@/../tests/helper";
 
-const localFactory = (props) =>
-  factory({
-    container: CircleContainer,
-    props: containerProps({
-      ...props,
-      loader: {
-        color: "red",
-      },
-    }),
-    isCircleFactory: false,
-  });
+const localFactory = (props) => mountCircle({ ...props, loader: { color: "red" } });
 
 const gradientColor = {
   radial: false,
