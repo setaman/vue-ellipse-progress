@@ -263,9 +263,9 @@ and for `animation`, `line`, `angle`, `reverse`, `dash`, `loader`, `half` and `s
 the gradient ids of two components on one page are different.
 
 4.2 is done: `useCircleProps()`, `useCircle()` and `stableComputed()` are in the sources, no component uses them and
-the built file is byte-identical to the one before. 89 new cases (9 for the merge, 21 for values, 59 for the
-dependency contract), `pnpm test` runs 579 cases and 1 todo. Checked by hand and not kept in the repository: for 84
-sets of props the values equal the internals of the mounted v2 components (5928 comparisons, no difference), and
+the built file is byte-identical to the one before. 90 new cases (9 for the merge, 22 for values, 59 for the
+dependency contract), `pnpm test` runs 580 cases and 1 todo. Checked by hand and not kept in the repository: for 85
+sets of props the values equal the internals of the mounted v2 components (6112 comparisons, no difference), and
 the three new spec files also pass with `vue` 3.2.0 and 3.3.13. Left for 4.4: the `circle-progress` slot scope needs
 `circleProps`, `index` and `uid` next to the values of `circle`, plus `previousCircles`, `globalThickness`,
 `globalDot` and `globalGap`, which `useCircle()` computes and does not return. v2's scope has `multiple: true`,
@@ -378,8 +378,10 @@ typed props (ADR 0012).
   unit tests are modernised (ADR 0008).
 - PR 4.2: in v2 a `data` entry with the keys `opacity` or `duration`, which are not props, sets them for the loader
   of its circle when `loader` has none, because the loader gets the circle's options with the loader options on
-  top. `useCircle()` reads them from `loader` only, so this would stop with PR 4.4. ADR 0016, point 5, names this
-  for keys of `loader`, not for keys of an entry. PR 4.4 reproduces it or asks for approval.
+  top. `useCircle()` keeps that for these two keys. Whether it stays is a question for the release (it was never
+  documented). Other keys of `loader` that are not loader options no longer reach the loader (ADR 0016, point 5).
+  In v2 a `data` entry with `thickness: undefined` throws in `calcThickness` and the circle does not render;
+  `useCircle()` throws the same way. Not fixed here, to decide with the fixes of PR 4.6.
 - The README build badge pointed to a workflow file that does not exist (`build.yml`). Fixed in PR 2.3, it points
   to `build-test.yml` now.
 - `.github/workflows/stale.yml` uses `actions/stale@v3`, a version from 2020 that runs on a retired Node runtime.

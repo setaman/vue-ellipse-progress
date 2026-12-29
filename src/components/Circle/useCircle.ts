@@ -233,14 +233,20 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   const loaderColor = computed(() =>
     isLoaderColorGradient.value ? `url(#ep-loader-gradient-${uid})` : (loaderColorOption.value as string),
   );
+  // v2 hands the loader the circle's options with the loader options on top. So where `loader` has no such key,
+  // the `opacity` or `duration` of a `data` entry applies, although neither is a prop
+  const loaderOption = (key: "opacity" | "duration") =>
+    (key in circleProps.loader ? circleProps.loader[key] : (circleProps as Record<string, unknown>)[key]) as
+      | number
+      | undefined;
   // phase 4: `opacity` and `duration` may be strings and are passed on as they are, parse them to numbers
   const loaderOpacity = computed(() => {
-    const value = circleProps.loader.opacity as number | undefined;
+    const value = loaderOption("opacity");
     // phase 4: `0` counts as not set (ADR 0016, point 3)
     return value && value >= 0 ? value : 0.55;
   });
   const loaderDuration = computed(() => {
-    const value = circleProps.loader.duration as number | undefined;
+    const value = loaderOption("duration");
     return value && value >= 0 ? value : 1000;
   });
   const loaderAnimationDuration = computed(() =>

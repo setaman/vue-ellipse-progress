@@ -86,9 +86,10 @@ const contract = {
   loaderPath: loaderRadius,
   isLoaderColorGradient: ["loader", "color"],
   loaderColor: ["loader", "color"],
-  loaderOpacity: ["loader"],
-  loaderDuration: ["loader"],
-  loaderAnimationDuration: ["loader", "half"],
+  // `opacity` and `duration` are no props: keys of a `data` entry that v2 passes on to the loader
+  loaderOpacity: ["loader", "opacity"],
+  loaderDuration: ["loader", "duration"],
+  loaderAnimationDuration: ["loader", "duration", "half"],
 };
 
 const defaults = Object.fromEntries(

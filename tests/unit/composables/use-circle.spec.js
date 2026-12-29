@@ -190,6 +190,21 @@ describe("useCircle", () => {
     expect(values(zero, ["loaderOpacity", "loaderDuration"])).toEqual({ loaderOpacity: 0.55, loaderDuration: 1000 });
     expect(zero.loader.value.thickness).toBe(10);
   });
+
+  it("passes the opacity and duration of a data entry on to the loader, as v2 does", () => {
+    const circles = setupCircles(
+      root({
+        data: [
+          { opacity: 0.2, duration: 250 },
+          { opacity: 0.2, duration: 250, loader: { opacity: 0.7, duration: undefined } },
+        ],
+      }),
+    );
+    expect(circles.map((circle) => values(circle, ["loaderOpacity", "loaderDuration"]))).toEqual([
+      { loaderOpacity: 0.2, loaderDuration: 250 },
+      { loaderOpacity: 0.7, loaderDuration: 1000 },
+    ]);
+  });
 });
 
 describe("stableComputed", () => {

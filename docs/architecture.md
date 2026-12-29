@@ -155,8 +155,13 @@ differs from its own.
 | `loaderRadius`, `loaderPath`                                     | what `radius` reads, `loader`, `color`, `line`                                                                                                     |
 | `loaderPosition`, `loaderCircumference`                          | what `radius` reads, `loader`, `color`, `line`, `half`                                                                                             |
 | `isLoaderColorGradient`, `loaderColor`                           | `loader`, `color`                                                                                                                                  |
-| `loaderOpacity`, `loaderDuration`                                | `loader`                                                                                                                                           |
-| `loaderAnimationDuration`                                        | `loader`, `half`                                                                                                                                   |
+| `loaderOpacity`                                                  | `loader`, `opacity`                                                                                                                                |
+| `loaderDuration`                                                 | `loader`, `duration`                                                                                                                               |
+| `loaderAnimationDuration`                                        | `loader`, `duration`, `half`                                                                                                                       |
+
+`opacity` and `duration` in the last rows are not props. v2 hands the loader the options of its circle with the
+loader options on top, so these two keys of a `data` entry reach the loader when `loader` has none. `useCircle()`
+keeps that.
 
 ## Public surface in the DOM and slots
 
