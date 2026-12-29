@@ -141,7 +141,8 @@ keyword, a malformed `dash`, `dot`, colour or `loader`). v3 declares the props w
 warnings are gone. The boolean props and `legend-formatter` still warn about a wrong type.
 
 Nothing changes in what is rendered: the warnings never stopped a value from being used, and they never ran in
-production.
+production. One exception: `null` for `color` or `lineMode` inside `loader` made the validator throw in development,
+so nothing rendered there. It renders now as in production, with the value of the circle.
 
 **Who is affected:** projects that relied on the console warnings to find wrong values.
 

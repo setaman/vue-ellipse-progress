@@ -73,8 +73,9 @@ Measured on 2026-12-29 with Vue 3.5.48, `vite-plus` 1.11.1 and TypeScript 7.1.2:
 
 ## Consequences
 
-For users, all of it in development only. Nothing changes in what is rendered for any value: validators and
-type checks only ever logged, and Vue does not run them in production.
+For users, all of it in development only. Nothing changes in what is rendered: validators and type checks
+only logged, and Vue does not run them in production. The one exception is a value on which a validator
+itself threw, see below.
 
 - The warnings of the 19 validators are gone (`progress` outside -100 to 100, an unknown keyword in `line`,
   `lineMode`, `linePosition`, `emptyLinePosition` or `animation`, a negative `size`, `gap` or thickness, a
@@ -85,8 +86,8 @@ type checks only ever logged, and Vue does not run them in production.
   get no hint any more. The types are looser than the validators in places: a value such as
   `animation="rs abc"` passes the type and now passes without a warning (ADR 0010 said the validator would
   still warn).
-- A `loader` object with a key that is not a prop made its validator throw in development. It renders now, as
-  it always did in production.
+- Two validators threw on `null` inside `loader` (`{ color: null }`, `{ lineMode: null }`), so in development
+  the component did not render. It renders now, with the value of the circle, as it always did in production.
 - `VeProgress.props` keeps every prop name and default, so `props: VeProgress.props` in a wrapper component
   still works. The entries no longer have `type` (except the boolean props and `legendFormatter`) or
   `validator`.
