@@ -33,6 +33,11 @@ const loaderCircumference = [...loaderRadius, "half"];
 const data = ["progress", "noData"];
 
 const contract = {
+  multiple: ["root.data"],
+  previousCircles: ["index", "previousCircles"],
+  globalThickness: ["root.thickness", "size"],
+  globalGap: ["root.gap"],
+  globalDot: ["root.dot", "size"],
   size: ["size"],
   line: ["line"],
   half: ["half"],

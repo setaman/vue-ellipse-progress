@@ -17,7 +17,7 @@ import {
   fillRadius as calcFillRadius,
   radius as calcRadius,
 } from "./radiusCalculation";
-import { shallowEqual, stableComputed } from "./stableComputed";
+import { isSamePreviousCircles, shallowEqual, stableComputed } from "../stableComputed";
 import type { CircleProps, RootProps } from "./useCircleProps";
 
 /** The props of `CircleContainer`. `previousCircles` may list every circle, only those before `index` are used. */
@@ -37,15 +37,6 @@ const calculateProgressOffset = (progress: number, pathLength: number): number =
   if (Math.abs(pathLength - offset) < 1) return pathLength - 0.5;
   return offset;
 };
-
-const isSamePreviousCircles = (a: readonly PreviousCircle[], b: readonly PreviousCircle[]): boolean =>
-  a.length === b.length &&
-  a.every(
-    (circle, i) =>
-      Object.is(circle.gap, b[i].gap) &&
-      Object.is(circle.thickness, b[i].thickness) &&
-      shallowEqual(circle.dot, b[i].dot),
-  );
 
 // the parser returns a new `lineMode` object on every call
 const isSameLoader = (a: ParsedLoader, b: ParsedLoader): boolean =>
@@ -257,6 +248,12 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   );
 
   return {
+    // several circles
+    multiple,
+    previousCircles,
+    globalThickness,
+    globalGap,
+    globalDot,
     // passed through to the templates
     size,
     line,

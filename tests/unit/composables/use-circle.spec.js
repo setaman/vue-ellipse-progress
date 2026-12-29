@@ -4,7 +4,7 @@ import { effectScope, ref, shallowReactive } from "vue";
 import props from "@/components/interface";
 import { useCircle } from "@/components/Circle/useCircle";
 import { useCircleProps } from "@/components/Circle/useCircleProps";
-import { stableComputed } from "@/components/Circle/stableComputed";
+import { stableComputed } from "@/components/stableComputed";
 
 const defaults = Object.fromEntries(
   Object.entries(props).map(([name, prop]) => [

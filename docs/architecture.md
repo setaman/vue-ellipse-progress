@@ -1,8 +1,8 @@
 # Architecture
 
-How the library works on `dev` today: the path from props to SVG. The structure is that of v2.2.0 (Vue 3
-Options API); the conversion to TypeScript is under way (see **Types** below). It is updated with every structural
-change.
+How the library works on `dev` today: the path from props to SVG. The structure is between that of v2.2.0 (Vue 3
+Options API) and that of the redesign: the root and `CircleContainer` are converted, the other components are not
+yet. It is updated with every structural change.
 
 ## Entry point
 
@@ -22,8 +22,8 @@ type of the `.vue` file, and the entry declares it in `GlobalComponents` of `vue
 ## Component tree
 
 ```
-VueEllipseProgress.vue            root: wrapper, legend, option normalisation
-├── CircleContainer.vue           one per circle: SVG, gradient defs, keyframes
+VueEllipseProgress.vue            root: wrapper, legend, the list of previous circles
+├── CircleContainer.vue           one per circle: props and values of the circle, SVG, gradient defs, keyframes
 │   ├── Gradient.vue              linear or radial gradient defs
 │   ├── Circle.vue                full circle (default)
 │   │   ├── CircleLoader.vue      loading indicator
@@ -36,19 +36,21 @@ VueEllipseProgress.vue            root: wrapper, legend, option normalisation
 ```
 
 `Circle`, `HalfCircle`, `CircleLoader`, `HalfCircleLoader` and `CircleDot` share `Circle/circleMixin.ts`. Radius maths lives in
-`Circle/radiusCalculation.ts`. `Circle/useCircleProps.ts`, `Circle/useCircle.ts` and
-`Circle/stableComputed.ts` belong to the redesign and are not used yet (see below). Props are declared in `components/interface.ts`; string-shorthand props are
-parsed in `components/optionsParser.ts`.
+`Circle/radiusCalculation.ts`. The root and `CircleContainer` are `<script setup lang="ts">` and work through the
+composables `Circle/useCircleProps.ts` and `Circle/useCircle.ts` (with `stableComputed.ts`, see below). Props
+are declared in `components/interface.ts`; string-shorthand props are parsed by the functions of
+`components/optionsParser.ts`.
 
 **Types.** `src/types.ts` is the public type contract (`VeProgressProps`, `VeProgressSlots` and the value types,
 [ADR 0010](adr/0010-public-type-contract.md)); the runtime prop declarations in `interface.ts` are typed against
 it. `src/keywords.ts` holds the keyword lists of the string props, used by the types and by the validators.
 `components/internal.ts` has the types of the internal data: the options of one circle before and after parsing.
-All sources are strict TypeScript, converted in place and without restructuring
-([ADR 0012](adr/0012-typescript-sources-in-place.md)): the components are still Options API, a plain
-`export default { ... }` in `<script lang="ts">` that the content mapper wraps in `defineComponent` for the type
-check, and the mixin is a `defineComponent` in a `.ts` file. The places where the v2 structure cannot be typed
-honestly carry a cast with a `// phase 4:` comment.
+All sources are strict TypeScript. The root and `CircleContainer` are `<script setup lang="ts">`
+([ADR 0013](adr/0013-script-setup-and-composables.md)). The other components are still Options API, converted in
+place ([ADR 0012](adr/0012-typescript-sources-in-place.md)): a plain `export default { ... }` in
+`<script lang="ts">` that the content mapper wraps in `defineComponent` for the type check, and the mixin is a
+`defineComponent` in a `.ts` file. The places where the v2 structure cannot be typed honestly carry a cast with a
+`// phase 4:` comment.
 
 ## From props to SVG
 
@@ -56,12 +58,16 @@ honestly carry a cast with a `// phase 4:` comment.
    default, and most have a validator that warns in development (`progress`, `legend`, `fontSize`,
    `fontColor`, `legendClass` and `legendFormatter` have no default; `data`, `fontSize`, `fontColor`,
    `legendClass`, `angle`, `legendFormatter` and the booleans have no validator).
-2. **Circles list.** `circlesData` is `[$props]` for a single circle. When `data` has more than one entry it is
-   one object per entry: the global props, overridden by the entry, with `multiple: true`, `emptyThickness`
-   set to the entry's `thickness` (the global one if the entry has none or it is not numeric) and `data` removed.
-3. **Parsing.** `normalizedCircles` runs `parseOptions` for every circle, in order. It adds `index`,
-   `globalThickness`, `globalDot`, `globalGap` and `previousCircles` (gap, thickness and dot of the circles
-   before it). `parseOptions` turns the shorthand strings into objects:
+2. **Circles list.** The root renders one `CircleContainer` per circle: one, or one per entry when `data` has more
+   than one. It passes its props object (`rootProps`), the `index` and `previousCircles`, and parses no options of
+   a circle. `previousCircles` is a computed list of gap, thickness in pixels and parsed dot of every circle, empty
+   for a single circle. It reads only `gap`, `thickness`, `dot` and `size` of the entries and the root, and stays
+   the same array while its content is the same, so a `progress` change neither recomputes it nor renders a
+   container.
+3. **Circle props and values.** `CircleContainer` calls the two composables (see below).
+   `useCircleProps()` gives the props as they apply to its circle (the root props, with the entry's own keys on
+   top). `useCircle()` parses the shorthand strings and derives the values, each in its own `computed`, with the
+   pure functions of `optionsParser.ts`:
 
    | Prop                                    | Shorthand               | Parsed                                                                                                                                            |
    | --------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -73,12 +79,16 @@ honestly carry a cast with a `// phase 4:` comment.
    | `thickness`, `emptyThickness`, dot size | `"5%"` or `8`           | pixels (percent of `size`)                                                                                                                        |
    | `loader`                                | object                  | colour, line, lineMode and thickness filled from the circle's options                                                                             |
 
-   The whole list is recomputed whenever any prop changes, because `normalizedCircles` reads `$props` as a
-   whole.
+4. **Circle container.** `CircleContainer` renders the `<svg>`, one `<gradient>` per colour that is a gradient
+   object, and picks `Circle` or `HalfCircle`. `CircleDot` renders next to the SVG when `dot.size` is set. The
+   gradient ids use the container's instance uid. The `circle-progress` slot is forwarded (by the root and the
+   container) only when the application passed it.
 
-4. **Circle container.** `CircleContainer` gets one parsed options object. It adds a `uid` (the Vue instance
-   uid), renders the `<svg>`, one `<gradient>` per colour that is a gradient object, and picks `Circle` or
-   `HalfCircle`. `CircleDot` renders next to the SVG when `dot.size` is set.
+   **Temporary bridge (until PR 4.4).** The components below the container are not converted and take one
+   `options` object. The container builds it in one `computed` from `circleProps` (values passed through) and
+   `circle` (parsed values), with the keys, their order and the values of v2; the `circle-progress` slot shows it.
+   It reads every prop of the circle, so any change of the circle still renders the children.
+
 5. **Circle geometry.** `circleMixin` computes the radii (`radiusCalculation.ts` depends on line mode,
    thickness, dot size, gap and `previousCircles`), the stroke dash offset from `progress` and the CSS custom
    properties. The circumference is defined by each component: `2πr` in `Circle` and `CircleLoader`, half of
@@ -93,23 +103,25 @@ honestly carry a cast with a `// phase 4:` comment.
 7. **Legend.** For a single circle only (`data` with more than one entry hides it), `Counter` counts from the previous to the new value with `requestAnimationFrame` and passes a
    `counterTick` to the default slot or to `legendFormatter`. Counting is JavaScript, not CSS.
 
-## The composables of the redesign (not used by any component yet)
+## The composables of the redesign
 
-Phase 4 ([ADR 0014](adr/0014-use-circle-composables.md)) replaces the option objects above by two composables.
-Both are in the sources and tested, but no component calls them, and the built file does not contain them. PR 4.3
-(root and `CircleContainer`) and PR 4.4 (the circle components) switch over.
+Phase 4 ([ADR 0014](adr/0014-use-circle-composables.md)) replaces the option objects of v2 by two composables.
+`CircleContainer` calls both. PR 4.4 switches the circle components from the bridge object to the values of
+`useCircle()`.
 
 - `Circle/useCircleProps.ts`: `useCircleProps(container)` takes `{ rootProps, index }` and returns the props as
   they apply to one circle, a `shallowReactive` object kept equal to `{ ...rootProps, ...entry }` by a synchronous
   watcher. A reader is notified only when its own key changes.
 - `Circle/useCircle.ts`: `useCircle(circleProps, container, uid)` returns the parsed props and the values that a
-  component's template or script reads, each a `computed`. `container` is `{ rootProps, index, previousCircles }`,
+  component's template or script reads, each a `computed`. The values for several circles (`multiple`,
+  `previousCircles` up to this one, `globalThickness`, `globalGap`, `globalDot`) are among them, for the
+  `circle-progress` slot. `container` is `{ rootProps, index, previousCircles }`,
   `uid` makes the gradient ids unique. It has no lifecycle hooks and calculates nothing before a value is read.
   `customProperties` holds the `--ep-*` properties of the progress line. The loader's thickness, line mode and line are
   read from the parsed `loader`. State that is not a prop (the initial delay, the running animation)
   stays in the components, which combine it with `isProgressShown`, `progressOffset`, `circumference`,
   `dotStart`, `dotEnd` and `animation`.
-- `Circle/stableComputed.ts`: a `computed` that keeps its previous object while the content is the same. Used for
+- `stableComputed.ts`: a `computed` that keeps its previous object while the content is the same. Used for
   the parsed objects.
 
 What each value may read, directly or through other values. A plain name is a prop of the circle
@@ -119,6 +131,11 @@ differs from its own.
 
 | Values                                                           | Read                                                                                                                                               |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `multiple`                                                       | `root.data`                                                                                                                                        |
+| `previousCircles`                                                | `index`, `previousCircles`                                                                                                                         |
+| `globalThickness`                                                | `root.thickness`, `size`                                                                                                                           |
+| `globalGap`                                                      | `root.gap`                                                                                                                                         |
+| `globalDot`                                                      | `root.dot`, `size`                                                                                                                                 |
 | `size`, `position`                                               | `size`                                                                                                                                             |
 | `line`                                                           | `line`                                                                                                                                             |
 | `half`, `dotContainerFullRotationDeg`                            | `half`                                                                                                                                             |

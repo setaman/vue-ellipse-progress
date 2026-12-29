@@ -2,30 +2,47 @@
   <div
     class="ep-container"
     :style="{
-      width: `${size}px`,
-      height: `${size}px`,
+      width: `${props.size}px`,
+      height: `${props.size}px`,
     }"
   >
     <div class="ep-content">
-      <circle-container v-for="(options, i) in normalizedCircles" :key="i" :options="options">
-        <template #circle-progress="{ attrs }">
-          <slot name="circle-progress" :attrs="attrs"></slot>
-        </template>
-      </circle-container>
-      <div class="ep-legend--container" :style="{ maxWidth: `${size}px` }">
+      <template v-if="$slots['circle-progress']">
+        <circle-container
+          v-for="n in circleCount"
+          :key="n"
+          :root-props="props"
+          :index="n - 1"
+          :previous-circles="previousCircles"
+        >
+          <template #circle-progress="{ attrs }">
+            <slot name="circle-progress" :attrs="attrs"></slot>
+          </template>
+        </circle-container>
+      </template>
+      <template v-else>
+        <circle-container
+          v-for="n in circleCount"
+          :key="n"
+          :root-props="props"
+          :index="n - 1"
+          :previous-circles="previousCircles"
+        />
+      </template>
+      <div class="ep-legend--container" :style="{ maxWidth: `${props.size}px` }">
         <div
           v-if="!isMultiple"
           class="ep-legend--value"
-          :class="[legendClass, { 'ep-hidden': shouldHideLegendValue }]"
-          :style="{ height: `${legendHeight}px`, fontSize, color: fontColor }"
+          :class="[props.legendClass, { 'ep-hidden': shouldHideLegendValue }]"
+          :style="{ height: `${legendHeight}px`, fontSize: props.fontSize, color: props.fontColor }"
           style="transition: 0.3s"
         >
-          <div ref="legend">
-            <counter :value="computedLegend" :animation="normalizedCircles[0].animation" :loading="loading">
+          <div :ref="setLegendElement">
+            <counter :value="computedLegend" :animation="animation" :loading="props.loading">
               <template #default="{ counterTick }">
-                <template v-if="legendFormatter">
-                  <span v-if="isHTML" v-html="legendFormatter(counterTick) as string"></span>
-                  <span v-else>{{ legendFormatter(counterTick) }}</span>
+                <template v-if="props.legendFormatter">
+                  <span v-if="isHTML" v-html="props.legendFormatter(counterTick) as string"></span>
+                  <span v-else>{{ props.legendFormatter(counterTick) }}</span>
                 </template>
                 <slot v-else :counterTick="counterTick">
                   <span>{{ counterTick.currentFormattedValue }}</span>
@@ -41,94 +58,70 @@
   </div>
 </template>
 
-<script lang="ts">
-import type { ParsedCircleOptions, PreviousCircle, RawCircleOptions } from "./internal";
+<script setup lang="ts">
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import type { PreviousCircle } from "./internal";
 import { getNumberIfValid, isValidNumber, defaultCounterTick } from "../utils";
-import props from "./interface";
+import propsDeclaration from "./interface";
 import CircleContainer from "./Circle/CircleContainer.vue";
 import Counter from "./Counter.vue";
-import { parseOptions } from "./optionsParser";
+import { isSamePreviousCircles, stableComputed } from "./stableComputed";
+import { animationParser, calcThickness, dotParser } from "./optionsParser";
 
-export default {
-  name: "VueEllipseProgress",
-  components: { Counter, CircleContainer },
-  props,
-  data: () => ({
-    legendHeight: null as number | null,
-  }),
-  watch: {
-    hideLegend() {
-      this.updateLegendHeight();
-    },
-  },
-  computed: {
-    computedLegend() {
-      if (this.loading || this.noData) {
-        return 0;
-      }
-      return this.legend ? this.legend : getNumberIfValid(this.progress) || 0;
-    },
-    shouldHideLegendValue() {
-      return !this.isDataAvailable || this.loading || this.hideLegend;
-    },
-    isDataAvailable() {
-      return isValidNumber(this.progress) && !this.noData;
-    },
-    isMultiple() {
-      return this.data.length > 1;
-    },
-    // phase 4: the formatter result is `unknown`, and only what it returns for `defaultCounterTick` is tested here.
-    // The template passes it to `v-html` as a string (`as string`) for every tick; make that one checked conversion.
-    isHTML() {
-      return /<[a-z/][\s\S]*>/i.test(
-        ((this.legendFormatter && this.legendFormatter(defaultCounterTick)) || "").toString().trim(),
-      );
-    },
-    circlesData() {
-      if (this.isMultiple) {
-        return this.data.map((options) => ({
-          ...this.$props,
-          ...options,
-          multiple: true,
-          emptyThickness: isValidNumber(options.thickness) ? options.thickness : this.$props.thickness,
-          data: undefined, // do not pass data prop
-        }));
-      }
-      return [this.$props];
-    },
-    normalizedCircles() {
-      const normalizedCircles: ParsedCircleOptions[] = [];
-      const previousCircles: PreviousCircle[] = [];
-      for (let i = 0; i < this.circlesData.length; i++) {
-        const options = this.circlesData[i];
-        // phase 4: `size`, `line` and `gap` can be `null` here, which `RawCircleOptions` does not allow. Make the
-        // options parser accept `null` or normalise the props before the call.
-        const parsedOptions = parseOptions({
-          index: i,
-          ...options,
-          globalDot: this.dot,
-          globalGap: this.gap,
-          globalThickness: this.thickness,
-          previousCircles: [...previousCircles],
-        } as RawCircleOptions);
-        normalizedCircles.push(parsedOptions);
-        const { gap, thickness, dot } = normalizedCircles[i];
-        previousCircles.push({ gap, thickness, dot });
-      }
-      return normalizedCircles;
-    },
-  },
-  methods: {
-    updateLegendHeight() {
-      this.$nextTick(() => {
-        this.legendHeight = this.hideLegend ? 0 : ((this.$refs.legend as HTMLElement | undefined)?.clientHeight ?? 0);
-      });
-    },
-  },
-  mounted() {
-    this.updateLegendHeight();
-  },
+// the name of the exported component, as in v2. `<script setup>` alone gives it only to the devtools of Vue 3.2.34+
+defineOptions({ name: "VueEllipseProgress" });
+
+// The template forwards the `circle-progress` slot only when the application passed it (ADR 0014, rule 7).
+
+// The compiler does not know the names of imported declarations: the template reads every prop as `props.name`,
+// a bare name would be read through the instance proxy
+// oxlint-disable-next-line vue/valid-define-props -- the rule takes the imported declarations for a local variable
+const props = defineProps(propsDeclaration);
+
+const isMultiple = computed(() => props.data.length > 1);
+const circleCount = computed(() => (isMultiple.value ? props.data.length : 1));
+
+// Gap, thickness and dot of every circle: a circle finds its radius from those of the circles before it.
+const previousCircles = stableComputed((): PreviousCircle[] => {
+  if (!isMultiple.value) return [];
+  return props.data.map((entry) => {
+    // what the entry does not set comes from the props of the component
+    const { gap = props.gap, thickness = props.thickness, dot = props.dot, size = props.size } = entry ?? {};
+    // phase 4: `size` can be `null`, which the parsers treat as `0`. Accept it in their types
+    return { gap, thickness: calcThickness(thickness, size as number), dot: dotParser(dot, size as number) };
+  });
+}, isSamePreviousCircles);
+
+// legend
+const animation = stableComputed(() => animationParser(props.animation));
+const isDataAvailable = computed(() => isValidNumber(props.progress) && !props.noData);
+const shouldHideLegendValue = computed(() => !isDataAvailable.value || props.loading || props.hideLegend);
+const computedLegend = computed(() => {
+  if (props.loading || props.noData) {
+    return 0;
+  }
+  return props.legend ? props.legend : getNumberIfValid(props.progress) || 0;
+});
+// phase 4: the formatter result is `unknown`, and only what it returns for `defaultCounterTick` is tested here.
+// The template passes it to `v-html` as a string (`as string`) for every tick; make that one checked conversion.
+const isHTML = computed(() =>
+  /<[a-z/][\s\S]*>/i.test(
+    ((props.legendFormatter && props.legendFormatter(defaultCounterTick)) || "").toString().trim(),
+  ),
+);
+
+const legendHeight = ref<number | null>(null);
+let legendElement: HTMLElement | null = null;
+const setLegendElement = (element: unknown) => {
+  legendElement = element as HTMLElement | null;
 };
+const updateLegendHeight = () => {
+  nextTick(() => {
+    legendHeight.value = props.hideLegend ? 0 : (legendElement?.clientHeight ?? 0);
+  });
+};
+watch(() => props.hideLegend, updateLegendHeight);
+onMounted(updateLegendHeight);
 </script>
 
 <style scoped lang="scss">

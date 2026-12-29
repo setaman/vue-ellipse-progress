@@ -88,8 +88,9 @@ commitlint. Keep this table in sync when the tooling changes.
   `dist/veprogress.d.ts`, so a new export or type name there is a public API change. A JSDoc comment on a value in
   this file also lands in the built JavaScript. `tests/dist-types` and `tests/dist/package.spec.js` pin the
   exports of the built declaration.
-- The components are Options API in `<script lang="ts">` with a plain `export default { ... }`. Do not wrap it in
-  `defineComponent`: the content mapper does that for the type check, and with the wrapper in the source the Vue
+- `VueEllipseProgress.vue` and `Circle/CircleContainer.vue` are converted to `<script setup lang="ts">` (next
+  section). The other components are Options API in `<script lang="ts">` with a plain `export default { ... }`.
+  Do not wrap it in `defineComponent`: the content mapper does that for the type check, and with the wrapper in the source the Vue
   compiler reads every template name through the instance proxy, which changes what a template sees when an
   application has a global mixin (roadmap, findings of PR 3.2). Only the mixin, a `.ts` file, uses
   `defineComponent`. This holds for every component that phase 4 has not converted yet (see the next section).

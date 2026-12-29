@@ -3,6 +3,15 @@
 import { mount } from "@vue/test-utils";
 import interfaceProps from "@/components/interface";
 import { parseOptions } from "@/components/optionsParser";
+import CircleContainer from "@/components/Circle/CircleContainer.vue";
+
+// the defaults of the props of the component
+const defaultRootProps = Object.fromEntries(
+  Object.entries(/** @type {Record<string, any>} */ (interfaceProps)).map(([name, prop]) => [
+    name,
+    typeof prop.default === "function" ? prop.default() : prop.default,
+  ]),
+);
 
 /** @type {Record<string, any>} */
 const defaultProps = {
@@ -122,6 +131,20 @@ export const setCircleProps = async (wrapper, props = {}) => {
 /** @param {Record<string, any>} [props] */
 export const parseRawOptions = (props) => {
   return parseOptions(/** @type {import("@/components/internal").RawCircleOptions} */ ({ ...defaultProps, ...props }));
+};
+
+/**
+ * Mounts one circle with the given props of the component (on top of their defaults): `CircleContainer`, or one of
+ * the circle components, which still take the parsed options of v2.
+ *
+ * @param {Record<string, any>} [props]
+ * @param {import("vue").Component} [component]
+ */
+export const mountCircle = (props, component = CircleContainer) => {
+  if (component !== CircleContainer) return factory({ container: component, props: parseRawOptions(props) });
+  /** @type {any} */
+  const rootProps = { ...defaultRootProps, progress: 50, ...props };
+  return mount(CircleContainer, { props: { rootProps, index: 0, previousCircles: [] } });
 };
 
 /**
