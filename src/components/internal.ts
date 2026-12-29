@@ -78,7 +78,7 @@ export interface RadiusOptions {
   previousCircles: readonly PreviousCircle[];
 }
 
-/** What `VueEllipseProgress.vue` pushes to `previousCircles` for every parsed circle. */
+/** What `VueEllipseProgress.vue` lists in `previousCircles` for every circle. */
 export interface PreviousCircle {
   /**
    * Taken from the raw options, so it is not necessarily a number for an entry of `data`.
@@ -91,13 +91,13 @@ export interface PreviousCircle {
 }
 
 /**
- * The input of `parseOptions`: the props of one circle as `VueEllipseProgress.vue` builds them in
- * `normalizedCircles` (the root props, or the root props overridden by one entry of `data`), plus the global
- * values and the circles before this one. The props with a default are required here.
+ * The input of `parseOptions`: the props of one circle (the root props, or the root props overridden by one entry
+ * of `data`), plus the global values and the circles before this one. The props with a default are required here.
+ * Since the root and the container use `useCircle()`, only the test helper calls `parseOptions`.
  *
  * `null`, which the public types allow for `size`, `line` and `gap` because v2 does not throw on it, is not
  * modelled for `size`, `line` and `globalGap`: the code relies on coercion there (`null` counts as `0` in the
- * arithmetic). The root component passes its props across this boundary as they are.
+ * arithmetic).
  */
 export interface RawCircleOptions extends VeProgressProps {
   /** Position of the circle, `0` for the first one. */
@@ -127,7 +127,10 @@ export interface RawCircleOptions extends VeProgressProps {
   loader: VeProgressLoader;
 }
 
-/** The output of `parseOptions`: the options of one circle, read by the circle components and the radius functions. */
+/**
+ * The options of one circle, read by the circle components and the radius functions. `CircleContainer.vue` builds
+ * them from `useCircle()`; `parseOptions` returns the same shape.
+ */
 export interface ParsedCircleOptions extends Omit<
   RawCircleOptions,
   | "thickness"
@@ -155,7 +158,7 @@ export interface ParsedCircleOptions extends Omit<
   emptyLinePosition: ParsedLinePosition;
   animation: ParsedAnimation;
   loader: ParsedLoader;
-  /** Added by `CircleContainer.vue` (`$.uid`) after parsing, so it is missing in the result of `parseOptions`. */
+  /** The instance uid of `CircleContainer.vue`, missing in the result of `parseOptions`. */
   uid?: number;
 }
 

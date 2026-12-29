@@ -271,6 +271,18 @@ the three new spec files also pass with `vue` 3.2.0 and 3.3.13. Left for 4.4: th
 `globalDot` and `globalGap`, which `useCircle()` computes and does not return. v2's scope has `multiple: true`,
 `data: undefined` and the parsed `emptyThickness` for several circles, which `circleProps` does not have.
 
+4.3 is done: the root and `CircleContainer` are `<script setup lang="ts">` and use the composables; the other
+components get the v2 options object from a temporary bridge in the container. `pnpm test` runs 585 cases and 1 todo
+(5 new contract cases, `useCircle()` returns 5 more values) and `pnpm test:dist` two more (no `_ctx` read, what a
+template ref reaches). Checked by hand and not kept in the repository: the 117 DOM snapshot cases of v2 pass
+unchanged, and for 89 sets of props the built files before and after render the same DOM and server HTML and hand
+out the same `circle-progress` scope, key order included, also after changes to mounted components (props, entries of
+`data` changed in place, `data` replaced). The built file mounts and updates on `vue` 3.2.0, 3.3.13, 3.4.38 and
+3.5.48. Update cost: a `progress` change runs no parser any more
+(2 radius calls and the renders of container and circle stay until 4.4), and a change inside one `data` entry that
+no other circle depends on reaches only its own circle. The built file grew by about 11 kB (2.6 kB gzip), because
+the composables are in it next to the mixin until 4.4.
+
 Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and rules it changes, adds the
 migration guide entry of every behaviour it changes, reports the size of the built file and lists every edited
 or replaced test with its reason. No test is removed without a replacement.
@@ -386,3 +398,8 @@ typed props (ADR 0012).
   to `build-test.yml` now.
 - `.github/workflows/stale.yml` uses `actions/stale@v3`, a version from 2020 that runs on a retired Node runtime.
   Not touched in the CI rework, which is about the build and test workflow.
+- PR 4.3: with several circles the mount now parses more than v2 did (54 parser calls for three circles against 45,
+  counted with the calls inside the parsers), because the root parses `thickness` and `dot` of every entry for
+  `previousCircles` and each circle parses its own. A single circle parses `animation` twice (circle and legend).
+  An entry of `data` with a key `index` changed the position v2 computed for its circle; `useCircle()` takes the
+  position from the list and ignores such a key (it is not a prop).

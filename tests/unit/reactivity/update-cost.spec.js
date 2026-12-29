@@ -1,8 +1,8 @@
 // What one change costs (ADR 0015 point 2): calls of the parsers and radius functions, renders (`updated` of
 // components that were already mounted) and mounts, counted between two settled states.
 //
-// Module mocks do not see calls between functions of the same module. In the v2 structure `parseOptions` shows as
-// one call per circle, while 15 parser calls run inside it, and the radius helpers are hidden in `radius`.
+// Module mocks do not see calls between functions of the same module: the `calcThickness` of `dotParser` and the
+// two calls inside `loaderParser` are not counted, and the radius helpers are hidden in `radius`.
 //
 // All cases use `animation="default 0 0"`, so the legend counter reaches its value in one frame.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vite-plus/test";
@@ -16,15 +16,26 @@ import "@/components/Circle/radiusCalculation";
 import CircleSlotParent from "../../fixtures/CircleSlotParent.vue";
 import DefaultSlotParent from "../../fixtures/DefaultSlotParent.vue";
 
-// The numbers of the v2 structure; a change of the redesign shows as a diff of this table. `Parent` and the
-// `*SlotParent` fixtures are the components of the test that pass the change on, and `BaseTransition` is Vue's
-// <transition> around the loader. `dom` says whether the change is visible in the DOM.
+// A change of the redesign shows as a diff of this table. The circle components still take the v2 options object
+// from `CircleContainer`, so the container and they render, and they compute their radius, on any change of their
+// circle. `Parent` and the `*SlotParent` fixtures are the components of the test that pass the change on, and
+// `BaseTransition` is Vue's <transition> around the loader. `dom` says whether the change is visible in the DOM.
 const expected = {
   mount: {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
-    // after the first render: the circle for its initial state, then the root (and what it passes down) for the
-    // measured legend height, and the counter for the count
-    renders: { CircleProgress: 2, CircleContainer: 1, Counter: 2, VueEllipseProgress: 1 },
+    calls: {
+      radius: 1,
+      emptyRadius: 1,
+      animationParser: 2,
+      dotParser: 2,
+      calcThickness: 3,
+      dashParser: 1,
+      lineModeParser: 1,
+      linePositionParser: 2,
+      loaderParser: 1,
+    },
+    // after the first render: the circle for its initial state, the root for the measured legend height, and the
+    // counter for the count
+    renders: { CircleProgress: 1, Counter: 2, VueEllipseProgress: 1 },
     mounts: {
       CircleProgress: 1,
       CircleContainer: 1,
@@ -36,10 +47,20 @@ const expected = {
     dom: true,
   },
   "mount (half)": {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
-    // after the first render: the circle for its initial state, then the root (and what it passes down) for the
-    // measured legend height, and the counter for the count
-    renders: { HalfCircleProgress: 2, CircleContainer: 1, Counter: 2, VueEllipseProgress: 1 },
+    calls: {
+      radius: 1,
+      emptyRadius: 1,
+      animationParser: 2,
+      dotParser: 2,
+      calcThickness: 3,
+      dashParser: 1,
+      lineModeParser: 1,
+      linePositionParser: 2,
+      loaderParser: 1,
+    },
+    // after the first render: the circle for its initial state, the root for the measured legend height, and the
+    // counter for the count
+    renders: { HalfCircleProgress: 1, Counter: 2, VueEllipseProgress: 1 },
     mounts: {
       HalfCircleProgress: 1,
       CircleContainer: 1,
@@ -51,13 +72,33 @@ const expected = {
     dom: true,
   },
   "mount of three circles": {
-    calls: { parseOptions: 3, radius: 3, emptyRadius: 3 },
+    calls: {
+      radius: 3,
+      emptyRadius: 3,
+      calcThickness: 12,
+      dotParser: 9,
+      dashParser: 3,
+      lineModeParser: 3,
+      linePositionParser: 6,
+      animationParser: 3,
+      loaderParser: 3,
+    },
     renders: { CircleProgress: 3 },
     mounts: { CircleProgress: 3, CircleContainer: 3, VueEllipseProgress: 1, FadeInTransition: 3, BaseTransition: 3 },
     dom: true,
   },
   "mount of three circles (half)": {
-    calls: { parseOptions: 3, radius: 3, emptyRadius: 3 },
+    calls: {
+      radius: 3,
+      emptyRadius: 3,
+      calcThickness: 12,
+      dotParser: 9,
+      dashParser: 3,
+      lineModeParser: 3,
+      linePositionParser: 6,
+      animationParser: 3,
+      loaderParser: 3,
+    },
     renders: { HalfCircleProgress: 3 },
     mounts: {
       HalfCircleProgress: 3,
@@ -69,19 +110,19 @@ const expected = {
     dom: true,
   },
   progress: {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
+    calls: { radius: 1, emptyRadius: 1 },
     renders: { CircleProgress: 1, CircleContainer: 1, Counter: 2, VueEllipseProgress: 1 },
     mounts: {},
     dom: true,
   },
   "progress (half)": {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
+    calls: { radius: 1, emptyRadius: 1 },
     renders: { HalfCircleProgress: 1, CircleContainer: 1, Counter: 2, VueEllipseProgress: 1 },
     mounts: {},
     dom: true,
   },
   "progress with dot, gradient, determinate and legend": {
-    calls: { parseOptions: 1, radius: 3, emptyRadius: 1 },
+    calls: { radius: 3, emptyRadius: 1 },
     renders: {
       CircleProgress: 1,
       CircleDot: 1,
@@ -95,7 +136,7 @@ const expected = {
     dom: true,
   },
   "progress with dot, gradient, determinate and legend (half)": {
-    calls: { parseOptions: 1, radius: 3, emptyRadius: 1 },
+    calls: { radius: 3, emptyRadius: 1 },
     renders: {
       HalfCircleProgress: 1,
       CircleDot: 1,
@@ -109,115 +150,115 @@ const expected = {
     dom: true,
   },
   color: {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
+    calls: { radius: 1, emptyRadius: 1, loaderParser: 1 },
     renders: { CircleProgress: 1, CircleContainer: 1, Counter: 1, VueEllipseProgress: 1 },
     mounts: {},
     dom: true,
   },
   "color (half)": {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
+    calls: { radius: 1, emptyRadius: 1, loaderParser: 1 },
     renders: { HalfCircleProgress: 1, CircleContainer: 1, Counter: 1, VueEllipseProgress: 1 },
     mounts: {},
     dom: true,
   },
   size: {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
+    calls: { radius: 1, emptyRadius: 1, dotParser: 2, calcThickness: 3, loaderParser: 1 },
     renders: { CircleProgress: 1, CircleContainer: 1, Counter: 1, VueEllipseProgress: 1 },
     mounts: {},
     dom: true,
   },
   "size (half)": {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
+    calls: { radius: 1, emptyRadius: 1, dotParser: 2, calcThickness: 3, loaderParser: 1 },
     renders: { HalfCircleProgress: 1, CircleContainer: 1, Counter: 1, VueEllipseProgress: 1 },
     mounts: {},
     dom: true,
   },
   "loading switched on": {
-    calls: { parseOptions: 1, radius: 2, emptyRadius: 1 },
+    calls: { radius: 2, emptyRadius: 1 },
     renders: { CircleProgress: 1, CircleContainer: 1, Counter: 2, VueEllipseProgress: 1, BaseTransition: 1 },
     mounts: { CircleLoader: 1 },
     dom: true,
   },
   "loading switched on (half)": {
-    calls: { parseOptions: 1, radius: 2, emptyRadius: 1 },
+    calls: { radius: 2, emptyRadius: 1 },
     renders: { HalfCircleProgress: 1, CircleContainer: 1, Counter: 2, VueEllipseProgress: 1, BaseTransition: 1 },
     mounts: { HalfCircleLoader: 1 },
     dom: true,
   },
   "progress of one data entry, in place": {
-    calls: { parseOptions: 3, radius: 3, emptyRadius: 3 },
-    renders: { CircleProgress: 3, CircleContainer: 3, VueEllipseProgress: 1 },
+    calls: { radius: 1, emptyRadius: 1 },
+    renders: { CircleProgress: 1, CircleContainer: 1 },
     mounts: {},
     dom: true,
   },
   "progress of one data entry, in place (half)": {
-    calls: { parseOptions: 3, radius: 3, emptyRadius: 3 },
-    renders: { HalfCircleProgress: 3, CircleContainer: 3, VueEllipseProgress: 1 },
+    calls: { radius: 1, emptyRadius: 1 },
+    renders: { HalfCircleProgress: 1, CircleContainer: 1 },
     mounts: {},
     dom: true,
   },
   "thickness of one data entry, in place": {
-    calls: { parseOptions: 3, radius: 3, emptyRadius: 3 },
-    renders: { CircleProgress: 3, CircleContainer: 3, VueEllipseProgress: 1 },
+    calls: { radius: 2, emptyRadius: 2, calcThickness: 5, dotParser: 3, loaderParser: 1 },
+    renders: { CircleProgress: 2, CircleContainer: 3, VueEllipseProgress: 1 },
     mounts: {},
     dom: true,
   },
   "thickness of one data entry, in place (half)": {
-    calls: { parseOptions: 3, radius: 3, emptyRadius: 3 },
-    renders: { HalfCircleProgress: 3, CircleContainer: 3, VueEllipseProgress: 1 },
+    calls: { radius: 2, emptyRadius: 2, calcThickness: 5, dotParser: 3, loaderParser: 1 },
+    renders: { HalfCircleProgress: 2, CircleContainer: 3, VueEllipseProgress: 1 },
     mounts: {},
     dom: true,
   },
   "data replaced by an equal array": {
-    calls: { parseOptions: 3, radius: 3, emptyRadius: 3 },
+    calls: { radius: 3, emptyRadius: 3, calcThickness: 3, dotParser: 3 },
     renders: { CircleProgress: 3, CircleContainer: 3, VueEllipseProgress: 1 },
     mounts: {},
     dom: false,
   },
   "data replaced by an equal array (half)": {
-    calls: { parseOptions: 3, radius: 3, emptyRadius: 3 },
+    calls: { radius: 3, emptyRadius: 3, calcThickness: 3, dotParser: 3 },
     renders: { HalfCircleProgress: 3, CircleContainer: 3, VueEllipseProgress: 1 },
     mounts: {},
     dom: false,
   },
   "data replaced, one entry changed": {
-    calls: { parseOptions: 3, radius: 3, emptyRadius: 3 },
+    calls: { radius: 3, emptyRadius: 3, calcThickness: 3, dotParser: 3 },
     renders: { CircleProgress: 3, CircleContainer: 3, VueEllipseProgress: 1 },
     mounts: {},
     dom: true,
   },
   "data replaced, one entry changed (half)": {
-    calls: { parseOptions: 3, radius: 3, emptyRadius: 3 },
+    calls: { radius: 3, emptyRadius: 3, calcThickness: 3, dotParser: 3 },
     renders: { HalfCircleProgress: 3, CircleContainer: 3, VueEllipseProgress: 1 },
     mounts: {},
     dom: true,
   },
   "parent renders, same values": {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
+    calls: { radius: 1, emptyRadius: 1, loaderParser: 1 },
     renders: { Gradient: 2, CircleProgress: 1, CircleContainer: 1, Counter: 1, VueEllipseProgress: 1, Parent: 1 },
     mounts: {},
     dom: false,
   },
   "parent renders, same values (half)": {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
+    calls: { radius: 1, emptyRadius: 1, loaderParser: 1 },
     renders: { Gradient: 2, HalfCircleProgress: 1, CircleContainer: 1, Counter: 1, VueEllipseProgress: 1, Parent: 1 },
     mounts: {},
     dom: false,
   },
   "progress with a default slot": {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
+    calls: { radius: 1, emptyRadius: 1 },
     renders: { CircleProgress: 1, CircleContainer: 1, Counter: 2, VueEllipseProgress: 1, DefaultSlotParent: 1 },
     mounts: {},
     dom: true,
   },
   "progress with a default slot (half)": {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
+    calls: { radius: 1, emptyRadius: 1 },
     renders: { HalfCircleProgress: 1, CircleContainer: 1, Counter: 2, VueEllipseProgress: 1, DefaultSlotParent: 1 },
     mounts: {},
     dom: true,
   },
   "progress with a circle-progress slot": {
-    calls: { parseOptions: 1, radius: 1, emptyRadius: 1 },
+    calls: { radius: 1, emptyRadius: 1 },
     renders: { CircleProgress: 1, CircleContainer: 1, Counter: 2, VueEllipseProgress: 1, CircleSlotParent: 1 },
     mounts: {},
     dom: true,

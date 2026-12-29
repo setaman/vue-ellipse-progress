@@ -38,7 +38,7 @@ const calculateProgressOffset = (progress: number, pathLength: number): number =
   return offset;
 };
 
-const isSamePreviousCircles = (a: readonly PreviousCircle[], b: readonly PreviousCircle[]): boolean =>
+export const isSamePreviousCircles = (a: readonly PreviousCircle[], b: readonly PreviousCircle[]): boolean =>
   a.length === b.length &&
   a.every(
     (circle, i) =>
@@ -257,6 +257,12 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   );
 
   return {
+    // several circles
+    multiple,
+    previousCircles,
+    globalThickness,
+    globalGap,
+    globalDot,
     // passed through to the templates
     size,
     line,

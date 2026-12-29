@@ -100,6 +100,19 @@ describe("built file against the sources", () => {
     expect(built).toBe(source);
   };
 
+  it("gives a template ref the props and no internals (ADR 0016, point 1)", () => {
+    let component;
+    const ref = (instance) => (component = instance ?? component);
+    wrappers = [mount({ render: () => h(BuiltRoot, { progress: 40, ref }) })];
+
+    expect(component.progress).toBe(40);
+    expect(component.$el.classList).toContain("ep-container");
+    for (const name of ["computedLegend", "legendHeight", "updateLegendHeight"]) {
+      expect(component[name]).toBeUndefined();
+    }
+    expect(component.$refs.legend).toBeUndefined();
+  });
+
   it.each(Object.entries(cases))("%s", async (_, testCase) => {
     mountBoth(testCase);
     await flushPromises();

@@ -1,93 +1,106 @@
 <template>
-  <div class="ep-svg-container" :class="{ 'ep-reverse': options.reverse }">
-    <svg class="ep-svg" :height="options.size" :width="options.size" xmlns="http://www.w3.org/2000/svg">
+  <div class="ep-svg-container" :class="{ 'ep-reverse': reverse }">
+    <svg class="ep-svg" :height="size" :width="size" xmlns="http://www.w3.org/2000/svg">
       <g class="ep-circle--container">
         <defs>
-          <gradient v-if="isColorGradient" :color="options.color as VeProgressGradient" type="progress" :uid="uid" />
+          <gradient
+            v-if="isColorGradient"
+            :color="circleProps.color as VeProgressGradient"
+            type="progress"
+            :uid="uid"
+          />
           <gradient
             v-if="isColorFillGradient"
-            :color="options.colorFill as VeProgressGradient"
+            :color="circleProps.colorFill as VeProgressGradient"
             type="progress-fill"
             :uid="uid"
           />
           <gradient
             v-if="isEmptyColorGradient"
-            :color="options.emptyColor as VeProgressGradient"
+            :color="circleProps.emptyColor as VeProgressGradient"
             type="empty"
             :uid="uid"
           />
           <gradient
             v-if="isEmptyColorFillGradient"
-            :color="options.emptyColorFill as VeProgressGradient"
+            :color="circleProps.emptyColorFill as VeProgressGradient"
             type="empty-fill"
             :uid="uid"
           />
-          <gradient
-            v-if="isLoaderColorGradient"
-            :color="options.loader.color as VeProgressGradient"
-            type="loader"
-            :uid="uid"
-          />
+          <gradient v-if="isLoaderColorGradient" :color="loader.color as VeProgressGradient" type="loader" :uid="uid" />
         </defs>
-        <component :is="circleType" :options="computedOptions">
+        <component :is="half ? HalfCircleProgress : CircleProgress" v-if="$slots['circle-progress']" :options="options">
           <template #circle-progress="{ attrs }">
             <slot name="circle-progress" :attrs="attrs"></slot>
           </template>
         </component>
+        <component :is="half ? HalfCircleProgress : CircleProgress" v-else :options="options" />
       </g>
     </svg>
-    <circle-dot v-if="options.dot.size" :options="computedOptions" />
+    <circle-dot v-if="dot.size" :options="options" />
   </div>
 </template>
 
-<script lang="ts">
-import type { PropType } from "vue";
+<script setup lang="ts">
+import { computed, getCurrentInstance } from "vue";
 import type { VeProgressGradient } from "@/types";
-import type { ParsedCircleOptions } from "../internal";
+import type { ParsedCircleOptions, PreviousCircle } from "../internal";
 import Gradient from "../Gradient.vue";
 import HalfCircleProgress from "./HalfCircle.vue";
 import CircleProgress from "./Circle.vue";
 import CircleDot from "./CircleDot.vue";
+import { useCircle } from "./useCircle";
+import { useCircleProps } from "./useCircleProps";
+import type { RootProps } from "./useCircleProps";
 
-export default {
-  name: "CircleContainer",
-  components: { CircleDot, CircleProgress, HalfCircleProgress, Gradient },
-  props: {
-    options: {
-      type: Object as PropType<ParsedCircleOptions>,
-      required: true,
-    },
-  },
-  computed: {
-    computedOptions() {
-      return {
-        ...this.options,
-        uid: this.uid,
-      };
-    },
-    circleType() {
-      return this.options.half ? "half-circle-progress" : "circle-progress";
-    },
-    isColorGradient() {
-      return Array.isArray((this.options.color as VeProgressGradient).colors);
-    },
-    isColorFillGradient() {
-      return Array.isArray((this.options.colorFill as VeProgressGradient).colors);
-    },
-    isEmptyColorGradient() {
-      return Array.isArray((this.options.emptyColor as VeProgressGradient).colors);
-    },
-    isEmptyColorFillGradient() {
-      return Array.isArray((this.options.emptyColorFill as VeProgressGradient).colors);
-    },
-    isLoaderColorGradient() {
-      return Array.isArray((this.options.loader.color as VeProgressGradient).colors);
-    },
-    uid() {
-      return this.$.uid;
-    },
-  },
-};
+defineOptions({ name: "CircleContainer" });
+
+const props = defineProps<{ rootProps: RootProps; index: number; previousCircles: PreviousCircle[] }>();
+
+// The template forwards the `circle-progress` slot only when it was passed (ADR 0014, rule 7).
+
+// makes the gradient ids of this circle unique
+const uid = getCurrentInstance()!.uid;
+const circleProps = useCircleProps(props);
+const circle = useCircle(circleProps, props, uid);
+const {
+  size,
+  reverse,
+  half,
+  dot,
+  loader,
+  isColorGradient,
+  isColorFillGradient,
+  isEmptyColorGradient,
+  isEmptyColorFillGradient,
+  isLoaderColorGradient,
+} = circle;
+
+// TEMPORARY bridge, PR 4.4 deletes it: the circle components still take the options object of v2, with its keys in
+// its order (the `circle-progress` slot shows it). It reads every prop of the circle, so any change renders the
+// children again.
+const options = computed(
+  () =>
+    ({
+      index: props.index,
+      ...circleProps,
+      ...(circle.multiple.value && { multiple: true, data: undefined }),
+      globalDot: circle.globalDot.value,
+      globalGap: circle.globalGap.value,
+      globalThickness: circle.globalThickness.value,
+      previousCircles: circle.previousCircles.value,
+      thickness: circle.thickness.value,
+      emptyThickness: circle.emptyThickness.value,
+      dot: dot.value,
+      dash: circle.dash.value,
+      lineMode: circle.lineMode.value,
+      linePosition: circle.linePosition.value,
+      emptyLinePosition: circle.emptyLinePosition.value,
+      animation: circle.animation.value,
+      loader: loader.value,
+      uid,
+    }) as ParsedCircleOptions,
+);
 </script>
 <style lang="scss">
 .ep-svg-container {

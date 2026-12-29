@@ -3,11 +3,14 @@ import Circle from "@/components/Circle/Circle.vue";
 import HalfCircle from "@/components/Circle/HalfCircle.vue";
 import CircleContainer from "@/components/Circle/CircleContainer.vue";
 import CircleDot from "@/components/Circle/CircleDot.vue";
-import { factory, parseRawOptions, setCircleProps, wait } from "@/../tests/helper";
+import { containerProps, factory, parseRawOptions, setCircleProps, wait } from "@/../tests/helper";
 import { animationParser } from "@/components/optionsParser";
 
+// `CircleContainer` takes the raw props, the circle components still take parsed options
 const localFactory = (props = {}, container = Circle) => {
-  return factory({ container, props: parseRawOptions(props) });
+  return container === CircleContainer
+    ? factory({ container, props: containerProps(props), isCircleFactory: false })
+    : factory({ container, props: parseRawOptions(props) });
 };
 
 const animationTypeTests = (container, circleClass, prefix = "circle |") => {
@@ -142,7 +145,7 @@ describe("#animation", () => {
     const progress = 50;
     const wrapper = localFactory({ dot: 5, animation: "rs 500 50" }, CircleContainer);
     const cdWrapper = wrapper.findComponent(CircleDot);
-    const startRotation = wrapper.props("options").angle + 90;
+    const startRotation = wrapper.props("rootProps").angle + 90;
 
     it(`circle dot | do not applies any animation type before delay`, () => {
       expect(cdWrapper.classes())

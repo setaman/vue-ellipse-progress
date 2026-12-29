@@ -210,9 +210,12 @@ describe("[ EllipseProgressContainer.vue ]", () => {
     it(`renders ${data.length} circles`, () => {
       expect(wrapper.findAllComponents(CircleContainer).length).to.equal(data.length);
     });
+    // `circleProps` is the result of `useCircleProps()` in each container
+    const circlePropsOfAll = () => wrapper.findAllComponents(CircleContainer).map((circle) => circle.vm.circleProps);
     it("merges circles props with the global props", () => {
-      const { circlesData } = wrapper.vm;
+      const circlesData = circlePropsOfAll();
       const globalProps = wrapper.props();
+      expect(circlesData.length).to.equal(data.length);
       for (const circleProps of circlesData) {
         for (const prop of Object.keys(circleProps)) {
           // this must be overwritten, omitted or are circle specific
@@ -224,7 +227,7 @@ describe("[ EllipseProgressContainer.vue ]", () => {
       }
     });
     it("overrides global props by circles props", () => {
-      const { circlesData } = wrapper.vm;
+      const circlesData = circlePropsOfAll();
       for (let i = 0; i < data.length; i++) {
         for (const prop of Object.keys(data[i])) {
           expect(circlesData[i][prop]).to.equal(data[i][prop]);

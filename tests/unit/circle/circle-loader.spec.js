@@ -2,9 +2,10 @@ import { describe, it, expect } from "vite-plus/test";
 import CircleContainer from "@/components/Circle/CircleContainer.vue";
 import CircleLoader from "@/components/Circle/CircleLoader.vue";
 import HalfCircleLoader from "@/components/Circle/HalfCircleLoader.vue";
-import { factory, parseRawOptions } from "@/../tests/helper";
+import { containerProps, factory } from "@/../tests/helper";
 
-const localFactory = (props) => factory({ container: CircleContainer, props: parseRawOptions(props) });
+const localFactory = (props) =>
+  factory({ container: CircleContainer, props: containerProps(props), isCircleFactory: false });
 
 const loaderTests = (selector, half = false) => {
   describe("loader", () => {

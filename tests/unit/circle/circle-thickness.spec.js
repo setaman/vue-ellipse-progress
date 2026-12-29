@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vite-plus/test";
 import CircleContainer from "@/components/Circle/CircleContainer.vue";
-import { factory, parseRawOptions } from "@/../tests/helper";
+import { containerProps, factory } from "@/../tests/helper";
 import { calcThickness } from "@/components/optionsParser";
 
-const localFactory = (props) => factory({ container: CircleContainer, props: parseRawOptions(props) });
+const localFactory = (props) =>
+  factory({ container: CircleContainer, props: containerProps(props), isCircleFactory: false });
 
 const thicknessTests = (thicknessProp, selector, half) => {
   it("applies default 5% thickness", () => {

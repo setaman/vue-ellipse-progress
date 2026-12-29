@@ -3,9 +3,13 @@ import CircleContainer from "@/components/Circle/CircleContainer.vue";
 import Circle from "@/components/Circle/Circle.vue";
 import CircleDot from "@/components/Circle/CircleDot.vue";
 import { dotParser } from "@/components/optionsParser";
-import { factory, parseRawOptions, wait } from "@/../tests/helper";
+import { containerProps, factory, parseRawOptions, wait } from "@/../tests/helper";
 
-const localFactory = (props = {}, container = CircleContainer) => factory({ container, props: parseRawOptions(props) });
+// `CircleContainer` takes the raw props, the circle components still take parsed options
+const localFactory = (props = {}, container = CircleContainer) =>
+  container === CircleContainer
+    ? factory({ container, props: containerProps(props), isCircleFactory: false })
+    : factory({ container, props: parseRawOptions(props) });
 
 describe("#dot", () => {
   const progress = 50;
@@ -20,7 +24,7 @@ describe("#dot", () => {
   it(`calculates and applies correct rotation of the dot container depending on progress`, async () => {
     const wrapper = localFactory({ progress, dot: 5, animation: "default 0 0" });
     const circleDotWrapper = wrapper.findComponent(CircleDot);
-    const rotationStart = wrapper.props("options").angle + 90;
+    const rotationStart = wrapper.props("rootProps").angle + 90;
     const rotation = rotationStart + (progress * 360) / 100;
     await wait(0);
     expect(circleDotWrapper.element.style.transform).to.equal(`rotate(${rotation}deg)`);
@@ -29,11 +33,11 @@ describe("#dot", () => {
   it(`applies correct initial rotation of the dot container`, async () => {
     const wrapper = localFactory({ progress, dot: 5, animation: "default 0 1000" });
     const circleDotWrapper = wrapper.findComponent(CircleDot);
-    const angle = wrapper.props("options").angle;
+    const angle = wrapper.props("rootProps").angle;
     const rotationStart = angle + 90;
     expect(circleDotWrapper.element.style.transform).to.equal(`rotate(${rotationStart}deg)`);
 
-    await wrapper.setProps({ options: { ...wrapper.props().options, half: true } });
+    await wrapper.setProps({ rootProps: { ...wrapper.props("rootProps"), half: true } });
     const halfRotationStart = angle - 90;
     expect(circleDotWrapper.element.style.transform).to.equal(`rotate(${halfRotationStart}deg)`);
   });

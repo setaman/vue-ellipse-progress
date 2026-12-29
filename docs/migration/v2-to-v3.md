@@ -74,6 +74,63 @@ The built file can now also be loaded on the server without a DOM (v2 threw `doc
 Deep imports such as `vue-ellipse-progress/dist/veprogress.umd.min.js` stop working (the file is gone anyway).
 CDN URLs are not affected by `exports`. See [ADR 0007](../adr/0007-minimum-vue-version-and-closed-package.md).
 
+### The component instance has no internals any more
+
+Approved by the owner and recorded in [ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 1.
+
+The component is written with `<script setup>` and exposes nothing. Its data fields, computed properties and methods
+of v2 (for example `normalizedCircles`, `legendHeight` or `updateLegendHeight()`) and `$refs.legend` are not there
+any more. None of them was documented.
+
+**Who is affected:** code that reads them through a template ref, `$parent` or a global
+mixin, or a test that reads them from a mounted component.
+
+**What still works:** the props are readable through a template ref as in v2 (`progressRef.value.progress`), and so
+are the instance properties of Vue such as `$el` and `$props`.
+
+**What to do:** read the values you pass in from your own state. For the rendered result use the DOM (`$el` and the
+`ep-*` class names), and for the value the legend shows use the `default` slot or `legend-formatter`. To style or
+replace the legend use `legend-class` and the slots.
+
+### Objects changed in place without reactivity are no longer picked up
+
+v2 read every prop again whenever any prop changed, so a change inside a plain (not reactive) object showed up with
+the next unrelated update. v3 reads a value again only when Vue reports a change of it.
+
+**Who is affected:** code that changes a plain `data` entry, `data` array, `loader`, `dot` or gradient object in
+place and relies on another prop change to show it.
+
+**What to do:** make the object reactive (`ref`, `reactive`) or replace it:
+
+```js
+data.value = data.value.map((entry, i) => (i === 1 ? { ...entry, progress: 70 } : entry));
+```
+
+### A `circle-progress` slot added or removed while mounted remounts the circle
+
+The component forwards the slot only when you pass it. A slot that appears or disappears while the component is
+mounted (a `v-if` on the slot template) creates that circle again, so its initial animation plays again. v2 kept the
+elements.
+
+**What to do:** if the circle must not restart, pass the slot all the time and put the condition inside it. A slot
+that renders nothing shows the default circle:
+
+```html
+<template #circle-progress="{ attrs }">
+  <circle
+    v-if="custom"
+    :r="attrs.radius"
+    :cx="attrs.position"
+    :cy="attrs.position"
+    :style="attrs.styles"
+  />
+</template>
+```
+
+### A `null` entry in `data` is treated as an empty one
+
+v2 threw on `:data="[entry, null]"`. v3 renders a circle with the props of the component for that entry.
+
 ## New: type declarations
 
 v3 ships its own TypeScript declarations (`dist/veprogress.d.ts`), v2 had none. Nothing changes at runtime and

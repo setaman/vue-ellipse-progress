@@ -125,6 +125,22 @@ export const parseRawOptions = (props) => {
 };
 
 /**
+ * The props of `CircleContainer` for one circle: the defaults of the component with `props` on top. Pass them to
+ * `factory` with `isCircleFactory: false`.
+ *
+ * @param {Record<string, any>} [props]
+ */
+export const containerProps = (props) => {
+  const rootProps = Object.fromEntries(
+    Object.entries(/** @type {Record<string, any>} */ (interfaceProps)).map(([name, prop]) => [
+      name,
+      name === "data" || name === "loader" ? prop.default() : prop.default,
+    ]),
+  );
+  return { rootProps: { ...rootProps, progress: 50, ...props }, index: 0, previousCircles: [] };
+};
+
+/**
  * @param {{ container: import("vue").Component, props?: Record<string, any>, isCircleFactory?: boolean }} options
  */
 export const factory = ({ container, props = {}, isCircleFactory = true }) => {
