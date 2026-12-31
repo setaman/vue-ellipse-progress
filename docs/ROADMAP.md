@@ -333,7 +333,7 @@ Checked by hand and not kept in the repository: the built files before and after
 the same `circle-progress` scope in 11 scenarios with 54 steps, each with and without the slot, among them the
 initial delay before and after it ends; the built file mounts, updates and renders on the server on `vue`
 3.2.0, 3.3.13, 3.4.38 and 3.5.48. What differs from the build before, all for input outside of the documented
-values (migration guide): `null` for `linePosition` or `emptyLinePosition` renders while no fill is drawn, keys of
+values (migration guide): `null` for `linePosition` or `emptyLinePosition` renders while no fill is drawn and no slot scope is built, keys of
 `loader` that are no loader options and a key `index` in a `data` entry have no effect, and inside the scope's
 `loader` object `color` comes last when the loader has no colour of its own. The internal components have the names
 of their files in the devtools (`Circle`, `HalfCircle` instead of `CircleProgress`, `HalfCircleProgress`). The

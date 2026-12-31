@@ -48,7 +48,8 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
       progress = 0;
       await setCircleProps(wrapper, { progress, half: true });
       const radius = size / 2 - thickness / 2;
-      const circumference = radius * 2 * Math.PI;
+      // with `half` the container renders the half circle
+      const circumference = (radius * 2 * Math.PI) / 2;
 
       expect(circumference - wrapper.vm.circle.progressOffset.value).to.be.above(0);
     });

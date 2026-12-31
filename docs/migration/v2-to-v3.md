@@ -137,8 +137,8 @@ v3 parses a value when it is needed and reads only the options it knows. For inp
 values this changes three things:
 
 - `null` for `linePosition` or `emptyLinePosition` (and `undefined` for them in a `data` entry) threw in v2. v3
-  renders the circle as long as no fill colour is set, and throws once `colorFill` or `emptyColorFill` needs the
-  position.
+  renders the circle as long as nothing needs the position, and throws once a fill colour (`colorFill`,
+  `emptyColorFill`) or a `circle-progress` slot, whose scope holds it, does.
 - Keys of `loader` other than its six options (`color`, `thickness`, `line`, `lineMode`, `opacity`, `duration`) have
   no effect. In v2 they reached the geometry of the loader: `:loader="{ size: 50 }"` drew a smaller loader.
 - A key `index` in a `data` entry has no effect. In v2 it changed the position that was calculated for that circle.
