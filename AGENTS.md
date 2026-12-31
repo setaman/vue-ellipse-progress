@@ -117,7 +117,9 @@ Rules for converted code (ADR 0013, 0014):
   computed ref in `useCircle()`.
 - Components declare their props with types (`defineProps<VeProgressProps>()` in the root,
   `defineProps<{ circle: UseCircleReturn }>()` in an internal component). No runtime prop declarations. A default
-  is a destructure default (`const { size = 200 } = defineProps<Props>()`), `withDefaults` is not used.
+  is a destructure default (`const { size = 200 } = defineProps<Props>()`), `withDefaults` is not used. A props type from another file is imported with a relative path
+  (`"../types"`, not `"@/types"`): the Vue compiler reads the file itself (`compilerFs` in `vite.config.ts`) and
+  cannot resolve an alias or a package without the TypeScript API, which TypeScript 7 does not have.
 - Runtime API of `vue` 3.2.0 only (peer range, ADR 0007): no `toValue`, `useId`, `useTemplateRef`, `defineModel`,
   `onWatcherCleanup`. Template refs are function refs (`:ref="setElement"`), never names.
   `tests/dist/vue-imports.spec.js` checks the imports of the built file against the export list of 3.2.0.
