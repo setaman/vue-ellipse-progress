@@ -13,7 +13,7 @@ integrated on `dev`.
 | 1   | Baseline: docs structure, v2 tests ported to the new runner against unchanged code | Done and approved 2026-12-20, report below                                    |
 | 2   | Tooling: build, lint, format, type check, CI, package outputs                      | Done and approved 2026-12-20, report below                                    |
 | 3   | TypeScript and public types                                                        | Done 2026-12-21 and approved 2026-12-22, report below                         |
-| 4   | Props and reactivity redesign                                                      | Plan approved 2026-12-23 (ADR 0013 to 0016 accepted), in progress, plan below |
+| 4   | Props and reactivity redesign                                                      | Plan approved 2026-12-23 (ADR 0013 to 0017 accepted), in progress, plan below |
 | 5   | Release preparation: migration guide, docs site, pre-releases                      | Not started                                                                   |
 
 Each phase has a research step (ADRs in status Proposed, a plan) and an implementation step (small pull
@@ -290,6 +290,23 @@ the composables are in it next to the mixin until 4.4. The two template branches
 `circle-progress` slot only when it is passed (root and container) stay for now, by the owner's decision on the
 review: 4.4 measures what they save per render once the bridge is gone, and removes them if that is small.
 
+Typed root props are done, between 4.3 and 4.4, on the owner's decision of 2026-12-29
+([ADR 0017](adr/0017-typed-root-props.md), which replaces the root-props part of ADR 0013): the root declares its
+props with the public type and destructures them with their defaults
+(`const { size = 200, ... } = defineProps<VeProgressProps>()`), `components/interface.ts` and its 19 validators are
+deleted, and the root's template reads the props by their names again. Breaking, in development only: the validator warnings are gone, and so is Vue's type warning
+for every prop except the booleans and `legendFormatter`, because the package is compiled for production
+(migration guide entry). What is rendered does not change: the built files before and after render the same DOM
+and hand out the same `circle-progress` scope in 10 scenarios with 49 changes, among them no props at all,
+`undefined` and `null` for every prop that takes it, boolean props written as attributes and values the validators
+warned about (checked by hand, not kept in the repository). The built file mounts and updates on `vue` 3.2.0,
+3.3.13, 3.4.38 and 3.5.48. `pnpm test` still runs 585 cases and 1 todo; no case changed what it
+asserts, the specs take the defaults from the props option of the component. Removed: `tests/types/props.test-d.ts`, which compared
+the runtime declarations with the public types; its two checks of the contract alone (every prop optional, the
+props that accept `null`) moved to `contract.test-d.ts`. The built file is 3.4 kB smaller (63.82 kB, 13.65 kB
+gzip). For 4.6 this leaves less: the two validator markers are gone with the file, and the fixes "gradient stop
+with `offset: 0` warns" and "the colour validator returns a boolean" of ADR 0016 are done.
+
 Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and rules it changes, adds the
 migration guide entry of every behaviour it changes, reports the size of the built file and lists every edited
 or replaced test with its reason. No test is removed without a replacement.
@@ -310,7 +327,7 @@ removes both.
 
 Answered by the phase 3 research: the declarations generated through the content mapper are not published, a
 hand-written component type is (ADR 0011); the runtime prop declarations and their validators stay next to the
-typed props (ADR 0012).
+typed props (ADR 0012); ADR 0017 replaced them with typed props in phase 4.
 
 ## Deferred
 

@@ -44,14 +44,13 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance } from "vue";
 import type { VeProgressGradient } from "@/types";
-import type { ParsedCircleOptions, PreviousCircle } from "../internal";
+import type { ParsedCircleOptions, PreviousCircle, RootProps } from "../internal";
 import Gradient from "../Gradient.vue";
 import HalfCircleProgress from "./HalfCircle.vue";
 import CircleProgress from "./Circle.vue";
 import CircleDot from "./CircleDot.vue";
 import { useCircle } from "./useCircle";
 import { useCircleProps } from "./useCircleProps";
-import type { RootProps } from "./useCircleProps";
 
 const props = defineProps<{ rootProps: RootProps; index: number; previousCircles: PreviousCircle[] }>();
 

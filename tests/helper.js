@@ -1,35 +1,24 @@
 // @ts-check
 // Type-checked by `pnpm typecheck`. The unit tests that use it are JavaScript, so the types here stay loose (ADR 0012).
 import { mount } from "@vue/test-utils";
-import interfaceProps from "@/components/interface";
 import { parseOptions } from "@/components/optionsParser";
+import VueEllipseProgress from "@/components/VueEllipseProgress.vue";
 import CircleContainer from "@/components/Circle/CircleContainer.vue";
 
-// the defaults of the props of the component
-const defaultRootProps = Object.fromEntries(
-  Object.entries(/** @type {Record<string, any>} */ (interfaceProps)).map(([name, prop]) => [
-    name,
-    typeof prop.default === "function" ? prop.default() : prop.default,
-  ]),
+// the defaults of the props, as the component declares them
+/** @type {Record<string, any>} */
+const declaredProps = VueEllipseProgress.props;
+export const propDefaults = Object.fromEntries(
+  Object.entries(declaredProps)
+    .filter(([, prop]) => "default" in prop)
+    .map(([name, prop]) => [name, typeof prop.default === "function" ? prop.default() : prop.default]),
 );
 
 /** @type {Record<string, any>} */
-const defaultProps = {
-  progress: 50,
-  index: 0,
-  id: 0,
-};
-for (const prop in interfaceProps) {
-  defaultProps[prop] = /** @type {Record<string, any>} */ (interfaceProps)[prop].default;
-}
-defaultProps.progress = 50;
-defaultProps.index = 0;
-defaultProps.id = 0;
+const defaultProps = { ...propDefaults, progress: 50, index: 0, id: 0 };
 defaultProps.globalThickness = defaultProps.thickness;
 defaultProps.globalDot = defaultProps.dot;
 defaultProps.globalGap = defaultProps.gap;
-defaultProps.loader = {};
-defaultProps.data = [];
 
 const mockProps = {
   id: 0,
@@ -143,7 +132,7 @@ export const parseRawOptions = (props) => {
 export const mountCircle = (props, component = CircleContainer) => {
   if (component !== CircleContainer) return factory({ container: component, props: parseRawOptions(props) });
   /** @type {any} */
-  const rootProps = { ...defaultRootProps, progress: 50, ...props };
+  const rootProps = { ...propDefaults, progress: 50, ...props };
   return mount(CircleContainer, { props: { rootProps, index: 0, previousCircles: [] } });
 };
 

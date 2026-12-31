@@ -1,9 +1,5 @@
 import { shallowReactive, toRaw, watchSyncEffect } from "vue";
-import type { ExtractPropTypes } from "vue";
-import type propsDeclaration from "../interface";
-
-/** What `defineProps` returns in the root: the props as `interface.ts` declares them. */
-export type RootProps = Readonly<ExtractPropTypes<typeof propsDeclaration>>;
+import type { RootProps } from "../internal";
 
 /**
  * The props as they apply to one circle. An entry's values have the types of the props. An entry can also set a

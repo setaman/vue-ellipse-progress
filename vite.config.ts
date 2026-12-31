@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig } from "vite-plus";
 import vue from "@vitejs/plugin-vue";
@@ -5,6 +6,13 @@ import vueRolldown from "unplugin-vue/rolldown";
 import { inlineStyles } from "./build/inline-styles";
 
 const alias = { "@": fileURLToPath(new URL("./src", import.meta.url)) };
+
+// lets the Vue compiler read the imported props type of the root component (`src/types.ts`)
+const compilerFs = {
+  fileExists: fs.existsSync,
+  readFile: (file: string) => fs.readFileSync(file, "utf8"),
+  realpath: fs.realpathSync,
+};
 
 export default defineConfig({
   // Formatter (Oxfmt) with its defaults. Only files that are not ours to format are ignored.
@@ -28,7 +36,7 @@ export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  plugins: [vue()],
+  plugins: [vue({ script: { fs: compilerFs } })],
   resolve: { alias },
   test: {
     // Two projects: `unit` tests the sources, `dist` tests the built package (run `pnpm build` first).
@@ -61,6 +69,6 @@ export default defineConfig({
     css: { minify: true },
     // Declarations come from `tsconfig.build.json` (isolated declarations, no type checker), see ADR 0011
     dts: { tsconfig: "tsconfig.build.json" },
-    plugins: [vueRolldown({ isProduction: true }), inlineStyles()],
+    plugins: [vueRolldown({ isProduction: true, script: { fs: compilerFs } }), inlineStyles()],
   },
 });

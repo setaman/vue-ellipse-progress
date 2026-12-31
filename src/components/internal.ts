@@ -13,6 +13,14 @@ import type {
   VeProgressProps,
 } from "../types";
 
+/** The props that have no default. */
+type PropWithoutDefault = "progress" | "legend" | "fontSize" | "fontColor" | "legendClass" | "legendFormatter";
+
+/** The props as the root component has them (`$props`): a prop with a default is always set. */
+export type RootProps = Readonly<
+  Required<Omit<VeProgressProps, PropWithoutDefault>> & Pick<VeProgressProps, PropWithoutDefault>
+>;
+
 /** Result of `lineModeParser`. The mode is not validated by the parser, so it stays a `string`. */
 export interface ParsedLineMode {
   /** The mode keyword, or `"multiple"` when the component renders several circles. */

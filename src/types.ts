@@ -1,6 +1,5 @@
 // The public types of the library (docs/adr/0010-public-type-contract.md). This file is the contract: the
-// runtime prop declarations in `components/interface.ts` are typed against it. A change here is a change of
-// the public API.
+// root component declares its props with `VeProgressProps`. A change here is a change of the public API.
 import type { CSSProperties } from "vue";
 import type { animationTypes, lineCaps, lineModes, linePositions } from "./keywords";
 

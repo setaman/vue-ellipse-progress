@@ -1,5 +1,6 @@
 // Accepted and rejected values of the public types (ADR 0010). Every `@ts-expect-error` is a rejection that has
 // to stay one.
+import { expectTypeOf } from "vite-plus/test";
 import type {
   VeProgressAnimation,
   VeProgressCounterTick,
@@ -41,7 +42,7 @@ const linePositionTypo: VeProgressLinePosition = "top";
 
 // line
 const lineOk: VeProgressProps["line"][] = ["round", "butt", "square", null, undefined];
-// @ts-expect-error not a stroke-linecap of the validator
+// @ts-expect-error not a stroke-linecap
 const lineTypo: VeProgressProps["line"] = "rounded";
 
 // thickness
@@ -142,3 +143,29 @@ const frozenGradient = { colors: [{ color: "red", offset: 0 }], radial: true } a
 declare const frozenData: readonly VeProgressData[];
 const readonlyOk: VeProgressProps = { color: frozenGradient, data: frozenData };
 void readonlyOk;
+
+// Every prop is optional (`progress` is optional in v2)
+type OptionalKeys<T> = { [K in keyof T]-?: object extends Pick<T, K> ? K : never }[keyof T];
+expectTypeOf<OptionalKeys<VeProgressProps>>().toEqualTypeOf<keyof VeProgressProps>();
+
+// `null` is accepted for exactly the props that v2 handles without a warning or an error (ADR 0010)
+type NullableKeys = {
+  [K in keyof VeProgressProps]-?: null extends VeProgressProps[K] ? K : never;
+}[keyof VeProgressProps];
+expectTypeOf<NullableKeys>().toEqualTypeOf<
+  | "progress"
+  | "legend"
+  | "angle"
+  | "fontSize"
+  | "fontColor"
+  | "legendClass"
+  | "legendFormatter"
+  | "size"
+  | "gap"
+  | "line"
+  | "hideLegend"
+  | "noData"
+  | "half"
+  | "determinate"
+  | "reverse"
+>();
