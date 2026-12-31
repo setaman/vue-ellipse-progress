@@ -27,26 +27,32 @@
             type="empty-fill"
             :uid="uid"
           />
-          <gradient v-if="isLoaderColorGradient" :color="loader.color as VeProgressGradient" type="loader" :uid="uid" />
+          <gradient
+            v-if="isLoaderColorGradient"
+            :color="loaderColorOption as VeProgressGradient"
+            type="loader"
+            :uid="uid"
+          />
         </defs>
-        <component :is="half ? HalfCircleProgress : CircleProgress" v-if="$slots['circle-progress']" :options="options">
+        <half-circle v-if="half" :circle="circle" />
+        <circle-progress v-else-if="$slots['circle-progress']" :circle="circle">
           <template #circle-progress="{ attrs }">
             <slot name="circle-progress" :attrs="attrs"></slot>
           </template>
-        </component>
-        <component :is="half ? HalfCircleProgress : CircleProgress" v-else :options="options" />
+        </circle-progress>
+        <circle-progress v-else :circle="circle" />
       </g>
     </svg>
-    <circle-dot v-if="dot.size" :options="options" />
+    <circle-dot v-if="dot.size" :circle="circle" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, getCurrentInstance } from "vue";
+import { getCurrentInstance } from "vue";
 import type { VeProgressGradient } from "@/types";
-import type { ParsedCircleOptions, PreviousCircle, RootProps } from "../internal";
+import type { PreviousCircle, RootProps } from "../internal";
 import Gradient from "../Gradient.vue";
-import HalfCircleProgress from "./HalfCircle.vue";
+import HalfCircle from "./HalfCircle.vue";
 import CircleProgress from "./Circle.vue";
 import CircleDot from "./CircleDot.vue";
 import { useCircle } from "./useCircle";
@@ -65,39 +71,13 @@ const {
   reverse,
   half,
   dot,
-  loader,
+  loaderColorOption,
   isColorGradient,
   isColorFillGradient,
   isEmptyColorGradient,
   isEmptyColorFillGradient,
   isLoaderColorGradient,
 } = circle;
-
-// TEMPORARY bridge, PR 4.4 deletes it: the circle components still take the options object of v2, with its keys in
-// its order (the `circle-progress` slot shows it). It reads every prop of the circle, so any change renders the
-// children again.
-const options = computed(
-  () =>
-    ({
-      index: props.index,
-      ...circleProps,
-      ...(circle.multiple.value && { multiple: true, data: undefined }),
-      globalDot: circle.globalDot.value,
-      globalGap: circle.globalGap.value,
-      globalThickness: circle.globalThickness.value,
-      previousCircles: circle.previousCircles.value,
-      thickness: circle.thickness.value,
-      emptyThickness: circle.emptyThickness.value,
-      dot: dot.value,
-      dash: circle.dash.value,
-      lineMode: circle.lineMode.value,
-      linePosition: circle.linePosition.value,
-      emptyLinePosition: circle.emptyLinePosition.value,
-      animation: circle.animation.value,
-      loader: loader.value,
-      uid,
-    }) as ParsedCircleOptions,
-);
 </script>
 <style lang="scss">
 .ep-svg-container {

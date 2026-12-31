@@ -194,6 +194,25 @@ describe("[ EllipseProgressContainer.vue ]", () => {
       it("replaces default progress circle", () => {
         expect(wrapper.find(".ep-circle--progress").exists()).to.be.false;
       });
+
+      // the scope is public (ADR 0016, point 2): every key of v2
+      it("passes all keys of the scope", () => {
+        const keys = `index progress data size thickness emptyThickness line lineMode linePosition emptyLinePosition
+          color emptyColor colorFill emptyColorFill animation hideLegend angle loading noData dash half gap determinate
+          dot reverse loader legend fontSize fontColor legendClass legendFormatter globalDot globalGap globalThickness
+          previousCircles uid position radius circumference strokeDashOffset class animationClass emptyDasharray
+          emptyRadius calculateProgressOffset styles baseStyles`.split(/\s+/);
+        const scopeOf = (props) => {
+          let scope;
+          const slot = ({ attrs }) => ((scope = attrs), []);
+          mount(VueEllipseProgress, { props: { progress: 35, ...props }, slots: { "circle-progress": slot } });
+          return scope;
+        };
+
+        expect(scopeOf()).to.have.all.keys(keys);
+        // a circle of several also says so
+        expect(scopeOf({ data: [{ progress: 10 }, { progress: 20 }] })).to.have.all.keys([...keys, "multiple"]);
+      });
     });
   });
   describe("#data", () => {

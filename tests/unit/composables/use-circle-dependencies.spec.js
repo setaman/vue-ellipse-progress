@@ -28,10 +28,15 @@ const fillRadius = [...radius, "linePosition"];
 const emptyFillRadius = [...radius, "emptyLinePosition"];
 const circumference = [...radius, "half"];
 const offset = [...circumference, "progress"];
-const loader = ["loader", "color", "line", "lineMode", "thickness", "size", "root.data"];
-const loaderRadius = [...radius, "loader", "color", "line"];
+const loader = ["loader", "line", "lineMode", "thickness", "size", "root.data"];
+const loaderRadius = [...radius, "loader", "line"];
 const loaderCircumference = [...loaderRadius, "half"];
 const data = ["progress", "noData"];
+
+// every prop, those without a default too
+const propNames = Object.keys(VueEllipseProgress.props);
+// the slot scope holds every prop of the circle and the values of all circles
+const everyProp = [...propNames, "index", "previousCircles", "root.data", "root.thickness", "root.dot", "root.gap"];
 
 const contract = {
   multiple: ["root.data"],
@@ -80,6 +85,8 @@ const contract = {
   emptyColor: ["emptyColor"],
   colorFill: ["colorFill"],
   emptyColorFill: ["emptyColorFill"],
+  hasColorFill: ["colorFill"],
+  hasEmptyColorFill: ["emptyColorFill"],
   dotContainerSize: radius,
   dotContainerFullRotationDeg: ["half"],
   dotStart: ["angle", "half"],
@@ -90,16 +97,15 @@ const contract = {
   loaderPosition: loaderCircumference,
   loaderCircumference,
   loaderPath: loaderRadius,
+  loaderColorOption: ["loader", "color"],
   isLoaderColorGradient: ["loader", "color"],
   loaderColor: ["loader", "color"],
   // `opacity` and `duration` are no props: keys of a `data` entry that v2 passes on to the loader
   loaderOpacity: ["loader", "opacity"],
   loaderDuration: ["loader", "duration"],
   loaderAnimationDuration: ["loader", "duration", "half"],
+  slotOptions: everyProp,
 };
-
-// every prop, those without a default too
-const propNames = Object.keys(VueEllipseProgress.props);
 
 // Together the scenarios take every branch in which a value reads a prop
 const scenarios = [
@@ -122,7 +128,9 @@ const setup = ({ rootProps: ofRoot, index = 0, previousCircles = [], ...ofCircle
         return Reflect.get(object, key);
       },
     });
-  const base = { ...propDefaults, progress: 50, dash: "strict 10 0.5", dot: 5 };
+  // as the props of the root: every prop is a key, also one without a value
+  const unset = Object.fromEntries(propNames.map((name) => [name, undefined]));
+  const base = { ...unset, ...propDefaults, progress: 50, dash: "strict 10 0.5", dot: 5 };
   const circleProps = shallowReactive({ ...base, ...ofCircle });
   const rootProps = shallowReactive({ ...base, ...ofRoot });
   const container = shallowReactive({ rootProps: recorded(rootProps, "root."), index, previousCircles });
@@ -196,6 +204,9 @@ describe("dependency contract of useCircle", () => {
     }
     const code = (names) => names.map((name) => `\`${name}\``).join(", ");
     const cell = (allowed) => {
+      if (propNames.every((prop) => allowed.includes(prop))) {
+        return `every prop, ${code(allowed.filter((prop) => !propNames.includes(prop)))}`;
+      }
       const extra = allowed.filter((prop) => !radius.includes(prop));
       const hasRadius = radius.every((prop) => allowed.includes(prop));
       return hasRadius && extra.length ? `what \`radius\` reads, ${code(extra)}` : code(allowed);

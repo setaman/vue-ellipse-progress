@@ -1,6 +1,4 @@
 import { describe, it, expect } from "vite-plus/test";
-import Circle from "@/components/Circle/Circle.vue";
-import HalfCircle from "@/components/Circle/HalfCircle.vue";
 import { mountCircle } from "@/../tests/helper";
 
 const localFactory = (props) => mountCircle({ colorFill: "black", emptyColorFill: "black", ...props });
@@ -10,20 +8,20 @@ const linePositionTests = (linePositionProp, selector, half = false, empty = fal
     describe("linePosition.mode.center", () => {
       const wrapper = localFactory({ [linePositionProp]: "center", half });
       const fillCircleWrapper = wrapper.find(selector);
-      const circleWrapper = wrapper.findComponent(half ? HalfCircle : Circle);
+      const { circle } = wrapper.vm;
 
       it("calculates the radius correctly", () => {
-        const expectedRadius = empty ? circleWrapper.vm.emptyRadius : circleWrapper.vm.radius;
-        const fillCircleRadius = empty ? circleWrapper.vm.emptyFillRadius : circleWrapper.vm.fillRadius;
+        const expectedRadius = empty ? circle.emptyRadius.value : circle.radius.value;
+        const fillCircleRadius = empty ? circle.emptyFillRadius.value : circle.fillRadius.value;
         expect(fillCircleRadius).to.equal(expectedRadius);
       });
 
       it("applies the radius to SVG elements correctly", () => {
         let expectedValue = "";
         if (half) {
-          expectedValue = empty ? circleWrapper.vm.emptyFillPath : circleWrapper.vm.fillPath;
+          expectedValue = empty ? circle.emptyFillPath.value : circle.fillPath.value;
         } else {
-          expectedValue = empty ? circleWrapper.vm.emptyRadius : circleWrapper.vm.radius;
+          expectedValue = empty ? circle.emptyRadius.value : circle.radius.value;
         }
         const value = fillCircleWrapper.element.getAttribute(half ? "d" : "r");
         expect(value).to.equal(`${expectedValue}`);
@@ -40,17 +38,17 @@ const linePositionTests = (linePositionProp, selector, half = false, empty = fal
         emptyThickness: thickness,
       });
       const fillCircleWrapper = wrapper.find(selector);
-      const circleWrapper = wrapper.findComponent(half ? HalfCircle : Circle);
+      const { circle } = wrapper.vm;
 
       it("calculates the radius correctly", () => {
-        const expectedRadius = (empty ? circleWrapper.vm.emptyRadius : circleWrapper.vm.radius) + thickness / 2;
-        const fillCircleRadius = empty ? circleWrapper.vm.emptyFillRadius : circleWrapper.vm.fillRadius;
+        const expectedRadius = (empty ? circle.emptyRadius.value : circle.radius.value) + thickness / 2;
+        const fillCircleRadius = empty ? circle.emptyFillRadius.value : circle.fillRadius.value;
         expect(fillCircleRadius).to.equal(expectedRadius);
       });
 
       it("applies the radius to SVG elements correctly", () => {
         let expectedValue = "";
-        const expectedRadius = (empty ? circleWrapper.vm.emptyRadius : circleWrapper.vm.radius) + thickness / 2;
+        const expectedRadius = (empty ? circle.emptyRadius.value : circle.radius.value) + thickness / 2;
         if (half) {
           expectedValue = ` M ${size / 2 - expectedRadius}, ${size / 2} a ${expectedRadius},${expectedRadius} 0 1,1 ${
             expectedRadius * 2
@@ -74,19 +72,19 @@ const linePositionTests = (linePositionProp, selector, half = false, empty = fal
         emptyThickness: thickness,
       });
       const fillCircleWrapper = wrapper.find(selector);
-      const circleWrapper = wrapper.findComponent(half ? HalfCircle : Circle);
+      const { circle } = wrapper.vm;
 
       it("calculates the radius correctly", () => {
         const calculatedOffset = thickness / 2 + offset;
-        const expectedRadius = (empty ? circleWrapper.vm.emptyRadius : circleWrapper.vm.radius) - calculatedOffset;
-        const fillCircleRadius = empty ? circleWrapper.vm.emptyFillRadius : circleWrapper.vm.fillRadius;
+        const expectedRadius = (empty ? circle.emptyRadius.value : circle.radius.value) - calculatedOffset;
+        const fillCircleRadius = empty ? circle.emptyFillRadius.value : circle.fillRadius.value;
         expect(fillCircleRadius).to.equal(expectedRadius);
       });
 
       it("applies the radius to SVG elements correctly", () => {
         const calculatedOffset = thickness / 2 + offset;
         let expectedValue = "";
-        const expectedRadius = (empty ? circleWrapper.vm.emptyRadius : circleWrapper.vm.radius) - calculatedOffset;
+        const expectedRadius = (empty ? circle.emptyRadius.value : circle.radius.value) - calculatedOffset;
         if (half) {
           expectedValue = ` M ${size / 2 - expectedRadius}, ${size / 2} a ${expectedRadius},${expectedRadius} 0 1,1 ${
             expectedRadius * 2
@@ -110,19 +108,19 @@ const linePositionTests = (linePositionProp, selector, half = false, empty = fal
         emptyThickness: thickness,
       });
       const fillCircleWrapper = wrapper.find(selector);
-      const circleWrapper = wrapper.findComponent(half ? HalfCircle : Circle);
+      const { circle } = wrapper.vm;
 
       it("calculates the radius correctly", () => {
         const calculatedOffset = thickness / 2 + offset;
-        const expectedRadius = (empty ? circleWrapper.vm.emptyRadius : circleWrapper.vm.radius) - calculatedOffset;
-        const fillCircleRadius = empty ? circleWrapper.vm.emptyFillRadius : circleWrapper.vm.fillRadius;
+        const expectedRadius = (empty ? circle.emptyRadius.value : circle.radius.value) - calculatedOffset;
+        const fillCircleRadius = empty ? circle.emptyFillRadius.value : circle.fillRadius.value;
         expect(fillCircleRadius).to.equal(expectedRadius);
       });
 
       it("applies the radius to SVG elements correctly", () => {
         const calculatedOffset = thickness / 2 + offset;
         let expectedValue = "";
-        const expectedRadius = (empty ? circleWrapper.vm.emptyRadius : circleWrapper.vm.radius) - calculatedOffset;
+        const expectedRadius = (empty ? circle.emptyRadius.value : circle.radius.value) - calculatedOffset;
         if (half) {
           expectedValue = ` M ${size / 2 - expectedRadius}, ${size / 2} a ${expectedRadius},${expectedRadius} 0 1,1 ${
             expectedRadius * 2

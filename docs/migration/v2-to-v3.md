@@ -131,6 +131,20 @@ that renders nothing shows the default circle:
 
 v2 threw on `:data="[entry, null]"`. v3 renders a circle with the props of the component for that entry.
 
+### Wrong input that is handled differently
+
+v3 parses a value when it is needed and reads only the options it knows. For input outside of the documented
+values this changes three things:
+
+- `null` for `linePosition` or `emptyLinePosition` (and `undefined` for them in a `data` entry) threw in v2. v3
+  renders the circle as long as no fill colour is set, and throws once `colorFill` or `emptyColorFill` needs the
+  position.
+- Keys of `loader` other than its six options (`color`, `thickness`, `line`, `lineMode`, `opacity`, `duration`) have
+  no effect. In v2 they reached the geometry of the loader: `:loader="{ size: 50 }"` drew a smaller loader.
+- A key `index` in a `data` entry has no effect. In v2 it changed the position that was calculated for that circle.
+
+**What to do:** nothing, if you pass documented values.
+
 ### No development warnings for wrong prop values
 
 Approved by the owner and recorded in [ADR 0017](../adr/0017-typed-root-props.md).

@@ -1,11 +1,9 @@
 import { describe, it, expect } from "vite-plus/test";
+import { mount } from "@vue/test-utils";
 import Circle from "@/components/Circle/Circle.vue";
-import HalfCircle from "@/components/Circle/HalfCircle.vue";
 import VueEllipseProgress from "@/components/VueEllipseProgress.vue";
 import { dotParser, calcThickness } from "@/components/optionsParser";
-import { factory, parseRawOptions, setCircleProps } from "@/../tests/helper";
-
-const localFactory = (props, container = Circle) => factory({ container, props });
+import { mountCircle, setCircleProps } from "@/../tests/helper";
 
 const randomNumberInRange = (min = 0, max = 10) => Math.floor(Math.random() * (max - min + 1)) + min;
 
@@ -15,21 +13,19 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
     const size = 200;
     const thickness = 4;
 
-    const wrapper = localFactory(
-      parseRawOptions({
-        size,
-        progress,
-        thickness,
-        emptyThickness: thickness,
-        animation: "default 0 0",
-      }),
-    );
+    const wrapper = mountCircle({
+      size,
+      progress,
+      thickness,
+      emptyThickness: thickness,
+      animation: "default 0 0",
+    });
     it("calculates the progress circle stroke offset correctly", () => {
       const radius = size / 2 - thickness / 2;
       const circumference = radius * 2 * Math.PI;
       const expectedOffset = circumference - (progress / 100) * circumference;
 
-      expect(wrapper.vm.progressOffset).to.equal(expectedOffset);
+      expect(wrapper.vm.circle.progressOffset.value).to.equal(expectedOffset);
     });
     it("calculates the negative progress circle stroke offset correctly", async () => {
       progress = -50;
@@ -38,7 +34,7 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
       const circumference = radius * 2 * Math.PI;
       const expectedOffset = circumference - (progress / 100) * circumference;
 
-      expect(wrapper.vm.progressOffset).to.equal(expectedOffset);
+      expect(wrapper.vm.circle.progressOffset.value).to.equal(expectedOffset);
     });
     it("applies the progress offset to circle SVG stroke", () => {
       const radius = size / 2 - thickness / 2;
@@ -54,7 +50,7 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
       const radius = size / 2 - thickness / 2;
       const circumference = radius * 2 * Math.PI;
 
-      expect(circumference - wrapper.vm.progressOffset).to.be.above(0);
+      expect(circumference - wrapper.vm.circle.progressOffset.value).to.be.above(0);
     });
   });
   describe("#size", () => {
@@ -63,17 +59,15 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
       const size = 200;
       const position = 200 / 2;
 
-      const wrapper = localFactory(
-        parseRawOptions({
-          progress,
-          size,
-        }),
-      );
+      const wrapper = mountCircle({
+        progress,
+        size,
+      });
 
       const circleProgressWrapper = wrapper.find("circle.ep-circle--progress");
       const circleEmptyWrapper = wrapper.find("circle.ep-circle--empty");
 
-      expect(wrapper.vm.position).to.equal(position);
+      expect(wrapper.findComponent(Circle).vm.position).to.equal(position);
 
       expect(circleProgressWrapper.element.getAttribute("cx")).to.equal(`${position}`);
       expect(circleProgressWrapper.element.getAttribute("cy")).to.equal(`${position}`);
@@ -88,16 +82,14 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
       const radius = size / 2 - thickness / 2;
       const circumference = radius * 2 * Math.PI;
 
-      const wrapper = localFactory(
-        parseRawOptions({
-          size,
-          progress,
-          thickness,
-          emptyThickness: thickness,
-        }),
-      );
+      const wrapper = mountCircle({
+        size,
+        progress,
+        thickness,
+        emptyThickness: thickness,
+      });
 
-      expect(wrapper.vm.circumference).to.equal(circumference);
+      expect(wrapper.findComponent(Circle).vm.circumference).to.equal(circumference);
     });
   });
   describe("#half", () => {
@@ -105,16 +97,13 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
     const size = 200;
     const thickness = 10;
 
-    const wrapper = localFactory(
-      parseRawOptions({
-        progress,
-        thickness,
-        size,
-        half: true,
-        animation: "default 0 0",
-      }),
-      HalfCircle,
-    );
+    const wrapper = mountCircle({
+      progress,
+      thickness,
+      size,
+      half: true,
+      animation: "default 0 0",
+    });
 
     const radius = size / 2 - thickness / 2;
     const position = size / 2 - radius;
@@ -143,12 +132,10 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
   describe("#dash", () => {
     it("applies the #dash value as string correctly", () => {
       const dash = "10 10";
-      const wrapper = localFactory(
-        parseRawOptions({
-          progress: 50,
-          dash,
-        }),
-      );
+      const wrapper = mountCircle({
+        progress: 50,
+        dash,
+      });
 
       const circleEmptyWrapper = wrapper.find("circle.ep-circle--empty");
       expect(circleEmptyWrapper.element.getAttribute("stroke-dasharray")).to.equal(`${dash}`);
@@ -159,7 +146,7 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
     const size = 200;
     const thickness = 10;
 
-    const wrapper = localFactory(parseRawOptions({ noData: true, progress, size }));
+    const wrapper = mountCircle({ noData: true, progress, size });
     const circleProgressWrapper = wrapper.find("circle.ep-circle--progress");
     const circleEmptyWrapper = wrapper.find("circle.ep-circle--empty");
 
@@ -183,7 +170,7 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
     const size = 200;
     const thickness = 10;
 
-    const wrapper = localFactory(parseRawOptions({ loading: true }));
+    const wrapper = mountCircle({ loading: true });
 
     const circleProgressWrapper = wrapper.find("circle.ep-circle--progress");
 
@@ -208,7 +195,7 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
     });
   });
   describe("#determinate", () => {
-    const wrapper = localFactory(parseRawOptions({ determinate: true }));
+    const wrapper = mountCircle({ determinate: true });
 
     it("loader circle has the loading animation class", () => {
       expect(wrapper.find(".animation__loading").exists()).to.be.true;
@@ -222,18 +209,19 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
     });
   });
   describe("#angle", () => {
-    const circleWrapper = localFactory(parseRawOptions({ progress: 50 }));
+    const wrapper = mountCircle({ progress: 50 });
+    const circleWrapper = wrapper.findComponent(Circle);
     it("sets the rotation of the svg container to default, if not defined", () => {
       expect(circleWrapper.element.style.transform).to.equal("rotate(-90deg)");
     });
     it("sets the rotation of the svg container correctly", async () => {
       const angle = 80;
-      await circleWrapper.setProps({ options: { ...circleWrapper.props().options, angle } });
+      await setCircleProps(wrapper, { angle });
       expect(circleWrapper.element.style.transform).to.equal(`rotate(${angle}deg)`);
     });
     it("sets @0 value as the rotation of the svg container correctly", async () => {
       const angle = 0;
-      await circleWrapper.setProps({ options: { ...circleWrapper.props().options, angle } });
+      await setCircleProps(wrapper, { angle });
       expect(circleWrapper.element.style.transform).to.equal(`rotate(${angle}deg)`);
     });
   });
@@ -263,8 +251,7 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
     data.push({ progress: 50, gap: 0 });
     data.push({ progress: 50 });
 
-    const wrapper = factory({
-      container: VueEllipseProgress,
+    const wrapper = mount(VueEllipseProgress, {
       props: {
         data,
         gap: globalGap,
@@ -272,7 +259,6 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
         size,
         dot: globalDot,
       },
-      isCircleFactory: false,
     });
     const circleWrappers = wrapper.findAllComponents(Circle);
 

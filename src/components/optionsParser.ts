@@ -1,15 +1,13 @@
 import type { CSSProperties } from "vue";
 import { getNumberIfValid, isValidNumber } from "@/utils";
-import type { VeProgressDot, VeProgressLoader } from "../types";
+import type { LineCap, VeProgressDot, VeProgressLineMode, VeProgressLoader } from "../types";
 import type {
   ParsedAnimation,
-  ParsedCircleOptions,
   ParsedDash,
   ParsedDot,
   ParsedLineMode,
   ParsedLinePosition,
   ParsedLoader,
-  RawCircleOptions,
 } from "./internal";
 
 export const lineModeParser = (lineMode: string, multiple?: boolean): ParsedLineMode => {
@@ -79,26 +77,16 @@ export const linePositionParser = (linePosition: string): ParsedLinePosition => 
 
 export const loaderParser = (
   loader: VeProgressLoader,
-  options: Pick<RawCircleOptions, "color" | "line" | "lineMode" | "multiple" | "thickness" | "size">,
+  options: {
+    line: LineCap;
+    lineMode: VeProgressLineMode;
+    multiple?: boolean;
+    thickness: number | string;
+    size: number;
+  },
 ): ParsedLoader => ({
   ...loader,
-  color: loader.color || options.color,
   line: loader.line || options.line,
   lineMode: lineModeParser(loader.lineMode || options.lineMode, options.multiple),
   thickness: calcThickness(loader.thickness || options.thickness, options.size),
-});
-
-export const parseOptions = (options: RawCircleOptions): ParsedCircleOptions => ({
-  ...options,
-  thickness: calcThickness(options.thickness, options.size),
-  emptyThickness: calcThickness(options.emptyThickness, options.size),
-  globalThickness: calcThickness(options.globalThickness, options.size),
-  dot: dotParser(options.dot, options.size),
-  globalDot: dotParser(options.globalDot, options.size),
-  dash: dashParser(options.dash),
-  lineMode: lineModeParser(options.lineMode, options.multiple),
-  linePosition: linePositionParser(options.linePosition),
-  emptyLinePosition: linePositionParser(options.emptyLinePosition),
-  animation: animationParser(options.animation),
-  loader: loaderParser(options.loader, options),
 });

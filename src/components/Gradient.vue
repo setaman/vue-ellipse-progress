@@ -17,38 +17,14 @@
     />
   </component>
 </template>
-<script lang="ts">
-import type { PropType } from "vue";
+<script setup lang="ts">
+import { computed } from "vue";
 import { isValidNumber } from "@/utils";
-import type { VeProgressGradient } from "@/types";
+import type { VeProgressGradient } from "../types";
 
-export default {
-  name: "Gradient",
-  props: {
-    color: {
-      type: Object as PropType<VeProgressGradient>,
-      required: true,
-    },
-    type: {
-      type: String,
-      required: true,
-    },
-    uid: {
-      type: Number,
-      required: true,
-    },
-  },
-  methods: {
-    isValidNumber(value: unknown) {
-      return isValidNumber(value);
-    },
-  },
-  computed: {
-    // `string` and not the two tag names: the template sets `area-hidden`, which is not an SVG attribute (a typo of
-    // `aria-hidden` that v2 renders as it is), and a union of tag names would check the attributes against SVG
-    gradientComponent(): string {
-      return this.color.radial ? "radialGradient" : "linearGradient";
-    },
-  },
-};
+const props = defineProps<{ color: VeProgressGradient; type: string; uid: number }>();
+
+// `string` and not the two tag names: the template sets `area-hidden`, which is not an SVG attribute (a typo of
+// `aria-hidden` that v2 renders as it is), and a union of tag names would check the attributes against SVG
+const gradientComponent = computed((): string => (props.color.radial ? "radialGradient" : "linearGradient"));
 </script>

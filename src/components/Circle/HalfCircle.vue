@@ -2,13 +2,12 @@
   <g
     class="ep-half-circle"
     :style="{
-      transitionDuration: styles.transitionDuration,
       transitionTimingFunction: styles.transitionTimingFunction,
       transform: `rotate(${angle}deg)`,
     }"
   >
     <path
-      v-if="options.emptyColorFill !== 'transparent'"
+      v-if="hasEmptyColorFill"
       :fill="emptyColorFill"
       class="ep-half-circle--empty__fill"
       :d="emptyFillPath"
@@ -19,12 +18,12 @@
     >
     </path>
     <path
-      :stroke-width="options.emptyThickness"
+      :stroke-width="emptyThickness"
       fill="transparent"
       :stroke="emptyColor"
       class="ep-half-circle--empty"
       :d="emptyPath"
-      :stroke-linecap="options.line"
+      :stroke-linecap="line"
       :stroke-dasharray="emptyDasharray"
       :style="{
         transitionDuration: animationDuration,
@@ -34,7 +33,7 @@
     >
     </path>
     <path
-      v-if="options.colorFill !== 'transparent'"
+      v-if="hasColorFill"
       class="ep-half-circle--progress__fill"
       :d="fillPath"
       :fill="colorFill"
@@ -43,59 +42,53 @@
     </path>
     <fade-in-transition>
       <g v-if="isLoading">
-        <half-circle-loader :options="{ ...options, ...options.loader }" />
+        <half-circle-loader :circle="circle" />
       </g>
     </fade-in-transition>
     <path
-      ref="circleProgress"
-      :stroke-width="options.thickness"
+      :ref="setProgressElement"
+      :stroke-width="thickness"
       class="ep-half-circle--progress ep-circle--progress"
       :class="animationClass"
       :d="path"
       fill="transparent"
       :stroke="color"
       :stroke-dasharray="circumference"
-      :stroke-linecap="options.line"
+      :stroke-linecap="line"
       :style="styles"
     >
     </path>
   </g>
 </template>
-<script lang="ts">
-import CircleMixin from "./circleMixin";
+<script setup lang="ts">
+import type { UseCircleReturn } from "./useCircle";
+import { useProgressLine } from "./useProgressLine";
 import FadeInTransition from "../FadeInTransition.vue";
 import HalfCircleLoader from "./HalfCircleLoader.vue";
 
-export default {
-  name: "HalfCircleProgress",
-  components: { HalfCircleLoader, FadeInTransition },
-  mixins: [CircleMixin],
-  computed: {
-    circumference() {
-      return (this.radius * 2 * Math.PI) / 2;
-    },
-    path() {
-      return this.getPath(this.radius);
-    },
-    fillPath() {
-      return this.getPath(this.fillRadius);
-    },
-    emptyPath() {
-      return this.getPath(this.emptyRadius);
-    },
-    emptyFillPath() {
-      return this.getPath(this.emptyFillRadius);
-    },
-  },
-  methods: {
-    getPosition(radius: number) {
-      return this.options.size / 2 - radius;
-    },
-    getPath(radius: number) {
-      return ` M ${this.getPosition(radius)}, ${this.options.size / 2} a ${radius},${radius} 0 1,1 ${radius * 2},0`;
-    },
-  },
-};
+const props = defineProps<{ circle: UseCircleReturn }>();
+const {
+  angle,
+  animationDuration,
+  circumference,
+  color,
+  colorFill,
+  dataIsAvailable,
+  emptyColor,
+  emptyColorFill,
+  emptyDasharray,
+  emptyFillPath,
+  emptyPath,
+  emptyThickness,
+  fillPath,
+  hasColorFill,
+  hasEmptyColorFill,
+  isLoading,
+  line,
+  path,
+  thickness,
+} = props.circle;
+const { isInitialized, animationClass, strokeDashOffset, styles, setProgressElement } = useProgressLine(props.circle);
 </script>
 
 <style scoped lang="scss">
