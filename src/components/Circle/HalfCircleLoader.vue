@@ -7,7 +7,7 @@
       fill="transparent"
       :stroke="loaderColor"
       :stroke-dasharray="loaderCircumference"
-      :stroke-linecap="loader.line"
+      :stroke-linecap="loader.line ?? undefined"
       :style="{
         transitionTimingFunction: 'ease-in-out',
         transitionDuration: `${loaderDuration}ms`,

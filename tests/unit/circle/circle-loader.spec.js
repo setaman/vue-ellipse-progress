@@ -125,6 +125,13 @@ const loaderTests = (selector, half = false) => {
         ).element.style.opacity,
       ).to.equal("0.3");
     });
+    it("keeps an opacity of 0", () => {
+      expect(
+        mountCircle({ half, loading: true, loader: { opacity: 0 } }).find(
+          `.ep-${half ? "half-" : ""}circle--loader__container`,
+        ).element.style.opacity,
+      ).to.equal("0");
+    });
   });
   describe("loader.line", () => {
     it("applies line prop correctly", () => {

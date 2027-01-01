@@ -184,6 +184,50 @@ export interface VeProgressProps extends VeProgressData {
   data?: readonly VeProgressData[];
 }
 
+/**
+ * The scope `attrs` of the `circle-progress` slot. The keys listed here are the contract. Every other key is an
+ * internal of the component, typed `any`.
+ * @experimental The scope exposes internals and will change.
+ */
+export interface VeProgressCircleAttrs {
+  /** Radius of the progress circle. */
+  radius: number;
+  /** Centre on both axes, half of `size`. */
+  position: number;
+  /** Path length of the progress circle. */
+  circumference: number;
+  /** Dash offset for the current progress on a path of that length. */
+  strokeDashOffset: number;
+  /** The same for a shape with another path length. */
+  calculateProgressOffset: (pathLength: number) => number;
+  /** `"ep-circle--progress"`. */
+  class: string;
+  /** The animation classes, for `:class`. */
+  animationClass: (string | false)[];
+  /** Transition, offset and the `--ep-*` custom properties. */
+  styles: CSSProperties;
+  /** The part of `styles` that fits any path. */
+  baseStyles: CSSProperties;
+  /** The `color` prop as passed. */
+  color: NonNullable<VeProgressData["color"]>;
+  /** Stroke paint of the empty line, `url(#…)` for a gradient. */
+  emptyColor: string;
+  /** Progress line thickness in pixels. */
+  thickness: number;
+  /** The `line` prop as passed. */
+  line: VeProgressData["line"];
+  /** Radius of the empty circle. */
+  emptyRadius: number;
+  /** Dash array of the empty line, `undefined` for a strict `dash` without a count or a spacing. */
+  emptyDasharray: string | undefined;
+  /** The `size` prop as passed. */
+  size: VeProgressData["size"];
+  /** The `progress` prop as passed. */
+  progress: VeProgressData["progress"];
+  // eslint-disable-next-line typescript/no-explicit-any -- the untyped keys stay as readable as in v2 (ADR 0016)
+  [key: string]: any;
+}
+
 /** The slots of the `ve-progress` component. */
 export interface VeProgressSlots {
   /** Replaces the legend value. Not rendered when `legendFormatter` is set. */
@@ -196,6 +240,5 @@ export interface VeProgressSlots {
    * Replaces the progress circle element of a full circle.
    * @experimental The scope exposes internals and will change.
    */
-  // eslint-disable-next-line typescript/no-explicit-any -- the scope is not specified yet (ADR 0010, point 5)
-  "circle-progress"?: (scope: { attrs: Record<string, any> }) => unknown;
+  "circle-progress"?: (scope: { attrs: VeProgressCircleAttrs }) => unknown;
 }

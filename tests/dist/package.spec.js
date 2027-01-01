@@ -106,6 +106,7 @@ describe("built package", () => {
     const declaration = () => readFileSync(declarationFile, "utf8");
     const typeNames = [
       "VeProgressAnimation",
+      "VeProgressCircleAttrs",
       "VeProgressCounterTick",
       "VeProgressData",
       "VeProgressDot",
@@ -141,7 +142,7 @@ describe("built package", () => {
       for (const name of names) expect(allowed).toContain(name);
     });
 
-    it("exports exactly VeProgress, install, default and the ten type names", () => {
+    it("exports exactly VeProgress, install, default and the eleven type names", () => {
       const code = declaration();
       const exported = [...code.matchAll(/^export (?:declare )?(?:const|function|class|interface|type) (\w+)/gm)].map(
         (m) => m[1],

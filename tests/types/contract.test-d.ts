@@ -3,6 +3,7 @@
 import { expectTypeOf } from "vite-plus/test";
 import type {
   VeProgressAnimation,
+  VeProgressCircleAttrs,
   VeProgressCounterTick,
   VeProgressData,
   VeProgressDot,
@@ -169,3 +170,14 @@ expectTypeOf<NullableKeys>().toEqualTypeOf<
   | "determinate"
   | "reverse"
 >();
+
+// The scope of the `circle-progress` slot: the typed keys have their types, every other key stays readable
+declare const attrs: VeProgressCircleAttrs;
+expectTypeOf(attrs.radius).toBeNumber();
+expectTypeOf(attrs.color).toEqualTypeOf<string | VeProgressGradient>();
+expectTypeOf(attrs.animation).toBeAny();
+// @ts-expect-error `color` can be a gradient
+void attrs.color.toUpperCase();
+// as passed, also `undefined` from an entry of `data`
+expectTypeOf<VeProgressCircleAttrs["size"]>().toEqualTypeOf<number | null | undefined>();
+expectTypeOf<VeProgressCircleAttrs["line"]>().toEqualTypeOf<VeProgressProps["line"]>();

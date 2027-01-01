@@ -75,6 +75,11 @@ describe("[ EllipseProgressContainer.vue ]", () => {
       expect(wrapper.vm.computedLegend).to.equal(legend);
       expect(wrapper.vm.progress).to.equal(progress);
     });
+    it("shows a legend of 0 instead of the progress", async () => {
+      const wrapper = factory({ legend: 0, animation: "default 0 0" });
+      await wait(100);
+      expect(wrapper.find(".ep-legend--value__counter").element.textContent).to.equal("0");
+    });
   });
   describe("#hideLegend", () => {
     const wrapper = factory({ hideLegend: true });

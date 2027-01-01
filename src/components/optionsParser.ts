@@ -78,7 +78,7 @@ export const linePositionParser = (linePosition: string): ParsedLinePosition => 
 export const loaderParser = (
   loader: VeProgressLoader,
   options: {
-    line: LineCap;
+    line: LineCap | null;
     lineMode: VeProgressLineMode;
     multiple?: boolean;
     thickness: number | string;

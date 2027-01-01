@@ -22,6 +22,7 @@ export default install;
 
 export type {
   VeProgressAnimation,
+  VeProgressCircleAttrs,
   VeProgressCounterTick,
   VeProgressData,
   VeProgressDot,

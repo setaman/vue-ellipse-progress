@@ -1,6 +1,11 @@
 <template>
   <div class="ep-svg-container" :class="{ 'ep-reverse': reverse }">
-    <svg class="ep-svg" :height="size" :width="size" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      class="ep-svg"
+      :height="circleProps.size ?? undefined"
+      :width="circleProps.size ?? undefined"
+      xmlns="http://www.w3.org/2000/svg"
+    >
       <g class="ep-circle--container">
         <defs>
           <gradient
@@ -67,7 +72,6 @@ const uid = getCurrentInstance()!.uid;
 const circleProps = useCircleProps(props);
 const circle = useCircle(circleProps, props, uid);
 const {
-  size,
   reverse,
   half,
   dot,

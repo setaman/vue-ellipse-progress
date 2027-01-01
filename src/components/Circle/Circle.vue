@@ -75,6 +75,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import type { VeProgressCircleAttrs } from "../../types";
 import { calculateProgressOffset } from "./useCircle";
 import type { UseCircleReturn } from "./useCircle";
 import { useProgressLine } from "./useProgressLine";
@@ -110,7 +111,7 @@ const { isInitialized, animationClass, strokeDashOffset, styles, toggleIsAnimati
 
 // The scope of the `circle-progress` slot (ADR 0016, point 2). It reads every prop of the circle, so the template
 // reads it only when the application passed the slot: without need, any prop change would render this component.
-const slotAttrs = computed(() => ({
+const slotAttrs = computed((): VeProgressCircleAttrs => ({
   ...slotOptions.value,
   // progress circle
   position: position.value,

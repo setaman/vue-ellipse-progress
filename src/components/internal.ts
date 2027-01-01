@@ -53,7 +53,8 @@ export interface ParsedDot extends CSSProperties {
 
 /** Result of `loaderParser`: the loader options, with line, line mode and thickness filled from the circle. */
 export interface ParsedLoader extends Omit<VeProgressLoader, "line" | "lineMode" | "thickness"> {
-  line: LineCap;
+  /** `null` when neither `loader` nor the circle has one: no `stroke-linecap`. */
+  line: LineCap | null;
   lineMode: ParsedLineMode;
   /** Thickness in pixels. */
   thickness: number;

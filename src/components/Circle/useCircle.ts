@@ -1,15 +1,8 @@
 import { computed } from "vue";
 import type { CSSProperties } from "vue";
-import type { LineCap, VeProgressGradient, VeProgressLoader } from "@/types";
+import type { VeProgressGradient, VeProgressLoader } from "@/types";
 import { isValidNumber } from "@/utils";
-import type {
-  ParsedDashParts,
-  ParsedLineMode,
-  ParsedLoader,
-  PreviousCircle,
-  RadiusOptions,
-  RootProps,
-} from "../internal";
+import type { ParsedLineMode, ParsedLoader, PreviousCircle, RadiusOptions, RootProps } from "../internal";
 import {
   animationParser,
   calcThickness,
@@ -63,9 +56,10 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   );
 
   // passed through to the templates
-  // phase 4: `size` and `line` can be `null`, which the code treats as `0` and as no attribute. Accept it in the types
-  const size = computed(() => circleProps.size as number);
-  const line = computed(() => circleProps.line as LineCap);
+  // for the arithmetic, where a `size` of `null` counts as `0`. The `<svg>` gets the prop as passed
+  const size = computed(() => Number(circleProps.size));
+  // `null` and `undefined` both write no `stroke-linecap`
+  const line = computed(() => circleProps.line ?? undefined);
   const half = computed(() => circleProps.half);
   const loading = computed(() => circleProps.loading);
   const reverse = computed(() => circleProps.reverse);
@@ -81,8 +75,7 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
     );
   });
   const globalThickness = computed(() => calcThickness(container.rootProps.thickness, size.value));
-  // phase 4: `gap` can be `null`, which the radius calculation adds as `0`
-  const globalGap = computed(() => container.rootProps.gap as number);
+  const globalGap = computed(() => container.rootProps.gap);
   const dot = stableComputed(() => dotParser(circleProps.dot, size.value));
   const globalDot = stableComputed(() => dotParser(container.rootProps.dot, size.value));
   const dash = stableComputed(() => dashParser(circleProps.dash));
@@ -95,7 +88,8 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   const loader = stableComputed(
     () =>
       loaderParser(circleProps.loader, {
-        line: line.value,
+        // as passed: the slot hands out the parsed `loader`
+        line: circleProps.line,
         lineMode: circleProps.lineMode,
         multiple: multiple.value,
         thickness: circleProps.thickness,
@@ -103,10 +97,10 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
       }),
     isSameLoader,
   );
-  // phase 4: `progress` is a number, parse it without the string coercion
-  const progress = computed(() => parseFloat((circleProps.progress || 0) as unknown as string));
-  // phase 4: a string `angle` is returned as it is, parse it (ADR 0016, point 3)
-  const angle = computed(() => (isValidNumber(circleProps.angle) ? (circleProps.angle as number) : -90));
+  // parsed also when typed as a number: a string from a JavaScript application counts
+  const progress = computed(() => parseFloat(String(circleProps.progress || 0)));
+  // a string may carry a unit (`"45deg"`), and the dot adds to the angle, so it has to be a number
+  const angle = computed(() => (isValidNumber(circleProps.angle) ? parseFloat(String(circleProps.angle)) : -90));
 
   // geometry
   const radiusOptions = (lineThickness: number, mode: ParsedLineMode): RadiusOptions => ({
@@ -117,7 +111,8 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
     lineMode: mode,
     index: container.index,
     gap: circleProps.gap,
-    globalGap: globalGap.value,
+    // a `gap` of `null` adds nothing
+    globalGap: globalGap.value ?? 0,
     globalDot: globalDot.value,
     globalThickness: globalThickness.value,
     previousCircles: previousCircles.value,
@@ -161,11 +156,10 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   }));
   const animationDuration = computed(() => `${animation.value.duration}ms`);
   const emptyDasharray = computed(() => {
-    const parts = dash.value as ParsedDashParts;
-    if (!parts.count || !parts.spacing) {
-      // phase 4: this is an object for a strict dash whose count or spacing is zero or not a number (ADR 0016, point 3)
-      return dash.value as string;
-    }
+    const parts = dash.value;
+    if (typeof parts === "string") return parts;
+    // a strict dash without a count or a spacing has no dashes
+    if (!parts.count || !parts.spacing) return undefined;
     const dashPercent = (1 - parts.spacing) / parts.count;
     const spacingPercent = parts.spacing / parts.count;
     // the line break and the spaces are part of the attribute as v2 renders it
@@ -197,7 +191,6 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   // dot
   const dotContainerSize = computed(() => radius.value * 2 + dot.value.size);
   const dotContainerFullRotationDeg = computed(() => (half.value ? 180 : 360));
-  // phase 4: with a string `angle` these concatenate strings (ADR 0016, point 3)
   const dotStart = computed(() => (half.value ? angle.value - 90 : angle.value + 90));
   const dotEnd = computed(() => {
     const value = half.value && progress.value < 0 ? progress.value - 100 : progress.value;
@@ -244,15 +237,16 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
     key in circleProps.loader
       ? circleProps.loader[key]
       : (circleProps as CircleProps & Pick<VeProgressLoader, LoaderOnlyOption>)[key];
-  // phase 4: `opacity` and `duration` may be strings and are passed on as they are, parse them to numbers
+  // `Number` and not `parseFloat`: a value with a unit, such as `"50%"`, is not valid and gives the default
   const loaderOpacity = computed(() => {
-    const value = loaderOption("opacity") as number | undefined;
-    // phase 4: `0` counts as not set (ADR 0016, point 3)
-    return value && value >= 0 ? value : 0.55;
+    const value = loaderOption("opacity");
+    // `0` is an opacity, an empty string is not set
+    return (value || value === 0) && Number(value) >= 0 ? Number(value) : 0.55;
   });
   const loaderDuration = computed(() => {
-    const value = loaderOption("duration") as number | undefined;
-    return value && value >= 0 ? value : 1000;
+    const value = loaderOption("duration");
+    // a duration of `0` is not set (ADR 0016, point 6)
+    return value && Number(value) >= 0 ? Number(value) : 1000;
   });
   const loaderAnimationDuration = computed(() =>
     half.value ? `${loaderDuration.value}ms` : `${loaderDuration.value * 2}ms, ${loaderDuration.value}ms`,
@@ -263,6 +257,8 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   const slotOptions = computed(() => ({
     index: container.index,
     ...circleProps,
+    // the spread has it, but its type does not say so: `progress` has no default
+    progress: circleProps.progress,
     ...(multiple.value && { multiple: true, data: undefined }),
     globalDot: globalDot.value,
     globalGap: globalGap.value,

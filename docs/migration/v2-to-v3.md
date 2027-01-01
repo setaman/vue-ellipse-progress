@@ -166,6 +166,93 @@ so nothing rendered there. It renders now as in production, with the value of th
 `VeProgress.props` still lists every prop with its default, so a wrapper component can keep using it. The entries
 have no `validator` any more, and a `type` only for the boolean props and `legend-formatter`.
 
+### A string `angle` is read as a number
+
+Approved by the owner and recorded in [ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 3.
+
+v2 used a string `angle` as text. With a dot on a full circle, `angle="45"` placed the dot at a wrong position
+(`rotate(4590180deg)` at 50 percent), and with a unit (`angle="45deg"`) nothing was rotated. v3 reads the number:
+both rotate the circle and the dot by 45 degrees. A value that is no number stays `-90`. The `circle-progress`
+slot gets `attrs.angle` as you pass it, as before.
+
+**Who is affected:** applications that pass an `angle` with a unit, which had no effect so far. A unit other than
+degrees is not converted: `"1turn"` rotates by 1 degree.
+
+**What to do:** pass the number of degrees you want, or remove the `angle` to keep the default of `-90`.
+
+### `:legend="0"` shows `0`
+
+Approved by the owner and recorded in [ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 3.
+
+v2 took the number `0` as no legend and showed the progress (the string `"0"` worked). v3 shows `0`. An empty string,
+`null` and `undefined` still mean that no legend is given.
+
+**Who is affected:** applications that pass `:legend="0"` to get the progress as the legend.
+
+**What to do:** pass `null`, or no `legend` at all.
+
+### A loader `opacity` of `0` is kept
+
+Approved by the owner and recorded in [ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 3.
+
+v2 replaced `loader: { opacity: 0 }` with the default `0.55`. v3 draws the loader with opacity `0`, so it is
+invisible. A missing or negative value is still `0.55`. A `duration` of `0` still means that none is set (1000 ms).
+
+**Who is affected:** applications that pass `opacity: 0` and expect to see the loader.
+
+**What to do:** remove the `opacity` to keep the default, or pass the value you want.
+
+### A strict `dash` without a count or a spacing renders no dash array
+
+Approved by the owner and recorded in [ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 3.
+
+For `dash="strict …"` with a count or spacing that is zero, missing or not a number, v2 rendered
+`stroke-dasharray="[object Object]"` on the empty line, which browsers ignore. v3 renders no `stroke-dasharray`. The
+line looks the same. In the `circle-progress` slot, `attrs.emptyDasharray` is `undefined` where it was the parsed
+object `{ count, spacing }`.
+
+**Who is affected:** slot code that reads `count` or `spacing` from `attrs.emptyDasharray`, and tests or CSS selectors
+that match the attribute.
+
+**What to do:** slot code finds the parsed object in `attrs.dash`.
+
+### Gradients render `aria-hidden`
+
+Approved by the owner and recorded in [ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 3.
+
+v2 wrote the attribute `area-hidden="true"`, a typo, on the `<linearGradient>` and `<radialGradient>` elements. v3
+writes `aria-hidden="true"`.
+
+**Who is affected:** snapshot tests and selectors that match the old attribute.
+
+**What to do:** update the snapshot or the selector.
+
+### The legend counts once when its value changes during the initial delay
+
+Approved by the owner and recorded in [ADR 0019](../adr/0019-fixes-of-the-legend-count.md), point 1.
+
+The counter waits for the delay of the `animation` before its first count. When the legend value (`legend`, else
+`progress`) changed during that wait, v2 counted to the new value at once and started a second count when the delay
+was over: from `50` to `60` the legend reached `60`, ran on to about `118` and jumped back. v3 counts once, at once,
+to the new value.
+
+**Who is affected:** tests or a `legend-formatter` that saw the values of the second count.
+
+**What to do:** nothing.
+
+### A legend value that differs by `0.1` or less is shown
+
+Approved by the owner and recorded in [ADR 0019](../adr/0019-fixes-of-the-legend-count.md), point 2.
+
+v2 did not count over a difference of `0.1` or less and did not show the new value either, unless the duration of
+the `animation` was `0`: `:legend="0.05"` showed `0.00`, and a change from `1.00` to `1.05` stayed at `1.00`. v3
+shows the new value at once, without a count.
+
+**Who is affected:** applications with a legend (or a `progress` without a `legend`) that is `0.1` or less, or that
+changes by `0.1` or less. They now show the value they pass.
+
+**What to do:** nothing.
+
 ## New: type declarations
 
 v3 ships its own TypeScript declarations (`dist/veprogress.d.ts`), v2 had none. Nothing changes at runtime and
@@ -178,7 +265,13 @@ props check their keyword and leave the rest open, so `animation="rs 700 300"`, 
 `line-position="out"` complete in the editor, and a typo such as `animation="bounse"` is an error. `<ve-progress>`
 and `<VeProgress>` are typed in templates without any setup. Exported types: `VeProgressProps`, `VeProgressSlots`,
 `VeProgressData`, `VeProgressGradient`, `VeProgressDot`, `VeProgressLoader`, `VeProgressCounterTick`,
-`VeProgressAnimation`, `VeProgressLineMode` and `VeProgressLinePosition`.
+`VeProgressCircleAttrs`, `VeProgressAnimation`, `VeProgressLineMode` and `VeProgressLinePosition`.
+
+The scope of the `circle-progress` slot is typed: `attrs` is a `VeProgressCircleAttrs`
+([ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 2). It types `radius`, `position`,
+`circumference`, `strokeDashOffset`, `calculateProgressOffset`, `class`, `animationClass`, `styles`, `baseStyles`,
+`color`, `emptyColor`, `thickness`, `line`, `emptyRadius`, `emptyDasharray`, `size` and `progress`. Every other key
+is still readable and has the type `any`.
 
 **What can show up as a type error after the upgrade** in a TypeScript project, in templates (`vue-tsc` or the
 editor) and in code such as `h(VeProgress, { ... })`. All of these were already wrong or unchecked in v2:
@@ -201,6 +294,10 @@ editor) and in code such as `h(VeProgress, { ... })`. All of these were already 
 - A template ref to the component that reads the instance, such as `progressRef.value.$el`. The component type
   has `$props` and `$slots` only, because the instance was never public API. For the root element, cast the ref:
   `(progressRef.value as ComponentPublicInstance).$el`.
+
+- Slot code that uses a typed key of `attrs` in the `circle-progress` slot in a way that does not fit every value of
+  the key. `attrs.color.toUpperCase()` is an error because `color` can be a gradient, and `attrs.size * 2` because
+  `size` can be `null` or `undefined`.
 
 **If the project wrote its own types for the package, remove them:** a `declare module "vue-ellipse-progress"`
 shim and your own `GlobalComponents` line for `VeProgress`. The package brings both now. Mostly a leftover does
@@ -238,3 +335,9 @@ The user-facing docs live in `setaman/vue-ellipse-progress-docs`. Needed changes
   component name (section "New: type declarations" above).
 - Check the examples for number props written as plain attributes (`size="200"`, `progress="50"`, `gap="10"`)
   and change them to bindings (`:size="200"`): they are type errors now and were Vue warnings before.
+- Document the typed keys of the `circle-progress` slot scope with their types (`VeProgressCircleAttrs`, section
+  "New: type declarations" above), and that the other keys are internals that a later major version may remove.
+- Say that the internals of the component are not reachable through a template ref (section "The component
+  instance has no internals any more" above), in case an example reads one.
+- Say that an object passed as a prop (`data`, `color`, `loader`, `dot`) has to be reactive or replaced to be
+  picked up (section "Objects changed in place without reactivity are no longer picked up" above).

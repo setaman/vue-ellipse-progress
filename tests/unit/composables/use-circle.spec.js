@@ -114,8 +114,7 @@ describe("useCircle", () => {
       `${length * ((1 - 0.33) / 7)},\n              ${length * (0.33 / 7)}`,
     );
     expect(setup({ dash: "10 5" }).emptyDasharray.value).toBe("10 5");
-    // the v2 fault of ADR 0016, point 3
-    expect(setup({ dash: "strict 0 0.5" }).emptyDasharray.value).toEqual({ count: 0, spacing: 0.5 });
+    expect(setup({ dash: "strict 0 0.5" }).emptyDasharray.value).toBeUndefined();
   });
 
   it("refers to its gradients by url", () => {
@@ -129,7 +128,7 @@ describe("useCircle", () => {
     });
   });
 
-  it("places the dot, and keeps the v2 result for a string angle", () => {
+  it("places the dot, also for a string angle", () => {
     expect(values(setup({ dot: "10 red" }), ["dotContainerSize", "dotStart", "dotEnd"])).toEqual({
       dotContainerSize: 200,
       dotStart: 0,
@@ -139,7 +138,7 @@ describe("useCircle", () => {
       dotStart: -180,
       dotEnd: -432,
     });
-    expect(setup({ angle: "45" }).dotEnd.value).toBe("4590180");
+    expect(values(setup({ angle: "45" }), ["dotStart", "dotEnd"])).toEqual({ dotStart: 135, dotEnd: 315 });
   });
 
   it("gives the loader the values of the circle where it has none", () => {
@@ -178,9 +177,9 @@ describe("useCircle", () => {
       loaderAnimationDuration: "500ms",
     });
     expect(half.loaderPath.value).toBe(" M 17, 100 a 83,83 0 1,1 166,0");
-    // `0` counts as not set, for `opacity` this is the v2 fault of ADR 0016, point 3
+    // `0` counts as not set, except for `opacity`
     const zero = setup({ loader: { opacity: 0, duration: 0, thickness: 0 } });
-    expect(values(zero, ["loaderOpacity", "loaderDuration"])).toEqual({ loaderOpacity: 0.55, loaderDuration: 1000 });
+    expect(values(zero, ["loaderOpacity", "loaderDuration"])).toEqual({ loaderOpacity: 0, loaderDuration: 1000 });
     expect(zero.loader.value.thickness).toBe(10);
   });
 

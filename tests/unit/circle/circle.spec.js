@@ -141,6 +141,10 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
       const circleEmptyWrapper = wrapper.find("circle.ep-circle--empty");
       expect(circleEmptyWrapper.element.getAttribute("stroke-dasharray")).to.equal(`${dash}`);
     });
+    it("draws no dashes for a strict dash without a spacing", () => {
+      const empty = mountCircle({ dash: "strict 10" }).find("circle.ep-circle--empty");
+      expect(empty.element.hasAttribute("stroke-dasharray")).to.equal(false);
+    });
   });
   describe("#noData", () => {
     const progress = 60;
@@ -224,6 +228,10 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
       const angle = 0;
       await setCircleProps(wrapper, { angle });
       expect(circleWrapper.element.style.transform).to.equal(`rotate(${angle}deg)`);
+    });
+    it("rotates by the number of a string value", async () => {
+      await setCircleProps(wrapper, { angle: "45deg" });
+      expect(circleWrapper.element.style.transform).to.equal("rotate(45deg)");
     });
   });
   describe("#data", () => {

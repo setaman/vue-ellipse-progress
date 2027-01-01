@@ -72,14 +72,16 @@ export function useCounter(value: () => number | string, animation: () => Parsed
     }
     if (elapsed.value < duration.value && difference.value > 0.1) {
       requestFrame();
-    }
-    if (elapsed.value >= duration.value) {
+    } else {
+      // the count is over, or the difference is too small to animate
       currentValue.value = end.value;
       reset();
     }
   };
 
   watch(value, () => {
+    // during the initial delay the count starts now, the delayed one would count on top of it
+    clearTimeout(timer);
     start.value = currentValue.value;
     reset();
     requestFrame();
