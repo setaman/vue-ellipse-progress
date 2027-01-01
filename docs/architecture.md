@@ -99,7 +99,8 @@ what the radius calculation reads. All sources are strict TypeScript
    previous to the new value with `requestAnimationFrame` (`useCounter.ts`) and passes a `counterTick` to the
    slot content of the root: the result of `legendFormatter`, else the default slot of the application, else the
    formatted value. Whether the formatter returns HTML is decided once, from what it returns for a zeroed
-   `counterTick`. Counting is JavaScript, not CSS.
+   `counterTick`. The root always forwards this content, so `Counter` renders with the root, as in v2
+   ([ADR 0018](adr/0018-legend-slot-always-forwarded.md)). Counting is JavaScript, not CSS.
 
 ## The composables of a circle
 
