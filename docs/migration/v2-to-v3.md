@@ -180,6 +180,17 @@ degrees is not converted: `"1turn"` rotates by 1 degree.
 
 **What to do:** pass the number of degrees you want, or remove the `angle` to keep the default of `-90`.
 
+### `:legend="0"` shows `0`
+
+Approved by the owner and recorded in [ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 3.
+
+v2 took the number `0` as no legend and showed the progress (the string `"0"` worked). v3 shows `0`. An empty string,
+`null` and `undefined` still mean that no legend is given.
+
+**Who is affected:** applications that pass `:legend="0"` to get the progress as the legend.
+
+**What to do:** pass `null`, or no `legend` at all.
+
 ## New: type declarations
 
 v3 ships its own TypeScript declarations (`dist/veprogress.d.ts`), v2 had none. Nothing changes at runtime and

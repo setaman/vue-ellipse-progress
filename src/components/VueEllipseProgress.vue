@@ -138,7 +138,8 @@ const computedLegend = computed(() => {
   if (loading || noData) {
     return 0;
   }
-  return legend ? legend : getNumberIfValid(progress) || 0;
+  // a legend of `0` is shown, an empty string is no legend
+  return legend || legend === 0 ? legend : getNumberIfValid(progress) || 0;
 });
 // phase 4: the formatter result is `unknown`, and only what it returns for `defaultCounterTick` is tested here.
 // The template passes it to `v-html` as a string (`as string`) for every tick; make that one checked conversion.
