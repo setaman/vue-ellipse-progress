@@ -88,12 +88,9 @@ commitlint. Keep this table in sync when the tooling changes.
   `dist/veprogress.d.ts`, so a new export or type name there is a public API change. A JSDoc comment on a value in
   this file also lands in the built JavaScript. `tests/dist-types` and `tests/dist/package.spec.js` pin the
   exports of the built declaration.
-- All components except `Counter.vue` are `<script setup lang="ts">` (next section). `Counter.vue` is Options API in
-  `<script lang="ts">` with a plain `export default { ... }` until PR 4.5. Do not wrap it in `defineComponent`: the
-  content mapper does that for the type check, and with the wrapper in the source the Vue compiler reads every
-  template name through the instance proxy, which changes what a template sees when an application has a global
-  mixin (roadmap, findings of PR 3.2). A cast that claims something that is not true at runtime carries a
-  `// phase 4:` comment that says what would replace it; `grep -rn "phase 4:" src` lists the ones that are left.
+- All components are `<script setup lang="ts">` (next section). A cast that claims something that is not true at
+  runtime carries a `// phase 4:` comment that says what would replace it; `grep -rn "phase 4:" src` lists the ones
+  that are left.
 
 ## Internals redesign (phase 4, ADR 0013 to 0016)
 
@@ -105,7 +102,8 @@ Rules for converted code (ADR 0013, 0014):
 
 - Components are `<script setup lang="ts">`. No Options API, no mixin, no `this`, no `defineExpose`.
 - Reactive logic that is shared or deserves a name is a Vue composable: a function named `use*`, called in `setup`,
-  that takes props or refs and returns refs (`useCircleProps()`, `useCircle()`, `useInitialAnimation()`). Name values
+  that takes props or refs and returns refs (`useCircleProps()`, `useCircle()`, `useInitialAnimation()`,
+  `useCounter()`). A composable that gets single props takes getters (`() => value`), not their values. Name values
   after what they are in the component: `rootProps` (what `defineProps` returns in the root), `circleProps` (the props
   as they apply to one circle), `circle` (the parsed and derived values of one circle). No "model", "source", "store"
   or "context" objects, no `create*` factories for reactive state. Parsers and radius maths are pure functions with

@@ -343,6 +343,31 @@ built file is 6.6 kB smaller (57.23 kB, 12.52 kB gzip).
 Found on the way: an HTML comment in a template is kept by the build and rendered for every user; `AGENTS.md` has
 the rule.
 
+4.5 is done: `Counter` is `<script setup lang="ts">`, so all components are, and the count is the composable
+`useCounter()` in `components/useCounter.ts`, with the formulas of v2 unchanged. It takes getters for the value,
+the animation and the loading state and returns `counterTick`. The counter clears its delay timer and cancels its
+animation frame on unmount.
+Not done, on the owner's decision of 2027-01-01 ([ADR 0018](adr/0018-legend-slot-always-forwarded.md), which
+replaces the legend part of ADR 0014, rule 7): the root does not get two template branches for the default slot,
+and `Counter` does not render the formatter result itself. Both were built and measured: they save one render of
+`Counter` for a change that leaves the legend as it is (a `color` change on 100 instances 31.5 ms against
+33.5 ms, every other benchmark the same), and cost a new count when a default slot is added or removed while
+mounted, later calls of `legendFormatter` and the scope attribute of the `<span>` around the value. So the legend
+behaves as in v2, the two migration guide entries and the DOM difference that the row above expected do not
+exist, and the update cost table is unchanged.
+Benchmark on the machine of the pull request (means of three runs each, `dev` before in brackets): mounting 100
+instances 195 ms (207 ms), a `progress` update on 100 instances 34 ms (34 ms), three circles through `data`
+0.50 ms (0.48 ms). The runs of one state differ by more than that, so the benchmark shows no change.
+`pnpm test` runs 591 cases: one new case checks that no frame and no timer is pending after an unmount. No case
+was removed; seven counter cases read `counterTick` where they read internals of the counter.
+Checked by hand and not kept in the repository: the built files before and after render the same DOM and hand out
+the same `circle-progress` scope in the 11 scenarios of 4.4, and the same legend for 10 sets of props with 4 sets
+of slots (numbers and strings as `legend`, a formatter with and without HTML, `loading`, `noData`, `hideLegend`,
+several circles), after the mount, after a new value and after a `color` change; a count with a duration hands the
+same keys to the default slot and ends on the same value. The built file counts, takes a new value, a default
+slot and a formatter on `vue` 3.2.0 and 3.5.48, and mounts, updates and renders on the server on 3.2.0, 3.3.13,
+3.4.38 and 3.5.48. The built file is 0.17 kB larger (57.40 kB, 12.51 kB gzip, 11.05 kB brotli).
+
 Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and rules it changes, adds the
 migration guide entry of every behaviour it changes, reports the size of the built file and lists every edited
 or replaced test with its reason. No test is removed without a replacement.
@@ -429,7 +454,11 @@ typed props (ADR 0012); ADR 0017 replaced them with typed props in phase 4.
   unmount. When the file is done, the test environment removes `cancelAnimationFrame` from the globals, and a
   frame timer that is still pending then throws. Not reproduced in 100 local runs (Node 22 and 26, this branch and
   `dev`). To fix when the unit tests are modernised (ADR 0008): stop the pending frames at the end of a spec file.
-  For phase 4: the counter should cancel its frame when it is unmounted.
+  Since PR 4.5 the counter releases its frame and timer when it is unmounted. Still open: the specs that never
+  unmount their components keep counters running until the file is done.
+- PR 4.5, not changed (v2 behaves the same): when the legend value changes during the initial delay of the counter,
+  the count runs at once, and the delay timer starts a second count afterwards. From `50` to `60` the legend counts
+  to `60`, then runs on to about `118` and jumps back to `60`.
 - Phase 4 research (2026-12-22), not part of the redesign: the legend height is measured on mount and when
   `hideLegend` changes, so legend slot content that changes its height later is clipped or leaves a gap (v2
   users could call the undocumented `updateLegendHeight()` through a ref, which ADR 0016 closes; a
