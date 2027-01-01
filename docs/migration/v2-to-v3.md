@@ -229,6 +229,8 @@ writes `aria-hidden="true"`.
 
 ### The legend counts once when its value changes during the initial delay
 
+Approved by the owner and recorded in [ADR 0019](../adr/0019-legend-counts-once-during-the-delay.md).
+
 The counter waits for the delay of the `animation` before its first count. When the legend value (`legend`, else
 `progress`) changed during that wait, v2 counted to the new value at once and started a second count when the delay
 was over: from `50` to `60` the legend reached `60`, ran on to about `118` and jumped back. v3 counts once, at once,
@@ -322,3 +324,7 @@ The user-facing docs live in `setaman/vue-ellipse-progress-docs`. Needed changes
   and change them to bindings (`:size="200"`): they are type errors now and were Vue warnings before.
 - Document the typed keys of the `circle-progress` slot scope with their types (`VeProgressCircleAttrs`, section
   "New: type declarations" above), and that the other keys are internals that a later major version may remove.
+- Say that the internals of the component are not reachable through a template ref (section "The component
+  instance has no internals any more" above), in case an example reads one.
+- Say that an object passed as a prop (`data`, `color`, `loader`, `dot`) has to be reactive or replaced to be
+  picked up (section "Objects changed in place without reactivity are no longer picked up" above).

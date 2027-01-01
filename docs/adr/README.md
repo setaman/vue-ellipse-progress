@@ -23,3 +23,4 @@ Decision, Consequences and Alternatives considered. An accepted ADR is not edite
 | [0016](0016-behaviour-changes-of-the-redesign.md)            | What users can notice: instance internals, `circle-progress` slot scope, fixed and kept v2 behaviour | Accepted                                            |
 | [0017](0017-typed-root-props.md)                             | The root component declares its props with types                                                     | Accepted                                            |
 | [0018](0018-legend-slot-always-forwarded.md)                 | The legend keeps its v2 structure: the default slot is always forwarded                              | Accepted                                            |
+| [0019](0019-legend-counts-once-during-the-delay.md)          | The legend counts once when its value changes during the initial delay                               | Accepted                                            |

@@ -370,8 +370,9 @@ slot and a formatter on `vue` 3.2.0 and 3.5.48, and mounts, updates and renders 
 
 4.6 is done: the fixes of ADR 0016, point 3, each in its own commit with a test (a string `angle` is parsed,
 `:legend="0"` shows `0`, a loader `opacity: 0` stays `0`, a strict `dash` without count or spacing renders no dash
-array, gradients carry `aria-hidden`), and one more that the owner approved on the way: a legend value that changes
-during the initial delay of the counter counts once. The `// phase 4:` markers are gone, and the `circle-progress`
+array, gradients carry `aria-hidden`), and one more that the owner approved on the way
+([ADR 0019](adr/0019-legend-counts-once-during-the-delay.md)): a legend value that changes during the initial delay
+of the counter counts once. The `// phase 4:` markers are gone, and the `circle-progress`
 slot scope is typed as `VeProgressCircleAttrs`, the eleventh exported type. The two validator markers and the gradient
 stop with `offset: 0` were done with the typed root props. Migration guide: an entry for each fix and for the slot
 type.
@@ -380,7 +381,11 @@ half circle), and one for `aria-hidden` that runs for each of the 8 gradient set
 removed; three cases of `use-circle.spec.js` assert the fixed values where they pinned the v2 faults.
 Checked by hand and not kept in the repository: for 213 sets of props, each with and without the `circle-progress`
 slot, the built files before and after the type changes (the `refactor` and `feat(types)` commits) render the same
-server HTML and hand out the same scope, key order included. The built file on `vue` 3.2.0, 3.3, 3.4 and 3.5: TODO.
+server HTML and hand out the same scope, key order included. In the DOM, the built file of `dev` and the built file
+of this pull request differ only where a fix applies (the comparison of PR 4.3 and 4.4 plus sets with `null`, numeric
+strings and the fixed values); a loader `opacity` or `duration` given as a numeric string is written as its number
+(`"0.30"` as `0.3`), which is the same CSS. The built file passes the smoke test and shows the six fixes on `vue`
+3.2.0, 3.3.13, 3.4.38 and 3.5.48, and renders on the server with all four.
 The built file is 0.89 kB larger (58.29 kB, 12.70 kB gzip, 11.22 kB brotli).
 
 Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and rules it changes, adds the
@@ -512,5 +517,3 @@ typed props (ADR 0012); ADR 0017 replaced them with typed props in phase 4.
   both lines use the merged props, which hold only the entry's own enumerable keys. An entry that sets `gap` to
   `undefined` used the gap of the component in v2 as well, but showed `undefined` in `previousCircles` of the
   `circle-progress` scope; the scope now shows the gap that is used.
-- PR 4.6: ADR 0016 names two more notes for the documentation site that the migration guide does not list there yet:
-  the internals of the component are not reachable through a ref, and objects have to be reactive or replaced.
