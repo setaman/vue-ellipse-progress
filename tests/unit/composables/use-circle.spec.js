@@ -129,7 +129,7 @@ describe("useCircle", () => {
     });
   });
 
-  it("places the dot, and keeps the v2 result for a string angle", () => {
+  it("places the dot, also for a string angle", () => {
     expect(values(setup({ dot: "10 red" }), ["dotContainerSize", "dotStart", "dotEnd"])).toEqual({
       dotContainerSize: 200,
       dotStart: 0,
@@ -139,7 +139,7 @@ describe("useCircle", () => {
       dotStart: -180,
       dotEnd: -432,
     });
-    expect(setup({ angle: "45" }).dotEnd.value).toBe("4590180");
+    expect(values(setup({ angle: "45" }), ["dotStart", "dotEnd"])).toEqual({ dotStart: 135, dotEnd: 315 });
   });
 
   it("gives the loader the values of the circle where it has none", () => {

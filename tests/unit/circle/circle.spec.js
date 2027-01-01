@@ -225,6 +225,10 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
       await setCircleProps(wrapper, { angle });
       expect(circleWrapper.element.style.transform).to.equal(`rotate(${angle}deg)`);
     });
+    it("rotates by the number of a string value", async () => {
+      await setCircleProps(wrapper, { angle: "45deg" });
+      expect(circleWrapper.element.style.transform).to.equal("rotate(45deg)");
+    });
   });
   describe("#data", () => {
     const size = 600;

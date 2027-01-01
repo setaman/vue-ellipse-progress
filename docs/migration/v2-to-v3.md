@@ -166,6 +166,20 @@ so nothing rendered there. It renders now as in production, with the value of th
 `VeProgress.props` still lists every prop with its default, so a wrapper component can keep using it. The entries
 have no `validator` any more, and a `type` only for the boolean props and `legend-formatter`.
 
+### A string `angle` is read as a number
+
+Approved by the owner and recorded in [ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 3.
+
+v2 used a string `angle` as text. With a dot on a full circle, `angle="45"` placed the dot at a wrong position
+(`rotate(4590180deg)` at 50 percent), and with a unit (`angle="45deg"`) nothing was rotated. v3 reads the number:
+both rotate the circle and the dot by 45 degrees. A value that is no number stays `-90`. The `circle-progress`
+slot gets `attrs.angle` as you pass it, as before.
+
+**Who is affected:** applications that pass an `angle` with a unit, which had no effect so far. A unit other than
+degrees is not converted: `"1turn"` rotates by 1 degree.
+
+**What to do:** pass the number of degrees you want, or remove the `angle` to keep the default of `-90`.
+
 ## New: type declarations
 
 v3 ships its own TypeScript declarations (`dist/veprogress.d.ts`), v2 had none. Nothing changes at runtime and

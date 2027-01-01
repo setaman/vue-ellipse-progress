@@ -105,8 +105,8 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   );
   // phase 4: `progress` is a number, parse it without the string coercion
   const progress = computed(() => parseFloat((circleProps.progress || 0) as unknown as string));
-  // phase 4: a string `angle` is returned as it is, parse it (ADR 0016, point 3)
-  const angle = computed(() => (isValidNumber(circleProps.angle) ? (circleProps.angle as number) : -90));
+  // a string may carry a unit (`"45deg"`), and the dot adds to the angle, so it has to be a number
+  const angle = computed(() => (isValidNumber(circleProps.angle) ? parseFloat(String(circleProps.angle)) : -90));
 
   // geometry
   const radiusOptions = (lineThickness: number, mode: ParsedLineMode): RadiusOptions => ({
@@ -197,7 +197,6 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   // dot
   const dotContainerSize = computed(() => radius.value * 2 + dot.value.size);
   const dotContainerFullRotationDeg = computed(() => (half.value ? 180 : 360));
-  // phase 4: with a string `angle` these concatenate strings (ADR 0016, point 3)
   const dotStart = computed(() => (half.value ? angle.value - 90 : angle.value + 90));
   const dotEnd = computed(() => {
     const value = half.value && progress.value < 0 ? progress.value - 100 : progress.value;
