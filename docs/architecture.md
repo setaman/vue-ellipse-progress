@@ -86,7 +86,7 @@ what the radius calculation reads. All sources are strict TypeScript
 5. **Circle geometry.** `useCircle()` computes the radii (`radiusCalculation.ts` depends on line mode, thickness,
    dot size, gap and `previousCircles`), the circumference (`2πr`, half of that for a half circle), the stroke dash
    offset from `progress` and the CSS custom properties. `Circle` and `HalfCircle` draw the progress line with
-   `Circle/useProgressLine.ts`: its classes, its styles and the animation listeners. The loaders have their own
+   `Circle/useProgressLine.ts`: its classes, its styles and the handler of the animation events. The loaders have their own
    radius, from the loader's thickness and line mode.
 6. **Animation.** Everything animated is CSS. The keyframes live in the unscoped style block of
    `CircleContainer.vue` and read `--ep-*` custom properties set on the circle element (the `--ep-dot-*` ones on
@@ -120,7 +120,8 @@ The two composables of [ADR 0014](adr/0014-use-circle-composables.md) take a cir
 - `Circle/useInitialAnimation.ts`: `isInitialized` turns true after the delay of the initial animation. Used by
   `Circle`, `HalfCircle` and `CircleDot`, each with its own state.
 - `Circle/useProgressLine.ts`: what `Circle` and `HalfCircle` share for the progress line (`animationClass`,
-  `strokeDashOffset`, `styles` and the function ref that listens to the animation events).
+  `strokeDashOffset`, `styles` and `toggleIsAnimationPlaying`, which their templates bind to `animationstart` and
+  `animationend` of the progress element).
 - `stableComputed.ts`: a `computed` that keeps its previous object while the content is the same. Used for
   the parsed objects.
 

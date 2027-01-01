@@ -12,17 +12,6 @@ export function useProgressLine(circle: UseCircleReturn) {
   const toggleIsAnimationPlaying = (): void => {
     void nextTick(() => (isAnimationPlaying.value = !isAnimationPlaying.value));
   };
-  let progressElement: Element | null = null;
-  // the function ref of the progress element, Vue calls it again on every render
-  const setProgressElement = (element: unknown): void => {
-    if (element === progressElement) return;
-    progressElement?.removeEventListener("animationstart", toggleIsAnimationPlaying);
-    progressElement?.removeEventListener("animationend", toggleIsAnimationPlaying);
-    progressElement = element as Element | null;
-    progressElement?.addEventListener("animationstart", toggleIsAnimationPlaying);
-    progressElement?.addEventListener("animationend", toggleIsAnimationPlaying);
-  };
-
   const isDrawn = computed(() => circle.isProgressShown.value && isInitialized.value);
   const animationClass = computed(() => [
     isAnimationPlaying.value && "ep-animation-playing",
@@ -39,5 +28,5 @@ export function useProgressLine(circle: UseCircleReturn) {
     "animation-duration": circle.animationDuration.value,
   }));
 
-  return { isInitialized, isAnimationPlaying, animationClass, strokeDashOffset, styles, setProgressElement };
+  return { isInitialized, isAnimationPlaying, animationClass, strokeDashOffset, styles, toggleIsAnimationPlaying };
 }

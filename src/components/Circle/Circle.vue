@@ -54,7 +54,8 @@
     </fade-in-transition>
     <slot name="circle-progress" :attrs="$slots['circle-progress'] && slotAttrs">
       <circle
-        :ref="setProgressElement"
+        @animationstart="toggleIsAnimationPlaying"
+        @animationend="toggleIsAnimationPlaying"
         class="ep-circle--progress"
         :class="animationClass"
         :r="radius"
@@ -105,7 +106,7 @@ const {
   slotOptions,
   thickness,
 } = circle;
-const { isInitialized, animationClass, strokeDashOffset, styles, setProgressElement } = useProgressLine(circle);
+const { isInitialized, animationClass, strokeDashOffset, styles, toggleIsAnimationPlaying } = useProgressLine(circle);
 
 // The scope of the `circle-progress` slot (ADR 0016, point 2). It reads every prop of the circle, so the template
 // reads it only when the application passed the slot: without need, any prop change would render this component.

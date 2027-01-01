@@ -311,8 +311,8 @@ with `offset: 0` warns" and "the colour validator returns a boolean" of ADR 0016
 `<script setup lang="ts">`, the five circle components take `circle` as their one prop, and `circleMixin.ts`,
 `parseOptions` and the bridge are deleted (`Counter` follows in 4.5). New: `Circle/useInitialAnimation.ts` (the
 initial delay, its timer cleared on unmount) and `Circle/useProgressLine.ts` (what `Circle` and `HalfCircle` share
-for the progress line; its function ref adds and removes the animation listeners, so they are removed on unmount,
-which v2 meant to do and did not). `useCircle()` returns `slotOptions`, the options object of v2 for the
+for the progress line; the templates bind its handler to `animationstart` and `animationend`, so Vue removes the
+listeners with the element, which v2 meant to do and did not). `useCircle()` returns `slotOptions`, the options object of v2 for the
 `circle-progress` scope; `Circle` builds the scope only when the application passed the slot. The parsed `loader`
 does not read the circle's `color` any more.
 Update cost: a `progress` change runs no parser and no radius function and renders the root, the circle component
@@ -336,10 +336,10 @@ initial delay before and after it ends; the built file mounts, updates and rende
 3.2.0, 3.3.13, 3.4.38 and 3.5.48. What differs from the build before, for input outside of the documented values
 (migration guide): `null` for `linePosition` or `emptyLinePosition` renders while no fill is drawn and no slot
 scope is built, and keys of `loader` that are no loader options and a key `index` in a `data` entry have no
-effect. For any input: inside the scope's `loader` object the key `color` comes last when the loader has no
+effect on what the component draws (the slot scope still shows them). For any input: inside the scope's `loader` object the key `color` comes last when the loader has no
 colour of its own, as with the default `loader`; keys and values are the same. The internal components have the names
 of their files in the devtools (`Circle`, `HalfCircle` instead of `CircleProgress`, `HalfCircleProgress`). The
-built file is 6.3 kB smaller (57.52 kB, 12.57 kB gzip).
+built file is 6.6 kB smaller (57.23 kB, 12.52 kB gzip).
 Found on the way: an HTML comment in a template is kept by the build and rendered for every user; `AGENTS.md` has
 the rule.
 

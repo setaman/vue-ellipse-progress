@@ -46,7 +46,8 @@
       </g>
     </fade-in-transition>
     <path
-      :ref="setProgressElement"
+      @animationstart="toggleIsAnimationPlaying"
+      @animationend="toggleIsAnimationPlaying"
       :stroke-width="thickness"
       class="ep-half-circle--progress ep-circle--progress"
       :class="animationClass"
@@ -88,7 +89,7 @@ const {
   path,
   thickness,
 } = circle;
-const { isInitialized, animationClass, strokeDashOffset, styles, setProgressElement } = useProgressLine(circle);
+const { isInitialized, animationClass, strokeDashOffset, styles, toggleIsAnimationPlaying } = useProgressLine(circle);
 </script>
 
 <style scoped lang="scss">

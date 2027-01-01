@@ -140,8 +140,8 @@ values this changes three things:
   renders the circle as long as nothing needs the position, and throws once a fill colour (`colorFill`,
   `emptyColorFill`) or a `circle-progress` slot, whose scope holds it, does.
 - Keys of `loader` other than its six options (`color`, `thickness`, `line`, `lineMode`, `opacity`, `duration`) have
-  no effect. In v2 they reached the geometry of the loader: `:loader="{ size: 50 }"` drew a smaller loader.
-- A key `index` in a `data` entry has no effect. In v2 it changed the position that was calculated for that circle.
+  no effect on what the component draws. In v2 they reached the geometry of the loader: `:loader="{ size: 50 }"` drew a smaller loader.
+- A key `index` in a `data` entry has no effect on what the component draws. In v2 it changed the position that was calculated for that circle.
 
 **What to do:** nothing, if you pass documented values.
 

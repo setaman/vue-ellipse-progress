@@ -359,4 +359,8 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   };
 }
 
+/**
+ * What `useCircle()` returns: an object of computed refs. `CircleContainer` creates it once per circle and never
+ * replaces it, so a child or a composable can keep the object and read `circle.x.value`.
+ */
 export type UseCircleReturn = ReturnType<typeof useCircle>;
