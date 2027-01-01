@@ -456,9 +456,9 @@ typed props (ADR 0012); ADR 0017 replaced them with typed props in phase 4.
   `dev`). To fix when the unit tests are modernised (ADR 0008): stop the pending frames at the end of a spec file.
   Since PR 4.5 the counter releases its frame and timer when it is unmounted. Still open: the specs that never
   unmount their components keep counters running until the file is done.
-- PR 4.5, not changed (v2 behaves the same): when the legend value changes during the initial delay of the counter,
+- ~~PR 4.5, not changed (v2 behaves the same): when the legend value changes during the initial delay of the counter,
   the count runs at once, and the delay timer starts a second count afterwards. From `50` to `60` the legend counts
-  to `60`, then runs on to about `118` and jumps back to `60`.
+  to `60`, then runs on to about `118` and jumps back to `60`.~~ Fixed in PR 4.6.
 - Phase 4 research (2026-12-22), not part of the redesign: the legend height is measured on mount and when
   `hideLegend` changes, so legend slot content that changes its height later is clipped or leaves a gap (v2
   users could call the undocumented `updateLegendHeight()` through a ref, which ADR 0016 closes; a

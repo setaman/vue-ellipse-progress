@@ -190,7 +190,8 @@ keeps that.
 
 `useCounter.ts`: `useCounter(value, animation, loading)` takes three getters and returns `counterTick`, a `computed`
 of the type `VeProgressCounterTick`. A new `value` starts a count from the value shown now. The first count waits for
-the delay of the `animation`, unless the component is loading at mount or the duration is `0`. The pending timer and
+the delay of the `animation`, unless the component is loading at mount or the duration is `0`; a value that changes
+during that wait counts at once, and the delayed count is dropped. The pending timer and
 animation frame are released on unmount.
 
 ## Public surface in the DOM and slots

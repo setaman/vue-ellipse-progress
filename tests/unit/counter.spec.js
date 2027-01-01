@@ -201,6 +201,21 @@ describe("[ Counter.vue ]", () => {
       expect(counterWrapper.element.textContent).to.equal("0");
     });
   });
+  describe("#delay", () => {
+    it("counts once to a value that changes during the delay", async () => {
+      vi.useFakeTimers();
+      const wrapper = factory({ legend: 50, animation: "default 500 1000" });
+      vi.advanceTimersByTime(100);
+      await wrapper.setProps({ legend: 60 });
+      // the count to 60 ends before the delay does
+      vi.advanceTimersByTime(700);
+      vi.advanceTimersByTime(400);
+      await nextTick();
+      expect(wrapper.findComponent(Counter).element.textContent).to.equal("60");
+      expect(vi.getTimerCount()).to.equal(0);
+      vi.useRealTimers();
+    });
+  });
   describe("#unmount", () => {
     it("leaves no frame and no timer pending, during the delay and during the count", () => {
       vi.useFakeTimers();

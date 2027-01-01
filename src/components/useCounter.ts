@@ -80,6 +80,8 @@ export function useCounter(value: () => number | string, animation: () => Parsed
   };
 
   watch(value, () => {
+    // during the initial delay the count starts now, the delayed one would count on top of it
+    clearTimeout(timer);
     start.value = currentValue.value;
     reset();
     requestFrame();

@@ -227,6 +227,17 @@ writes `aria-hidden="true"`.
 
 **What to do:** update the snapshot or the selector.
 
+### The legend counts once when its value changes during the initial delay
+
+The counter waits for the delay of the `animation` before its first count. When the legend value (`legend`, else
+`progress`) changed during that wait, v2 counted to the new value at once and started a second count when the delay
+was over: from `50` to `60` the legend reached `60`, ran on to about `118` and jumped back. v3 counts once, at once,
+to the new value.
+
+**Who is affected:** tests or a `legend-formatter` that saw the values of the second count.
+
+**What to do:** nothing.
+
 ## New: type declarations
 
 v3 ships its own TypeScript declarations (`dist/veprogress.d.ts`), v2 had none. Nothing changes at runtime and
