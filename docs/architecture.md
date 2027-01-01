@@ -1,8 +1,8 @@
 # Architecture
 
-How the library works on `dev` today: the path from props to SVG. All components except `Counter` are
-`<script setup lang="ts">` ([ADR 0013](adr/0013-script-setup-and-composables.md)) and work with composables;
-`Counter` is still Options API. It is updated with every structural change.
+How the library works on `dev` today: the path from props to SVG. All components are `<script setup lang="ts">`
+([ADR 0013](adr/0013-script-setup-and-composables.md)) and work with composables. It is updated with every
+structural change.
 
 ## Entry point
 
@@ -32,7 +32,7 @@ VueEllipseProgress.vue            root: wrapper, legend, the list of previous ci
 │   │   ├── HalfCircleLoader.vue
 │   │   └── FadeInTransition.vue
 │   └── CircleDot.vue             dot at the end of the line
-└── Counter.vue                   animated legend number
+└── Counter.vue                   animated legend number (the count is in useCounter.ts)
 ```
 
 `Circle`, `HalfCircle`, `CircleLoader`, `HalfCircleLoader` and `CircleDot` take one prop, `circle`, the values of
@@ -95,8 +95,11 @@ what the radius calculation reads. All sources are strict TypeScript
    loading, without data or before initialisation the class is `animation__none`); later changes of `progress`
    are a CSS transition of `stroke-dashoffset`. `ep-animation-playing` switches the transition off while the
    keyframe animation runs (Safari workaround).
-7. **Legend.** For a single circle only (`data` with more than one entry hides it), `Counter` counts from the previous to the new value with `requestAnimationFrame` and passes a
-   `counterTick` to the default slot or to `legendFormatter`. Counting is JavaScript, not CSS.
+7. **Legend.** For a single circle only (`data` with more than one entry hides it), `Counter` counts from the
+   previous to the new value with `requestAnimationFrame` (`useCounter.ts`) and passes a `counterTick` to the
+   slot content of the root: the result of `legendFormatter`, else the default slot of the application, else the
+   formatted value. Whether the formatter returns HTML is decided once, from what it returns for a zeroed
+   `counterTick`. Counting is JavaScript, not CSS.
 
 ## The composables of a circle
 
@@ -181,6 +184,13 @@ differs from its own.
 `opacity` and `duration` in the last rows are not props. v2 hands the loader the options of its circle with the
 loader options on top, so these two keys of a `data` entry reach the loader when `loader` has none. `useCircle()`
 keeps that.
+
+## The composable of the legend
+
+`useCounter.ts`: `useCounter(value, animation, loading)` takes three getters and returns `counterTick`, a `computed`
+of the type `VeProgressCounterTick`. A new `value` starts a count from the value shown now. The first count waits for
+the delay of the `animation`, unless the component is loading at mount or the duration is `0`. The pending timer and
+animation frame are released on unmount.
 
 ## Public surface in the DOM and slots
 

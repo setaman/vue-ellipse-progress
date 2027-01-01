@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vite-plus/test";
+import { describe, it, expect, vi } from "vite-plus/test";
 import { mount } from "@vue/test-utils";
 import Counter from "@/components/Counter.vue";
 import VueEllipseProgress from "@/components/VueEllipseProgress.vue";
@@ -124,7 +124,8 @@ describe("[ Counter.vue ]", () => {
         const counterWrapper = wrapper.findComponent(Counter);
 
         it("counts the decimals correctly", () => {
-          expect(counterWrapper.vm.decimalsCount).to.equal(decimalsCount);
+          const decimals = counterWrapper.vm.counterTick.currentFormattedValue.split(delimiter)[1] || "";
+          expect(decimals.length).to.equal(decimalsCount);
         });
 
         it("renders the start value with the correct number of decimals places", () => {
@@ -149,7 +150,7 @@ describe("[ Counter.vue ]", () => {
 
         if (legend.toString().includes(",")) {
           it("accepts `,` as delimiter", () => {
-            expect(counterWrapper.vm.delimiter).to.equal(",");
+            expect(counterWrapper.vm.counterTick.currentFormattedValue).to.have.string(",");
           });
 
           it("displays the provided #value with `,` as delimiter", () => {
@@ -157,7 +158,7 @@ describe("[ Counter.vue ]", () => {
           });
 
           it("converts #value to decimal correctly, if provided with `,` as delimiter", () => {
-            expect(counterWrapper.vm.end).to.equal(parseFloat(legend.toString().replace(",", ".")));
+            expect(counterWrapper.vm.counterTick.end).to.equal(parseFloat(legend.toString().replace(",", ".")));
           });
         }
 
@@ -165,7 +166,7 @@ describe("[ Counter.vue ]", () => {
           const endValue = parseFloat(legend.toString().replace(",", "."));
           const startValue = 0;
           const diff = Math.abs(endValue - startValue);
-          expect(counterWrapper.vm.difference).to.equal(diff);
+          expect(counterWrapper.vm.counterTick.difference).to.equal(diff);
         });
 
         it("calculates the one step count value correctly", () => {
@@ -174,7 +175,7 @@ describe("[ Counter.vue ]", () => {
           const diff = Math.abs(endValue - startValue);
           const duration = animation.duration;
           const oneStepCountValue = diff / duration;
-          expect(counterWrapper.vm.oneStepDifference).to.equal(oneStepCountValue);
+          expect(counterWrapper.vm.counterTick.oneStepDifference).to.equal(oneStepCountValue);
         });
 
         it("calculates the one step count value correctly with 0 duration", async () => {
@@ -182,7 +183,7 @@ describe("[ Counter.vue ]", () => {
           const endValue = parseFloat(legend.toString().replace(",", "."));
           const startValue = 0;
           const diff = Math.abs(endValue - startValue);
-          expect(counterWrapper.vm.oneStepDifference).to.equal(diff);
+          expect(counterWrapper.vm.counterTick.oneStepDifference).to.equal(diff);
         });
       });
     }
@@ -193,11 +194,23 @@ describe("[ Counter.vue ]", () => {
         legend: 50,
         animation: "default 500 1000",
       }).findComponent(Counter);
-      expect(counterWrapper.vm.currentValue).to.equal(0);
+      expect(counterWrapper.vm.counterTick.currentRawValue).to.equal(0);
       expect(counterWrapper.element.textContent).to.equal("0");
       await wait(300);
-      expect(counterWrapper.vm.currentValue).to.equal(0);
+      expect(counterWrapper.vm.counterTick.currentRawValue).to.equal(0);
       expect(counterWrapper.element.textContent).to.equal("0");
+    });
+  });
+  describe("#unmount", () => {
+    it("leaves no frame and no timer pending, during the delay and during the count", () => {
+      vi.useFakeTimers();
+      for (const time of [0, 1100]) {
+        const wrapper = factory({ legend: 50, animation: "default 500 1000" });
+        vi.advanceTimersByTime(time);
+        wrapper.unmount();
+        expect(vi.getTimerCount()).to.equal(0);
+      }
+      vi.useRealTimers();
     });
   });
 });
