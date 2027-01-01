@@ -88,15 +88,12 @@ commitlint. Keep this table in sync when the tooling changes.
   `dist/veprogress.d.ts`, so a new export or type name there is a public API change. A JSDoc comment on a value in
   this file also lands in the built JavaScript. `tests/dist-types` and `tests/dist/package.spec.js` pin the
   exports of the built declaration.
-- `VueEllipseProgress.vue` and `Circle/CircleContainer.vue` are converted to `<script setup lang="ts">` (next
-  section). The other components are Options API in `<script lang="ts">` with a plain `export default { ... }`.
-  Do not wrap it in `defineComponent`: the content mapper does that for the type check, and with the wrapper in the source the Vue
-  compiler reads every template name through the instance proxy, which changes what a template sees when an
-  application has a global mixin (roadmap, findings of PR 3.2). Only the mixin, a `.ts` file, uses
-  `defineComponent`. This holds for every component that phase 4 has not converted yet (see the next section).
-  Phase 3 converted the files in place; an escape it could not avoid (a cast through `unknown`, or one that claims
-  something that is not true at runtime) carries a `// phase 4:` comment that says what phase 4 does instead;
-  `grep -rn "phase 4:" src` lists the ones that are left.
+- All components except `Counter.vue` are `<script setup lang="ts">` (next section). `Counter.vue` is Options API in
+  `<script lang="ts">` with a plain `export default { ... }` until PR 4.5. Do not wrap it in `defineComponent`: the
+  content mapper does that for the type check, and with the wrapper in the source the Vue compiler reads every
+  template name through the instance proxy, which changes what a template sees when an application has a global
+  mixin (roadmap, findings of PR 3.2). A cast that claims something that is not true at runtime carries a
+  `// phase 4:` comment that says what would replace it; `grep -rn "phase 4:" src` lists the ones that are left.
 
 ## Internals redesign (phase 4, ADR 0013 to 0016)
 
@@ -113,13 +110,16 @@ Rules for converted code (ADR 0013, 0014):
   as they apply to one circle), `circle` (the parsed and derived values of one circle). No "model", "source", "store"
   or "context" objects, no `create*` factories for reactive state. Parsers and radius maths are pure functions with
   plain names. Where two forms do the same job, the simpler one wins.
-- A derived value reads only the props it needs. Never spread or copy the props of a circle; a new value is one more
-  computed ref in `useCircle()`.
-- Components declare their props with types (`defineProps<VeProgressProps>()` in the root,
-  `defineProps<{ circle: UseCircleReturn }>()` in an internal component). No runtime prop declarations. A default
-  is a destructure default (`const { size = 200 } = defineProps<Props>()`), `withDefaults` is not used. A props type from another file is imported with a relative path
+- A derived value reads only the props it needs. Never spread or copy the props of a circle (the one exception is
+  `slotOptions`, the scope of the `circle-progress` slot); a new value is one more computed ref in `useCircle()`.
+- Components declare their props with types and destructure them (`defineProps<VeProgressProps>()` in the root,
+  `const { circle } = defineProps<{ circle: UseCircleReturn }>()` in an internal component). No runtime prop
+  declarations. A default is a destructure default (`const { size = 200 } = defineProps<Props>()`), `withDefaults`
+  is not used. `CircleContainer` keeps the props object, because the two composables read from it. A props type from another file is imported with a relative path
   (`"../types"`, not `"@/types"`): the Vue compiler reads the file itself (`compilerFs` in `vite.config.ts`) and
   cannot resolve an alias or a package without the TypeScript API, which TypeScript 7 does not have.
+- No HTML comment in a template: the build keeps it and every user gets it in the DOM. A note on the template goes
+  into the script.
 - Runtime API of `vue` 3.2.0 only (peer range, ADR 0007): no `toValue`, `useId`, `useTemplateRef`, `defineModel`,
   `onWatcherCleanup`. Template refs are function refs (`:ref="setElement"`), never names.
   `tests/dist/vue-imports.spec.js` checks the imports of the built file against the export list of 3.2.0.
@@ -143,6 +143,9 @@ The safety net (ADR 0015), written against the v2 structure in PR 4.1:
   when one of them moves, move the mock with it, or the counts are empty for the wrong reason.
 - `pnpm bench` (`tests/bench`): timings for 100 instances. A report for the pull request, never a gate, and not
   part of `pnpm test`.
+- Specs mount one circle with `mountCircle(props)` (`tests/helper.js`: `CircleContainer` with these props of
+  `<ve-progress>`), change them with `setCircleProps(wrapper, props)`, read a value of the circle from
+  `wrapper.vm.circle` and reach a circle component with `wrapper.findComponent(Circle)`.
 - The ported v2 cases stay. Edit a case only in how it mounts a component, or where the internal it reads no
   longer exists; then replace it by a case that asserts the same behaviour on the composable's result or the DOM.
   List every edited or replaced case with its reason in the pull request. Remove no case without a replacement.

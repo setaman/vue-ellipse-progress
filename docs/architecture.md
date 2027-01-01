@@ -1,8 +1,8 @@
 # Architecture
 
-How the library works on `dev` today: the path from props to SVG. The structure is between that of v2.2.0 (Vue 3
-Options API) and that of the redesign: the root and `CircleContainer` are converted, the other components are not
-yet. It is updated with every structural change.
+How the library works on `dev` today: the path from props to SVG. All components except `Counter` are
+`<script setup lang="ts">` ([ADR 0013](adr/0013-script-setup-and-composables.md)) and work with composables;
+`Counter` is still Options API. It is updated with every structural change.
 
 ## Entry point
 
@@ -35,23 +35,20 @@ VueEllipseProgress.vue            root: wrapper, legend, the list of previous ci
 └── Counter.vue                   animated legend number
 ```
 
-`Circle`, `HalfCircle`, `CircleLoader`, `HalfCircleLoader` and `CircleDot` share `Circle/circleMixin.ts`. Radius maths lives in
-`Circle/radiusCalculation.ts`. The root and `CircleContainer` are `<script setup lang="ts">` and work through the
-composables `Circle/useCircleProps.ts` and `Circle/useCircle.ts` (with `stableComputed.ts`, see below). The root
-destructures its typed props with their defaults (`const { size = 200, ... } = defineProps<VeProgressProps>()`);
-string-shorthand props are parsed by the functions of `components/optionsParser.ts`.
+`Circle`, `HalfCircle`, `CircleLoader`, `HalfCircleLoader` and `CircleDot` take one prop, `circle`, the values of
+`Circle/useCircle.ts`. Radius maths lives in `Circle/radiusCalculation.ts`. The root and `CircleContainer` work
+through the composables `Circle/useCircleProps.ts` and `Circle/useCircle.ts` (with `stableComputed.ts`, see below).
+The root destructures its typed props with their defaults
+(`const { size = 200, ... } = defineProps<VeProgressProps>()`); string-shorthand props are parsed by the functions of
+`components/optionsParser.ts`.
 
 **Types.** `src/types.ts` is the public type contract (`VeProgressProps`, `VeProgressSlots` and the value types,
 [ADR 0010](adr/0010-public-type-contract.md)), and the root component declares its props with it. `RootProps` in
 `components/internal.ts` is the same type with every prop that has a default set. `src/keywords.ts` holds the keyword
 lists of the string props, from which the types are derived.
-`components/internal.ts` has the types of the internal data: the options of one circle before and after parsing.
-All sources are strict TypeScript. The root and `CircleContainer` are `<script setup lang="ts">`
-([ADR 0013](adr/0013-script-setup-and-composables.md)). The other components are still Options API, converted in
-place ([ADR 0012](adr/0012-typescript-sources-in-place.md)): a plain `export default { ... }` in
-`<script lang="ts">` that the content mapper wraps in `defineComponent` for the type check, and the mixin is a
-`defineComponent` in a `.ts` file. The places where the v2 structure cannot be typed honestly carry a cast with a
-`// phase 4:` comment.
+`components/internal.ts` has the types of the internal data: the props of the root, the results of the parsers and
+what the radius calculation reads. All sources are strict TypeScript
+([ADR 0012](adr/0012-typescript-sources-in-place.md)).
 
 ## From props to SVG
 
@@ -79,37 +76,32 @@ place ([ADR 0012](adr/0012-typescript-sources-in-place.md)): a plain `export def
    | `dash`                                  | `"strict 10 0.5"`       | `{ count, spacing }`; any other string passes through as `stroke-dasharray`                                                                       |
    | `dot`                                   | `"10 red"` or an object | `{ ...styles, size, color }`; for an object the parsed `color` is always `"white"`, the object's own keys apply through the spread in `CircleDot` |
    | `thickness`, `emptyThickness`, dot size | `"5%"` or `8`           | pixels (percent of `size`)                                                                                                                        |
-   | `loader`                                | object                  | colour, line, lineMode and thickness filled from the circle's options                                                                             |
+   | `loader`                                | object                  | line, lineMode and thickness filled from the circle's options; colour: see `loaderColorOption`                                                    |
 
 4. **Circle container.** `CircleContainer` renders the `<svg>`, one `<gradient>` per colour that is a gradient
-   object, and picks `Circle` or `HalfCircle`. `CircleDot` renders next to the SVG when `dot.size` is set. The
+   object, and picks `Circle` or `HalfCircle`. `CircleDot` renders next to the SVG when `dot.size` is set. All three
+   get the same `circle` object, so each renders again only when a value that its template reads changes. The
    gradient ids use the container's instance uid. The `circle-progress` slot is forwarded (by the root and the
-   container) only when the application passed it.
-
-   **Temporary bridge (until PR 4.4).** The components below the container are not converted and take one
-   `options` object. The container builds it in one `computed` from `circleProps` (values passed through) and
-   `circle` (parsed values), with the keys, their order and the values of v2; the `circle-progress` slot shows it.
-   It reads every prop of the circle, so any change of the circle still renders the children.
-
-5. **Circle geometry.** `circleMixin` computes the radii (`radiusCalculation.ts` depends on line mode,
-   thickness, dot size, gap and `previousCircles`), the stroke dash offset from `progress` and the CSS custom
-   properties. The circumference is defined by each component: `2πr` in `Circle` and `CircleLoader`, half of
-   that in `HalfCircle`.
+   container) only when the application passed it, and `Circle` builds its scope only then.
+5. **Circle geometry.** `useCircle()` computes the radii (`radiusCalculation.ts` depends on line mode, thickness,
+   dot size, gap and `previousCircles`), the circumference (`2πr`, half of that for a half circle), the stroke dash
+   offset from `progress` and the CSS custom properties. `Circle` and `HalfCircle` draw the progress line with
+   `Circle/useProgressLine.ts`: its classes, its styles and the handler of the animation events. The loaders have their own
+   radius, from the loader's thickness and line mode.
 6. **Animation.** Everything animated is CSS. The keyframes live in the unscoped style block of
    `CircleContainer.vue` and read `--ep-*` custom properties set on the circle element (the `--ep-dot-*` ones on
    the dot container). The class `animation__<type>` starts the initial animation after `animation.delay`
-   (skipped when `loading` is set at mount; while loading, without data or before initialisation the class is
-   `animation__none`); later changes of `progress`
+   (`Circle/useInitialAnimation.ts`, one delay per circle component; skipped when `loading` is set at mount; while
+   loading, without data or before initialisation the class is `animation__none`); later changes of `progress`
    are a CSS transition of `stroke-dashoffset`. `ep-animation-playing` switches the transition off while the
    keyframe animation runs (Safari workaround).
 7. **Legend.** For a single circle only (`data` with more than one entry hides it), `Counter` counts from the previous to the new value with `requestAnimationFrame` and passes a
    `counterTick` to the default slot or to `legendFormatter`. Counting is JavaScript, not CSS.
 
-## The composables of the redesign
+## The composables of a circle
 
-Phase 4 ([ADR 0014](adr/0014-use-circle-composables.md)) replaces the option objects of v2 by two composables.
-`CircleContainer` calls both. PR 4.4 switches the circle components from the bridge object to the values of
-`useCircle()`.
+The two composables of [ADR 0014](adr/0014-use-circle-composables.md) take a circle from its props to its values.
+`CircleContainer` calls both.
 
 - `Circle/useCircleProps.ts`: `useCircleProps(container)` takes `{ rootProps, index }` and returns the props as
   they apply to one circle, a `shallowReactive` object kept equal to `{ ...rootProps, ...entry }` by a synchronous
@@ -120,9 +112,16 @@ Phase 4 ([ADR 0014](adr/0014-use-circle-composables.md)) replaces the option obj
   `circle-progress` slot. `container` is `{ rootProps, index, previousCircles }`,
   `uid` makes the gradient ids unique. It has no lifecycle hooks and calculates nothing before a value is read.
   `customProperties` holds the `--ep-*` properties of the progress line. The loader's thickness, line mode and line are
-  read from the parsed `loader`. State that is not a prop (the initial delay, the running animation)
-  stays in the components, which combine it with `isProgressShown`, `progressOffset`, `circumference`,
-  `dotStart`, `dotEnd` and `animation`.
+  read from the parsed `loader`, which does not depend on the circle's `color`; `loaderColorOption` adds that.
+  `slotOptions` is the options object of v2 that the slot hands out
+  ([ADR 0016](adr/0016-behaviour-changes-of-the-redesign.md), point 2): it reads every prop of the circle.
+  State that is not a prop (the initial delay, the running animation) stays in the components, which combine it
+  with `isProgressShown`, `progressOffset`, `circumference`, `dotStart`, `dotEnd` and `animation`.
+- `Circle/useInitialAnimation.ts`: `isInitialized` turns true after the delay of the initial animation. Used by
+  `Circle`, `HalfCircle` and `CircleDot`, each with its own state.
+- `Circle/useProgressLine.ts`: what `Circle` and `HalfCircle` share for the progress line (`animationClass`,
+  `strokeDashOffset`, `styles` and `toggleIsAnimationPlaying`, which their templates bind to `animationstart` and
+  `animationend` of the progress element).
 - `stableComputed.ts`: a `computed` that keeps its previous object while the content is the same. Used for
   the parsed objects.
 
@@ -131,52 +130,53 @@ What each value may read, directly or through other values. A plain name is a pr
 `tests/unit/composables/use-circle-dependencies.spec.js` fails when a value reads anything else or when this table
 differs from its own.
 
-| Values                                                           | Read                                                                                                                                               |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `multiple`                                                       | `root.data`                                                                                                                                        |
-| `previousCircles`                                                | `index`, `previousCircles`                                                                                                                         |
-| `globalThickness`                                                | `root.thickness`, `size`                                                                                                                           |
-| `globalGap`                                                      | `root.gap`                                                                                                                                         |
-| `globalDot`                                                      | `root.dot`, `size`                                                                                                                                 |
-| `size`, `position`                                               | `size`                                                                                                                                             |
-| `line`                                                           | `line`                                                                                                                                             |
-| `half`, `dotContainerFullRotationDeg`                            | `half`                                                                                                                                             |
-| `loading`                                                        | `loading`                                                                                                                                          |
-| `reverse`                                                        | `reverse`                                                                                                                                          |
-| `thickness`                                                      | `thickness`, `size`                                                                                                                                |
-| `emptyThickness`                                                 | `emptyThickness`, `thickness`, `size`, `root.data`, `root.thickness`                                                                               |
-| `dot`                                                            | `dot`, `size`                                                                                                                                      |
-| `dash`                                                           | `dash`                                                                                                                                             |
-| `lineMode`                                                       | `lineMode`, `root.data`                                                                                                                            |
-| `linePosition`                                                   | `linePosition`                                                                                                                                     |
-| `emptyLinePosition`                                              | `emptyLinePosition`                                                                                                                                |
-| `animation`, `animationDuration`                                 | `animation`                                                                                                                                        |
-| `loader`                                                         | `loader`, `color`, `line`, `lineMode`, `thickness`, `size`, `root.data`                                                                            |
-| `progress`                                                       | `progress`                                                                                                                                         |
-| `angle`                                                          | `angle`                                                                                                                                            |
-| `radius`, `emptyRadius`, `path`, `emptyPath`, `dotContainerSize` | `size`, `thickness`, `emptyThickness`, `dot`, `lineMode`, `gap`, `root.data`, `root.thickness`, `root.dot`, `root.gap`, `index`, `previousCircles` |
-| `fillRadius`, `fillPath`                                         | what `radius` reads, `linePosition`                                                                                                                |
-| `emptyFillRadius`, `emptyFillPath`                               | what `radius` reads, `emptyLinePosition`                                                                                                           |
-| `circumference`                                                  | what `radius` reads, `half`                                                                                                                        |
-| `dataIsAvailable`                                                | `progress`, `noData`                                                                                                                               |
-| `isProgressShown`                                                | `progress`, `noData`, `loading`                                                                                                                    |
-| `isLoading`                                                      | `progress`, `noData`, `loading`, `determinate`                                                                                                     |
-| `progressOffset`, `customProperties`                             | what `radius` reads, `half`, `progress`                                                                                                            |
-| `emptyDasharray`                                                 | what `radius` reads, `dash`                                                                                                                        |
-| `isColorGradient`, `color`                                       | `color`                                                                                                                                            |
-| `isColorFillGradient`, `colorFill`                               | `colorFill`                                                                                                                                        |
-| `isEmptyColorGradient`, `emptyColor`                             | `emptyColor`                                                                                                                                       |
-| `isEmptyColorFillGradient`, `emptyColorFill`                     | `emptyColorFill`                                                                                                                                   |
-| `dotStart`                                                       | `angle`, `half`                                                                                                                                    |
-| `dotEnd`                                                         | `angle`, `half`, `progress`                                                                                                                        |
-| `dotContainerAnimationStyle`                                     | `animation`, `angle`, `half`, `progress`                                                                                                           |
-| `dotStyle`                                                       | `dot`, `size`, `progress`, `noData`, `loading`, `animation`                                                                                        |
-| `loaderRadius`, `loaderPath`                                     | what `radius` reads, `loader`, `color`, `line`                                                                                                     |
-| `loaderPosition`, `loaderCircumference`                          | what `radius` reads, `loader`, `color`, `line`, `half`                                                                                             |
-| `isLoaderColorGradient`, `loaderColor`                           | `loader`, `color`                                                                                                                                  |
-| `loaderOpacity`                                                  | `loader`, `opacity`                                                                                                                                |
-| `loaderDuration`                                                 | `loader`, `duration`                                                                                                                               |
-| `loaderAnimationDuration`                                        | `loader`, `duration`, `half`                                                                                                                       |
+| Values                                                            | Read                                                                                                                                               |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `multiple`                                                        | `root.data`                                                                                                                                        |
+| `previousCircles`                                                 | `index`, `previousCircles`                                                                                                                         |
+| `globalThickness`                                                 | `root.thickness`, `size`                                                                                                                           |
+| `globalGap`                                                       | `root.gap`                                                                                                                                         |
+| `globalDot`                                                       | `root.dot`, `size`                                                                                                                                 |
+| `size`, `position`                                                | `size`                                                                                                                                             |
+| `line`                                                            | `line`                                                                                                                                             |
+| `half`, `dotContainerFullRotationDeg`                             | `half`                                                                                                                                             |
+| `loading`                                                         | `loading`                                                                                                                                          |
+| `reverse`                                                         | `reverse`                                                                                                                                          |
+| `thickness`                                                       | `thickness`, `size`                                                                                                                                |
+| `emptyThickness`                                                  | `emptyThickness`, `thickness`, `size`, `root.data`, `root.thickness`                                                                               |
+| `dot`                                                             | `dot`, `size`                                                                                                                                      |
+| `dash`                                                            | `dash`                                                                                                                                             |
+| `lineMode`                                                        | `lineMode`, `root.data`                                                                                                                            |
+| `linePosition`                                                    | `linePosition`                                                                                                                                     |
+| `emptyLinePosition`                                               | `emptyLinePosition`                                                                                                                                |
+| `animation`, `animationDuration`                                  | `animation`                                                                                                                                        |
+| `loader`                                                          | `loader`, `line`, `lineMode`, `thickness`, `size`, `root.data`                                                                                     |
+| `progress`                                                        | `progress`                                                                                                                                         |
+| `angle`                                                           | `angle`                                                                                                                                            |
+| `radius`, `emptyRadius`, `path`, `emptyPath`, `dotContainerSize`  | `size`, `thickness`, `emptyThickness`, `dot`, `lineMode`, `gap`, `root.data`, `root.thickness`, `root.dot`, `root.gap`, `index`, `previousCircles` |
+| `fillRadius`, `fillPath`                                          | what `radius` reads, `linePosition`                                                                                                                |
+| `emptyFillRadius`, `emptyFillPath`                                | what `radius` reads, `emptyLinePosition`                                                                                                           |
+| `circumference`                                                   | what `radius` reads, `half`                                                                                                                        |
+| `dataIsAvailable`                                                 | `progress`, `noData`                                                                                                                               |
+| `isProgressShown`                                                 | `progress`, `noData`, `loading`                                                                                                                    |
+| `isLoading`                                                       | `progress`, `noData`, `loading`, `determinate`                                                                                                     |
+| `progressOffset`, `customProperties`                              | what `radius` reads, `half`, `progress`                                                                                                            |
+| `emptyDasharray`                                                  | what `radius` reads, `dash`                                                                                                                        |
+| `isColorGradient`, `color`                                        | `color`                                                                                                                                            |
+| `isColorFillGradient`, `colorFill`, `hasColorFill`                | `colorFill`                                                                                                                                        |
+| `isEmptyColorGradient`, `emptyColor`                              | `emptyColor`                                                                                                                                       |
+| `isEmptyColorFillGradient`, `emptyColorFill`, `hasEmptyColorFill` | `emptyColorFill`                                                                                                                                   |
+| `dotStart`                                                        | `angle`, `half`                                                                                                                                    |
+| `dotEnd`                                                          | `angle`, `half`, `progress`                                                                                                                        |
+| `dotContainerAnimationStyle`                                      | `animation`, `angle`, `half`, `progress`                                                                                                           |
+| `dotStyle`                                                        | `dot`, `size`, `progress`, `noData`, `loading`, `animation`                                                                                        |
+| `loaderRadius`, `loaderPath`                                      | what `radius` reads, `loader`, `line`                                                                                                              |
+| `loaderPosition`, `loaderCircumference`                           | what `radius` reads, `loader`, `line`, `half`                                                                                                      |
+| `loaderColorOption`, `isLoaderColorGradient`, `loaderColor`       | `loader`, `color`                                                                                                                                  |
+| `loaderOpacity`                                                   | `loader`, `opacity`                                                                                                                                |
+| `loaderDuration`                                                  | `loader`, `duration`                                                                                                                               |
+| `loaderAnimationDuration`                                         | `loader`, `duration`, `half`                                                                                                                       |
+| `slotOptions`                                                     | every prop, `index`, `previousCircles`, `root.data`, `root.thickness`, `root.dot`, `root.gap`                                                      |
 
 `opacity` and `duration` in the last rows are not props. v2 hands the loader the options of its circle with the
 loader options on top, so these two keys of a `data` entry reach the loader when `loader` has none. `useCircle()`
@@ -186,7 +186,7 @@ keeps that.
 
 Class names (`ep-*`) and custom properties (`--ep-*`) are public API, see the project rules. Slots:
 `default` (scope `counterTick`), `legend`, `legend-caption` and the experimental `circle-progress` (scope
-`attrs`, which exposes the parsed options and derived geometry).
+`attrs`, which exposes the parsed options and derived geometry, built by `Circle`).
 
 ## Styles
 

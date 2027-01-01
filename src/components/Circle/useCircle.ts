@@ -39,7 +39,8 @@ type LoaderOnlyOption = Exclude<keyof VeProgressLoader, keyof CircleProps>;
 
 const isGradient = (color: unknown): boolean => Array.isArray((color as VeProgressGradient).colors);
 
-const calculateProgressOffset = (progress: number, pathLength: number): number => {
+/** The stroke dash offset that shows `progress` percent of a path of the length `pathLength`. */
+export const calculateProgressOffset = (progress: number, pathLength: number): number => {
   const offset = pathLength - (progress / 100) * pathLength;
   if (Math.abs(pathLength - offset) < 1) return pathLength - 0.5;
   return offset;
@@ -90,10 +91,10 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   const linePosition = stableComputed(() => linePositionParser(circleProps.linePosition));
   const emptyLinePosition = stableComputed(() => linePositionParser(circleProps.emptyLinePosition));
   const animation = stableComputed(() => animationParser(circleProps.animation));
+  // without the circle's colour: a colour change must not parse the loader options again
   const loader = stableComputed(
     () =>
       loaderParser(circleProps.loader, {
-        color: circleProps.color,
         line: line.value,
         lineMode: circleProps.lineMode,
         multiple: multiple.value,
@@ -190,6 +191,9 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
     isEmptyColorFillGradient.value ? `url(#ep-empty-fill-gradient-${uid})` : (circleProps.emptyColorFill as string),
   );
 
+  const hasColorFill = computed(() => circleProps.colorFill !== "transparent");
+  const hasEmptyColorFill = computed(() => circleProps.emptyColorFill !== "transparent");
+
   // dot
   const dotContainerSize = computed(() => radius.value * 2 + dot.value.size);
   const dotContainerFullRotationDeg = computed(() => (half.value ? 180 : 360));
@@ -228,7 +232,7 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
     half.value ? (loaderRadius.value * 2 * Math.PI) / 2 : loaderRadius.value * 2 * Math.PI,
   );
   const loaderPath = computed(() => halfCirclePath(loaderRadius.value));
-  // not read from `loader`: a colour change must not parse the loader options again
+  // the colour of the loader, that of the circle where `loader` has none
   const loaderColorOption = computed(() => circleProps.loader.color || circleProps.color);
   const isLoaderColorGradient = computed(() => isGradient(loaderColorOption.value));
   const loaderColor = computed(() =>
@@ -253,6 +257,28 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   const loaderAnimationDuration = computed(() =>
     half.value ? `${loaderDuration.value}ms` : `${loaderDuration.value * 2}ms, ${loaderDuration.value}ms`,
   );
+
+  // The options object of v2, which the `circle-progress` slot hands out (ADR 0016, point 2). It reads every prop
+  // of the circle.
+  const slotOptions = computed(() => ({
+    index: container.index,
+    ...circleProps,
+    ...(multiple.value && { multiple: true, data: undefined }),
+    globalDot: globalDot.value,
+    globalGap: globalGap.value,
+    globalThickness: globalThickness.value,
+    previousCircles: previousCircles.value,
+    thickness: thickness.value,
+    emptyThickness: emptyThickness.value,
+    dot: dot.value,
+    dash: dash.value,
+    lineMode: lineMode.value,
+    linePosition: linePosition.value,
+    emptyLinePosition: emptyLinePosition.value,
+    animation: animation.value,
+    loader: { ...loader.value, color: loaderColorOption.value },
+    uid,
+  }));
 
   return {
     // several circles
@@ -308,6 +334,8 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
     emptyColor,
     colorFill,
     emptyColorFill,
+    hasColorFill,
+    hasEmptyColorFill,
     // dot
     dotContainerSize,
     dotContainerFullRotationDeg,
@@ -320,12 +348,19 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
     loaderPosition,
     loaderCircumference,
     loaderPath,
+    loaderColorOption,
     isLoaderColorGradient,
     loaderColor,
     loaderOpacity,
     loaderDuration,
     loaderAnimationDuration,
+    // the `circle-progress` slot
+    slotOptions,
   };
 }
 
+/**
+ * What `useCircle()` returns: an object of computed refs. `CircleContainer` creates it once per circle and never
+ * replaces it, so a child or a composable can keep the object and read `circle.x.value`.
+ */
 export type UseCircleReturn = ReturnType<typeof useCircle>;

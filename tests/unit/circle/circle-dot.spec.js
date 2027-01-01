@@ -36,23 +36,19 @@ describe("#dot", () => {
   });
 
   it(`applies custom style to dot`, async () => {
-    const wrapper = mountCircle(
-      {
-        progress,
-        dot: { size: 10, background: "red", border: "2px solid green" },
-        animation: "default 0 1000",
-      },
-      CircleDot,
-    ).find("span.ep-circle--progress__dot");
+    const wrapper = mountCircle({
+      progress,
+      dot: { size: 10, background: "red", border: "2px solid green" },
+      animation: "default 0 1000",
+    }).find("span.ep-circle--progress__dot");
     expect(wrapper.element.style.background).to.equal("red");
     expect(wrapper.element.style.border).to.equal("2px solid green");
   });
 
   it(`do not apply custom height to dot`, async () => {
-    const wrapper = mountCircle(
-      { progress, dot: { size: 10, height: "20px" }, animation: "default 0 1000" },
-      CircleDot,
-    ).find("span.ep-circle--progress__dot");
+    const wrapper = mountCircle({ progress, dot: { size: 10, height: "20px" }, animation: "default 0 1000" }).find(
+      "span.ep-circle--progress__dot",
+    );
     expect(wrapper.element.style.height).to.equal("10px");
   });
 

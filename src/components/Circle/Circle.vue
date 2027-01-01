@@ -2,13 +2,12 @@
   <g
     class="ep-circle"
     :style="{
-      transitionDuration: styles.transitionDuration,
       transitionTimingFunction: styles.transitionTimingFunction,
       transform: `rotate(${angle}deg)`,
     }"
   >
     <circle
-      v-if="options.emptyColorFill !== 'transparent'"
+      v-if="hasEmptyColorFill"
       class="ep-circle--empty__fill"
       :r="emptyFillRadius"
       :cx="position"
@@ -34,11 +33,11 @@
         transitionDuration: animationDuration,
         transitionTimingFunction: styles.transitionTimingFunction,
       }"
-      :stroke-width="options.emptyThickness"
+      :stroke-width="emptyThickness"
     >
     </circle>
     <circle
-      v-if="options.colorFill !== 'transparent'"
+      v-if="hasColorFill"
       class="ep-circle--progress__fill"
       :r="fillRadius"
       :cx="position"
@@ -50,12 +49,13 @@
     </circle>
     <fade-in-transition>
       <g v-if="isLoading">
-        <circle-loader :options="{ ...options, ...options.loader }" />
+        <circle-loader :circle="circle" />
       </g>
     </fade-in-transition>
-    <slot name="circle-progress" :attrs="slotAttrs">
+    <slot name="circle-progress" :attrs="$slots['circle-progress'] && slotAttrs">
       <circle
-        ref="circleProgress"
+        @animationstart="toggleIsAnimationPlaying"
+        @animationend="toggleIsAnimationPlaying"
         class="ep-circle--progress"
         :class="animationClass"
         :r="radius"
@@ -63,8 +63,8 @@
         :cy="position"
         fill="transparent"
         :stroke="color"
-        :stroke-width="options.thickness"
-        :stroke-linecap="options.line"
+        :stroke-width="thickness"
+        :stroke-linecap="line"
         :stroke-dasharray="circumference"
         :style="styles"
       >
@@ -73,51 +73,69 @@
   </g>
 </template>
 
-<script lang="ts">
-import CircleMixin from "./circleMixin";
+<script setup lang="ts">
+import { computed } from "vue";
+import { calculateProgressOffset } from "./useCircle";
+import type { UseCircleReturn } from "./useCircle";
+import { useProgressLine } from "./useProgressLine";
 import FadeInTransition from "../FadeInTransition.vue";
 import CircleLoader from "./CircleLoader.vue";
 
-export default {
-  name: "CircleProgress",
-  components: { CircleLoader, FadeInTransition },
-  mixins: [CircleMixin],
-  computed: {
-    position() {
-      return this.options.size / 2;
-    },
-    circumference() {
-      return this.radius * 2 * Math.PI;
-    },
-    slotAttrs() {
-      return {
-        ...this.options,
-        // progress circle
-        position: this.position,
-        radius: this.radius,
-        circumference: this.circumference,
-        strokeDashOffset: this.strokeDashOffset,
-        class: "ep-circle--progress",
-        animationClass: this.animationClass,
-        // empty circle
-        emptyDasharray: this.emptyDasharray,
-        emptyColor: this.emptyColor,
-        emptyRadius: this.emptyRadius,
-        calculateProgressOffset: this.calculateProgressOffset,
-        // all circle styles
-        styles: this.styles,
-        // base styles applicable to all paths
-        baseStyles: {
-          transition: this.styles.transition,
-          transitionTimingFunction: this.styles.transitionTimingFunction,
-          opacity: this.styles.opacity,
-          "animation-duration": this.styles.animationDuration,
-          transformOrigin: this.styles.transformOrigin,
-        },
-      };
-    },
+const { circle } = defineProps<{ circle: UseCircleReturn }>();
+const {
+  angle,
+  animationDuration,
+  circumference,
+  color,
+  colorFill,
+  dataIsAvailable,
+  emptyColor,
+  emptyColorFill,
+  emptyDasharray,
+  emptyFillRadius,
+  emptyRadius,
+  emptyThickness,
+  fillRadius,
+  hasColorFill,
+  hasEmptyColorFill,
+  isLoading,
+  line,
+  position,
+  progress,
+  radius,
+  slotOptions,
+  thickness,
+} = circle;
+const { isInitialized, animationClass, strokeDashOffset, styles, toggleIsAnimationPlaying } = useProgressLine(circle);
+
+// The scope of the `circle-progress` slot (ADR 0016, point 2). It reads every prop of the circle, so the template
+// reads it only when the application passed the slot: without need, any prop change would render this component.
+const slotAttrs = computed(() => ({
+  ...slotOptions.value,
+  // progress circle
+  position: position.value,
+  radius: radius.value,
+  circumference: circumference.value,
+  strokeDashOffset: strokeDashOffset.value,
+  class: "ep-circle--progress",
+  animationClass: animationClass.value,
+  // empty circle
+  emptyDasharray: emptyDasharray.value,
+  emptyColor: emptyColor.value,
+  emptyRadius: emptyRadius.value,
+  calculateProgressOffset: (pathLength: number) => calculateProgressOffset(progress.value, pathLength),
+  // all circle styles
+  styles: styles.value,
+  // base styles applicable to all paths
+  baseStyles: {
+    transition: styles.value.transition,
+    transitionTimingFunction: styles.value.transitionTimingFunction,
+    opacity: styles.value.opacity,
+    // always `undefined`, the key is part of the scope
+    "animation-duration": undefined,
+    transformOrigin: styles.value.transformOrigin,
   },
-};
+}));
 </script>
 
 <style scoped lang="scss">

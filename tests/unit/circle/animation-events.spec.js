@@ -56,7 +56,3 @@ describe.each([
     expect(circles.map((circle) => isPlaying(circle.element))).toEqual([false, true]);
   });
 });
-
-// v2 means to remove both listeners on unmount, but reads the element from `$refs`, which Vue has already
-// emptied when `unmounted` runs, so they are never removed. There is nothing to assert until that is fixed.
-it.todo("removes its listeners on unmount");

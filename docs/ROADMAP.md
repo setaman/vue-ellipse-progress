@@ -307,6 +307,42 @@ props that accept `null`) moved to `contract.test-d.ts`. The built file is 3.4 k
 gzip). For 4.6 this leaves less: the two validator markers are gone with the file, and the fixes "gradient stop
 with `offset: 0` warns" and "the colour validator returns a boolean" of ADR 0016 are done.
 
+4.4 is done: `Circle`, `HalfCircle`, both loaders, `CircleDot`, `Gradient` and `FadeInTransition` are
+`<script setup lang="ts">`, the five circle components take `circle` as their one prop, and `circleMixin.ts`,
+`parseOptions` and the bridge are deleted (`Counter` follows in 4.5). New: `Circle/useInitialAnimation.ts` (the
+initial delay, its timer cleared on unmount) and `Circle/useProgressLine.ts` (what `Circle` and `HalfCircle` share
+for the progress line; the templates bind its handler to `animationstart` and `animationend`, so Vue removes the
+listeners with the element, which v2 meant to do and did not). `useCircle()` returns `slotOptions`, the options object of v2 for the
+`circle-progress` scope; `Circle` builds the scope only when the application passed the slot. The parsed `loader`
+does not read the circle's `color` any more.
+Update cost: a `progress` change runs no parser and no radius function and renders the root, the circle component
+and the counter, for the full and the half circle (before: 2 radius calls and the container as well); a `color`
+change calls nothing (before: 2 radius calls and `loaderParser`); `data` replaced by an equal array renders only
+the root; at mount `linePositionParser` and `loaderParser` run only when a fill or the loader is drawn or the
+application passed the `circle-progress` slot, whose scope holds their results.
+Benchmark on the machine of the pull request (means, `dev` before in brackets): mounting 100 instances 198 ms
+(223 ms), a `progress` update on 100 instances 34 ms (44 ms), three circles through `data` 0.40 ms (0.66 ms).
+The two template branches that forward the `circle-progress` slot only when it is passed stay: without them the
+same benchmark gives 241 ms, 48 ms and 0.66 ms, because every render of the root then renders each container and
+each circle builds the slot scope. The container's branches are `v-if="half"`, the full circle with the slot and
+the full circle without.
+`pnpm test` runs 590 cases: one new case pins the keys of the slot scope, four are new rows of the dependency
+contract, and the todo for the listeners is gone with its cause. No case changed what it asserts; the specs that
+mounted a circle component with a parsed options object mount `CircleContainer` with the props of the component
+(`mountCircle()` in `tests/helper.js`) and read the values of `circle` there.
+Checked by hand and not kept in the repository: the built files before and after render the same DOM and hand out
+the same `circle-progress` scope in 11 scenarios with 54 steps, each with and without the slot, among them the
+initial delay before and after it ends; the built file mounts, updates and renders on the server on `vue`
+3.2.0, 3.3.13, 3.4.38 and 3.5.48. What differs from the build before, for input outside of the documented values
+(migration guide): `null` for `linePosition` or `emptyLinePosition` renders while no fill is drawn and no slot
+scope is built, and keys of `loader` that are no loader options and a key `index` in a `data` entry have no
+effect on what the component draws (the slot scope still shows them). For any input: inside the scope's `loader` object the key `color` comes last when the loader has no
+colour of its own, as with the default `loader`; keys and values are the same. The internal components have the names
+of their files in the devtools (`Circle`, `HalfCircle` instead of `CircleProgress`, `HalfCircleProgress`). The
+built file is 6.6 kB smaller (57.23 kB, 12.52 kB gzip).
+Found on the way: an HTML comment in a template is kept by the build and rendered for every user; `AGENTS.md` has
+the rule.
+
 Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and rules it changes, adds the
 migration guide entry of every behaviour it changes, reports the size of the built file and lists every edited
 or replaced test with its reason. No test is removed without a replacement.

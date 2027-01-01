@@ -6,96 +6,43 @@
   </div>
 </template>
 
-<script lang="ts">
-import CircleMixin from "./circleMixin";
-import type { ParsedDot } from "../internal";
+<script setup lang="ts">
+import { computed } from "vue";
+import type { UseCircleReturn } from "./useCircle";
+import { useInitialAnimation } from "./useInitialAnimation";
 
-export default {
-  name: "CircleDot",
-  mixins: [CircleMixin],
-  computed: {
-    dotContainerSize() {
-      return this.radius * 2 + this.dotSize;
-    },
-    dotContainerRotation() {
-      if (this.isInitialized && !this.options.loading && this.dataIsAvailable) {
-        return this.dotEnd;
-      }
-      return this.dotStart;
-    },
-    dotContainerFullRotationDeg() {
-      return this.options.half ? 180 : 360;
-    },
-    dotSize() {
-      return this.options.dot.size;
-    },
-    dotColor() {
-      return this.options.dot.color;
-    },
-    globalDotSize() {
-      // phase 4: remove, nothing reads it and `globalDot` is not defined here
-      return (this as unknown as { globalDot: ParsedDot }).globalDot.size;
-    },
-    dotContainerStyle() {
-      return {
-        width: `${this.dotContainerSize}px`,
-        height: `${this.dotContainerSize}px`,
-        transform: `rotate(${this.dotContainerRotation}deg)`,
-        transitionDuration: this.options.loading || !this.dataIsAvailable ? "0s" : this.animationDuration,
-        transitionTimingFunction: "ease-in-out",
-        "animation-duration": this.animationDuration,
-        "--ep-dot-start": `${this.dotStart}deg`,
-        "--ep-dot-end": `${this.dotEnd}deg`,
-        "--ep-dot-360": `${this.dotStart + this.dotContainerFullRotationDeg}deg`,
-        ...this.dotContainerAnimationStyle,
-      };
-    },
-    dotContainerClasses() {
-      return [this.animationClass, !this.options.half || "ep-half-circle-progress__dot"];
-    },
-    dotContainerAnimationStyle() {
-      const styles: Record<string, Record<string, string | number> | undefined> = {
-        loop: {
-          opacity: this.options.half ? 0 : 1,
-          "--ep-dot-loop-end": `${this.dotStart + this.dotContainerFullRotationDeg + this.dotEnd}deg`,
-        },
-        bounce: {
-          opacity: 0,
-          "animation-duration": `${this.options.animation.duration + (this.options.animation.duration * 10) / 100}ms`,
-        },
-      };
-      return styles[this.options.animation.type];
-    },
-    dotStyle() {
-      return {
-        borderRadius: `${this.dotSize / 2}px`,
-        width: `${this.dotSize}px`,
-        backgroundColor: this.dotColor,
-        ...this.options.dot,
-        transitionDuration: this.options.loading || !this.dataIsAvailable ? "0s" : this.animationDuration,
-        height: `${this.dotSize}px`,
-      };
-    },
-    dotStart() {
-      return this.options.half ? this.angle - 90 : this.angle + 90;
-    },
-    dotEnd() {
-      const progress = this.calculateProgress();
-      return this.dotStart + (progress * this.dotContainerFullRotationDeg) / 100;
-    },
-    isHidden() {
-      return !this.isInitialized || this.options.loading || !this.dataIsAvailable;
-    },
-  },
-  methods: {
-    calculateProgress() {
-      if (this.options.half) {
-        return this.progress < 0 ? this.progress - 100 : this.progress;
-      }
-      return this.progress;
-    },
-  },
-};
+const { circle } = defineProps<{ circle: UseCircleReturn }>();
+const {
+  animation,
+  animationDuration,
+  dotContainerAnimationStyle,
+  dotContainerFullRotationDeg,
+  dotContainerSize,
+  dotEnd,
+  dotStart,
+  dotStyle,
+  half,
+  isProgressShown,
+} = circle;
+const { isInitialized } = useInitialAnimation(circle);
+
+const isHidden = computed(() => !isInitialized.value || !isProgressShown.value);
+const dotContainerClasses = computed(() => [
+  `animation__${isProgressShown.value && isInitialized.value ? animation.value.type : "none"}`,
+  !half.value || "ep-half-circle-progress__dot",
+]);
+const dotContainerStyle = computed(() => ({
+  width: `${dotContainerSize.value}px`,
+  height: `${dotContainerSize.value}px`,
+  transform: `rotate(${isHidden.value ? dotStart.value : dotEnd.value}deg)`,
+  transitionDuration: isProgressShown.value ? animationDuration.value : "0s",
+  transitionTimingFunction: "ease-in-out",
+  "animation-duration": animationDuration.value,
+  "--ep-dot-start": `${dotStart.value}deg`,
+  "--ep-dot-end": `${dotEnd.value}deg`,
+  "--ep-dot-360": `${dotStart.value + dotContainerFullRotationDeg.value}deg`,
+  ...dotContainerAnimationStyle.value,
+}));
 </script>
 
 <style scoped lang="scss">

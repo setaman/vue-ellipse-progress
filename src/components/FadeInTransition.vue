@@ -4,12 +4,6 @@
   </transition>
 </template>
 
-<script lang="ts">
-export default {
-  name: "FadeInTransition",
-};
-</script>
-
 <style scoped lang="scss">
 .fade-enter-active,
 .fade-leave-active {
