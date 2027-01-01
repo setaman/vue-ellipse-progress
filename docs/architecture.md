@@ -10,7 +10,7 @@ structural change.
 
 - default export `install(app, name = "ve-progress")`, which registers the component under `name`,
 - named exports `VeProgress` (the component) and `install`,
-- type exports: the ten `VeProgress*` names of `src/types.ts`, listed one by one so that nothing else leaks.
+- type exports: the eleven `VeProgress*` names of `src/types.ts`, listed one by one so that nothing else leaks.
 
 `VeProgress` is exported with a hand-written component type (props and slots from `src/types.ts`) instead of the
 type of the `.vue` file, and the entry declares it in `GlobalComponents` of `vue`, which types `<ve-progress>` and
@@ -198,7 +198,8 @@ animation frame are released on unmount.
 
 Class names (`ep-*`) and custom properties (`--ep-*`) are public API, see the project rules. Slots:
 `default` (scope `counterTick`), `legend`, `legend-caption` and the experimental `circle-progress` (scope
-`attrs`, which exposes the parsed options and derived geometry, built by `Circle`).
+`attrs`, which exposes the parsed options and derived geometry, built by `Circle` and typed as
+`VeProgressCircleAttrs`).
 
 ## Styles
 

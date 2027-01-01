@@ -5,6 +5,7 @@ import { expectTypeOf } from "vite-plus/test";
 import plugin, { VeProgress, install } from "vue-ellipse-progress";
 import type {
   VeProgressAnimation,
+  VeProgressCircleAttrs,
   VeProgressCounterTick,
   VeProgressData,
   VeProgressDot,
@@ -47,7 +48,7 @@ export function pick() {
   return VeProgress;
 }
 
-// the ten type names exist and are usable
+// the eleven type names exist and are usable
 const animation: VeProgressAnimation = "rs 700 300";
 const lineMode: VeProgressLineMode = "in 10";
 const linePosition: VeProgressLinePosition = "out 5";
@@ -60,6 +61,14 @@ const tick = null as unknown as VeProgressCounterTick;
 expectTypeOf(tick.currentValue).toBeNumber();
 expectTypeOf(tick.currentFormattedValue).toBeString();
 void props;
+
+// the scope of the `circle-progress` slot: a typed key has its type, an untyped key stays readable
+const attrs = null as unknown as VeProgressCircleAttrs;
+expectTypeOf(attrs.radius).toBeNumber();
+expectTypeOf(attrs.color).toEqualTypeOf<string | VeProgressGradient>();
+expectTypeOf(attrs.animation.type).toBeAny();
+// @ts-expect-error `color` can be a gradient
+void attrs.color.toUpperCase();
 
 // rejected values of the types
 // @ts-expect-error unknown keyword
@@ -103,7 +112,7 @@ h(
     },
     legend: () => "legend",
     "legend-caption": () => "caption",
-    "circle-progress": ({ attrs }: { attrs: Record<string, unknown> }) => String(attrs.size),
+    "circle-progress": ({ attrs }: { attrs: VeProgressCircleAttrs }) => String(attrs.size),
   },
 );
 // @ts-expect-error unknown counterTick field
@@ -115,7 +124,7 @@ expectTypeOf<NonNullable<VeProgressSlots["default"]>>()
   .toEqualTypeOf<{ counterTick: VeProgressCounterTick }>();
 expectTypeOf<NonNullable<VeProgressSlots["circle-progress"]>>()
   .parameter(0)
-  .toEqualTypeOf<{ attrs: Record<string, any> }>();
+  .toEqualTypeOf<{ attrs: VeProgressCircleAttrs }>();
 expectTypeOf<Parameters<NonNullable<VeProgressSlots["legend"]>>>().toEqualTypeOf<[]>();
 expectTypeOf<Parameters<NonNullable<VeProgressSlots["legend-caption"]>>>().toEqualTypeOf<[]>();
 expectTypeOf<keyof VeProgressCounterTick>().toEqualTypeOf<

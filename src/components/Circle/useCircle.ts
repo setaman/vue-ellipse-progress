@@ -257,6 +257,8 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   const slotOptions = computed(() => ({
     index: container.index,
     ...circleProps,
+    // the spread has it, but its type does not say so: `progress` has no default
+    progress: circleProps.progress,
     ...(multiple.value && { multiple: true, data: undefined }),
     globalDot: globalDot.value,
     globalGap: globalGap.value,

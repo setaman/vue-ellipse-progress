@@ -83,7 +83,7 @@ commitlint. Keep this table in sync when the tooling changes.
   (`const { size = 200, ... } = defineProps<VeProgressProps>()`) and passes `$props` to `CircleContainer`, typed as
   `RootProps` from `src/components/internal.ts`. `tests/types/component.test-d.ts` fails the type check when the props type of the real
   component differs from `VeProgressProps`.
-- `src/plugin.ts` is the whole public surface: three value exports, the ten `VeProgress*` type names, the
+- `src/plugin.ts` is the whole public surface: three value exports, the eleven `VeProgress*` type names, the
   hand-written component type and the `GlobalComponents` declaration. Everything in it ends up in
   `dist/veprogress.d.ts`, so a new export or type name there is a public API change. A JSDoc comment on a value in
   this file also lands in the built JavaScript. `tests/dist-types` and `tests/dist/package.spec.js` pin the

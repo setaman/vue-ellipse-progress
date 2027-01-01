@@ -250,7 +250,13 @@ props check their keyword and leave the rest open, so `animation="rs 700 300"`, 
 `line-position="out"` complete in the editor, and a typo such as `animation="bounse"` is an error. `<ve-progress>`
 and `<VeProgress>` are typed in templates without any setup. Exported types: `VeProgressProps`, `VeProgressSlots`,
 `VeProgressData`, `VeProgressGradient`, `VeProgressDot`, `VeProgressLoader`, `VeProgressCounterTick`,
-`VeProgressAnimation`, `VeProgressLineMode` and `VeProgressLinePosition`.
+`VeProgressCircleAttrs`, `VeProgressAnimation`, `VeProgressLineMode` and `VeProgressLinePosition`.
+
+The scope of the `circle-progress` slot is typed: `attrs` is a `VeProgressCircleAttrs`
+([ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 2). It types `radius`, `position`,
+`circumference`, `strokeDashOffset`, `calculateProgressOffset`, `class`, `animationClass`, `styles`, `baseStyles`,
+`color`, `emptyColor`, `thickness`, `line`, `emptyRadius`, `emptyDasharray`, `size` and `progress`. Every other key
+is still readable and has the type `any`.
 
 **What can show up as a type error after the upgrade** in a TypeScript project, in templates (`vue-tsc` or the
 editor) and in code such as `h(VeProgress, { ... })`. All of these were already wrong or unchecked in v2:
@@ -273,6 +279,10 @@ editor) and in code such as `h(VeProgress, { ... })`. All of these were already 
 - A template ref to the component that reads the instance, such as `progressRef.value.$el`. The component type
   has `$props` and `$slots` only, because the instance was never public API. For the root element, cast the ref:
   `(progressRef.value as ComponentPublicInstance).$el`.
+
+- Slot code that uses a typed key of `attrs` in the `circle-progress` slot in a way that does not fit every value of
+  the key. `attrs.color.toUpperCase()` is an error because `color` can be a gradient, and `attrs.size * 2` because
+  `size` can be `null` or `undefined`.
 
 **If the project wrote its own types for the package, remove them:** a `declare module "vue-ellipse-progress"`
 shim and your own `GlobalComponents` line for `VeProgress`. The package brings both now. Mostly a leftover does
@@ -310,3 +320,5 @@ The user-facing docs live in `setaman/vue-ellipse-progress-docs`. Needed changes
   component name (section "New: type declarations" above).
 - Check the examples for number props written as plain attributes (`size="200"`, `progress="50"`, `gap="10"`)
   and change them to bindings (`:size="200"`): they are type errors now and were Vue warnings before.
+- Document the typed keys of the `circle-progress` slot scope with their types (`VeProgressCircleAttrs`, section
+  "New: type declarations" above), and that the other keys are internals that a later major version may remove.
