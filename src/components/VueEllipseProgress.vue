@@ -121,11 +121,11 @@ const previousCircles = stableComputed((): PreviousCircle[] => {
       dot: entryDot = dot,
       size: entrySize = size,
     } = entry ?? {};
-    // phase 4: `size` can be `null`, which the parsers treat as `0`. Accept it in their types
+    // a `size` of `null` counts as `0`, as in `useCircle()`
     return {
       gap: entryGap,
-      thickness: calcThickness(entryThickness, entrySize as number),
-      dot: dotParser(entryDot, entrySize as number),
+      thickness: calcThickness(entryThickness, Number(entrySize)),
+      dot: dotParser(entryDot, Number(entrySize)),
     };
   });
 }, isSamePreviousCircles);
@@ -141,8 +141,8 @@ const computedLegend = computed(() => {
   // a legend of `0` is shown, an empty string is no legend
   return legend || legend === 0 ? legend : getNumberIfValid(progress) || 0;
 });
-// phase 4: the formatter result is `unknown`, and only what it returns for `defaultCounterTick` is tested here.
-// The template passes it to `v-html` as a string (`as string`) for every tick; make that one checked conversion.
+// Decided once, from the zeroed tick (ADR 0016, point 6). The result of a later tick goes to `v-html` as it is, also
+// when it is no string: Vue writes `null` and `undefined` as empty. The cast in the template is for the types only.
 const isHTML = computed(() =>
   /<[a-z/][\s\S]*>/i.test(((legendFormatter && legendFormatter(defaultCounterTick)) || "").toString().trim()),
 );

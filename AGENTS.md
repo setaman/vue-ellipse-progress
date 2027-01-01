@@ -89,8 +89,7 @@ commitlint. Keep this table in sync when the tooling changes.
   this file also lands in the built JavaScript. `tests/dist-types` and `tests/dist/package.spec.js` pin the
   exports of the built declaration.
 - All components are `<script setup lang="ts">` (next section). A cast that claims something that is not true at
-  runtime carries a `// phase 4:` comment that says what would replace it; `grep -rn "phase 4:" src` lists the ones
-  that are left.
+  runtime carries a comment that says what happens instead.
 
 ## Internals redesign (phase 4, ADR 0013 to 0016)
 

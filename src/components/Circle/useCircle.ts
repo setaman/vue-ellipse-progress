@@ -1,6 +1,6 @@
 import { computed } from "vue";
 import type { CSSProperties } from "vue";
-import type { LineCap, VeProgressGradient, VeProgressLoader } from "@/types";
+import type { VeProgressGradient, VeProgressLoader } from "@/types";
 import { isValidNumber } from "@/utils";
 import type { ParsedLineMode, ParsedLoader, PreviousCircle, RadiusOptions, RootProps } from "../internal";
 import {
@@ -56,9 +56,10 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   );
 
   // passed through to the templates
-  // phase 4: `size` and `line` can be `null`, which the code treats as `0` and as no attribute. Accept it in the types
-  const size = computed(() => circleProps.size as number);
-  const line = computed(() => circleProps.line as LineCap);
+  // for the arithmetic, where a `size` of `null` counts as `0`. The `<svg>` gets the prop as passed
+  const size = computed(() => Number(circleProps.size));
+  // `null` and `undefined` both write no `stroke-linecap`
+  const line = computed(() => circleProps.line ?? undefined);
   const half = computed(() => circleProps.half);
   const loading = computed(() => circleProps.loading);
   const reverse = computed(() => circleProps.reverse);
@@ -74,8 +75,7 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
     );
   });
   const globalThickness = computed(() => calcThickness(container.rootProps.thickness, size.value));
-  // phase 4: `gap` can be `null`, which the radius calculation adds as `0`
-  const globalGap = computed(() => container.rootProps.gap as number);
+  const globalGap = computed(() => container.rootProps.gap);
   const dot = stableComputed(() => dotParser(circleProps.dot, size.value));
   const globalDot = stableComputed(() => dotParser(container.rootProps.dot, size.value));
   const dash = stableComputed(() => dashParser(circleProps.dash));
@@ -88,7 +88,8 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   const loader = stableComputed(
     () =>
       loaderParser(circleProps.loader, {
-        line: line.value,
+        // as passed: the slot hands out the parsed `loader`
+        line: circleProps.line,
         lineMode: circleProps.lineMode,
         multiple: multiple.value,
         thickness: circleProps.thickness,
@@ -96,8 +97,8 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
       }),
     isSameLoader,
   );
-  // phase 4: `progress` is a number, parse it without the string coercion
-  const progress = computed(() => parseFloat((circleProps.progress || 0) as unknown as string));
+  // parsed also when typed as a number: a string from a JavaScript application counts
+  const progress = computed(() => parseFloat(String(circleProps.progress || 0)));
   // a string may carry a unit (`"45deg"`), and the dot adds to the angle, so it has to be a number
   const angle = computed(() => (isValidNumber(circleProps.angle) ? parseFloat(String(circleProps.angle)) : -90));
 
@@ -110,7 +111,8 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
     lineMode: mode,
     index: container.index,
     gap: circleProps.gap,
-    globalGap: globalGap.value,
+    // a `gap` of `null` adds nothing
+    globalGap: globalGap.value ?? 0,
     globalDot: globalDot.value,
     globalThickness: globalThickness.value,
     previousCircles: previousCircles.value,

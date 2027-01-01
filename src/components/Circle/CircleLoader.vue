@@ -8,7 +8,7 @@
       fill="transparent"
       :stroke="loaderColor"
       :stroke-width="loader.thickness"
-      :stroke-linecap="loader.line"
+      :stroke-linecap="loader.line ?? undefined"
       :stroke-dasharray="loaderCircumference"
       :style="{
         transition: 'all',
