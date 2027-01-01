@@ -202,6 +202,20 @@ invisible. A missing or negative value is still `0.55`. A `duration` of `0` stil
 
 **What to do:** remove the `opacity` to keep the default, or pass the value you want.
 
+### A strict `dash` without a count or a spacing renders no dash array
+
+Approved by the owner and recorded in [ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 3.
+
+For `dash="strict …"` with a count or spacing that is zero, missing or not a number, v2 rendered
+`stroke-dasharray="[object Object]"` on the empty line, which browsers ignore. v3 renders no `stroke-dasharray`. The
+line looks the same. In the `circle-progress` slot, `attrs.emptyDasharray` is `undefined` where it was the parsed
+object `{ count, spacing }`.
+
+**Who is affected:** slot code that reads `count` or `spacing` from `attrs.emptyDasharray`, and tests or CSS selectors
+that match the attribute.
+
+**What to do:** slot code finds the parsed object in `attrs.dash`.
+
 ## New: type declarations
 
 v3 ships its own TypeScript declarations (`dist/veprogress.d.ts`), v2 had none. Nothing changes at runtime and

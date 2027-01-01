@@ -114,8 +114,7 @@ describe("useCircle", () => {
       `${length * ((1 - 0.33) / 7)},\n              ${length * (0.33 / 7)}`,
     );
     expect(setup({ dash: "10 5" }).emptyDasharray.value).toBe("10 5");
-    // the v2 fault of ADR 0016, point 3
-    expect(setup({ dash: "strict 0 0.5" }).emptyDasharray.value).toEqual({ count: 0, spacing: 0.5 });
+    expect(setup({ dash: "strict 0 0.5" }).emptyDasharray.value).toBeUndefined();
   });
 
   it("refers to its gradients by url", () => {

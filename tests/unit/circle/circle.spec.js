@@ -141,6 +141,10 @@ describe("[ Circle.vue | HalfCircle.vue ]", () => {
       const circleEmptyWrapper = wrapper.find("circle.ep-circle--empty");
       expect(circleEmptyWrapper.element.getAttribute("stroke-dasharray")).to.equal(`${dash}`);
     });
+    it("draws no dashes for a strict dash without a spacing", () => {
+      const empty = mountCircle({ dash: "strict 10" }).find("circle.ep-circle--empty");
+      expect(empty.element.hasAttribute("stroke-dasharray")).to.equal(false);
+    });
   });
   describe("#noData", () => {
     const progress = 60;

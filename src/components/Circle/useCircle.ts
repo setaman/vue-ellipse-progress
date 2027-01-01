@@ -2,14 +2,7 @@ import { computed } from "vue";
 import type { CSSProperties } from "vue";
 import type { LineCap, VeProgressGradient, VeProgressLoader } from "@/types";
 import { isValidNumber } from "@/utils";
-import type {
-  ParsedDashParts,
-  ParsedLineMode,
-  ParsedLoader,
-  PreviousCircle,
-  RadiusOptions,
-  RootProps,
-} from "../internal";
+import type { ParsedLineMode, ParsedLoader, PreviousCircle, RadiusOptions, RootProps } from "../internal";
 import {
   animationParser,
   calcThickness,
@@ -161,11 +154,10 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
   }));
   const animationDuration = computed(() => `${animation.value.duration}ms`);
   const emptyDasharray = computed(() => {
-    const parts = dash.value as ParsedDashParts;
-    if (!parts.count || !parts.spacing) {
-      // phase 4: this is an object for a strict dash whose count or spacing is zero or not a number (ADR 0016, point 3)
-      return dash.value as string;
-    }
+    const parts = dash.value;
+    if (typeof parts === "string") return parts;
+    // a strict dash without a count or a spacing has no dashes
+    if (!parts.count || !parts.spacing) return undefined;
     const dashPercent = (1 - parts.spacing) / parts.count;
     const spacingPercent = parts.spacing / parts.count;
     // the line break and the spaces are part of the attribute as v2 renders it
