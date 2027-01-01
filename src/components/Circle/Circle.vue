@@ -80,7 +80,7 @@ import { useProgressLine } from "./useProgressLine";
 import FadeInTransition from "../FadeInTransition.vue";
 import CircleLoader from "./CircleLoader.vue";
 
-const props = defineProps<{ circle: UseCircleReturn }>();
+const { circle } = defineProps<{ circle: UseCircleReturn }>();
 const {
   angle,
   animationDuration,
@@ -104,8 +104,8 @@ const {
   radius,
   slotOptions,
   thickness,
-} = props.circle;
-const { isInitialized, animationClass, strokeDashOffset, styles, setProgressElement } = useProgressLine(props.circle);
+} = circle;
+const { isInitialized, animationClass, strokeDashOffset, styles, setProgressElement } = useProgressLine(circle);
 
 // The scope of the `circle-progress` slot (ADR 0016, point 2). It reads every prop of the circle, so the template
 // reads it only when the application passed the slot: without need, any prop change would render this component.

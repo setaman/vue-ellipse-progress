@@ -66,7 +66,7 @@ import { useProgressLine } from "./useProgressLine";
 import FadeInTransition from "../FadeInTransition.vue";
 import HalfCircleLoader from "./HalfCircleLoader.vue";
 
-const props = defineProps<{ circle: UseCircleReturn }>();
+const { circle } = defineProps<{ circle: UseCircleReturn }>();
 const {
   angle,
   animationDuration,
@@ -87,8 +87,8 @@ const {
   line,
   path,
   thickness,
-} = props.circle;
-const { isInitialized, animationClass, strokeDashOffset, styles, setProgressElement } = useProgressLine(props.circle);
+} = circle;
+const { isInitialized, animationClass, strokeDashOffset, styles, setProgressElement } = useProgressLine(circle);
 </script>
 
 <style scoped lang="scss">

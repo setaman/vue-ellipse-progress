@@ -11,7 +11,7 @@ import { computed } from "vue";
 import type { UseCircleReturn } from "./useCircle";
 import { useInitialAnimation } from "./useInitialAnimation";
 
-const props = defineProps<{ circle: UseCircleReturn }>();
+const { circle } = defineProps<{ circle: UseCircleReturn }>();
 const {
   animation,
   animationDuration,
@@ -23,8 +23,8 @@ const {
   dotStyle,
   half,
   isProgressShown,
-} = props.circle;
-const { isInitialized } = useInitialAnimation(props.circle);
+} = circle;
+const { isInitialized } = useInitialAnimation(circle);
 
 const isHidden = computed(() => !isInitialized.value || !isProgressShown.value);
 const dotContainerClasses = computed(() => [

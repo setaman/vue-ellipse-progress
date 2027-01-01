@@ -112,9 +112,10 @@ Rules for converted code (ADR 0013, 0014):
   plain names. Where two forms do the same job, the simpler one wins.
 - A derived value reads only the props it needs. Never spread or copy the props of a circle (the one exception is
   `slotOptions`, the scope of the `circle-progress` slot); a new value is one more computed ref in `useCircle()`.
-- Components declare their props with types (`defineProps<VeProgressProps>()` in the root,
-  `defineProps<{ circle: UseCircleReturn }>()` in an internal component). No runtime prop declarations. A default
-  is a destructure default (`const { size = 200 } = defineProps<Props>()`), `withDefaults` is not used. A props type from another file is imported with a relative path
+- Components declare their props with types and destructure them (`defineProps<VeProgressProps>()` in the root,
+  `const { circle } = defineProps<{ circle: UseCircleReturn }>()` in an internal component). No runtime prop
+  declarations. A default is a destructure default (`const { size = 200 } = defineProps<Props>()`), `withDefaults`
+  is not used. `CircleContainer` keeps the props object, because the two composables read from it. A props type from another file is imported with a relative path
   (`"../types"`, not `"@/types"`): the Vue compiler reads the file itself (`compilerFs` in `vite.config.ts`) and
   cannot resolve an alias or a package without the TypeScript API, which TypeScript 7 does not have.
 - No HTML comment in a template: the build keeps it and every user gets it in the DOM. A note on the template goes

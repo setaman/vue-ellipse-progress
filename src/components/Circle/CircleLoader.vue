@@ -27,7 +27,7 @@
 <script setup lang="ts">
 import type { UseCircleReturn } from "./useCircle";
 
-const props = defineProps<{ circle: UseCircleReturn }>();
+const { circle } = defineProps<{ circle: UseCircleReturn }>();
 const {
   loader,
   loaderCircumference,
@@ -37,7 +37,7 @@ const {
   loaderAnimationDuration,
   loaderRadius,
   loaderPosition,
-} = props.circle;
+} = circle;
 </script>
 
 <style scoped lang="scss"></style>
