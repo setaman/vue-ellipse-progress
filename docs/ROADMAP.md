@@ -368,6 +368,21 @@ same keys to the default slot and ends on the same value. The built file counts,
 slot and a formatter on `vue` 3.2.0 and 3.5.48, and mounts, updates and renders on the server on 3.2.0, 3.3.13,
 3.4.38 and 3.5.48. The built file is 0.17 kB larger (57.40 kB, 12.51 kB gzip, 11.05 kB brotli).
 
+4.6 is done: the fixes of ADR 0016, point 3, each in its own commit with a test (a string `angle` is parsed,
+`:legend="0"` shows `0`, a loader `opacity: 0` stays `0`, a strict `dash` without count or spacing renders no dash
+array, gradients carry `aria-hidden`), and one more that the owner approved on the way: a legend value that changes
+during the initial delay of the counter counts once. The `// phase 4:` markers are gone, and the `circle-progress`
+slot scope is typed as `VeProgressCircleAttrs`, the eleventh exported type. The two validator markers and the gradient
+stop with `offset: 0` were done with the typed root props. Migration guide: an entry for each fix and for the slot
+type.
+`pnpm test` runs 605 cases: new cases for the angle, the legend, the dash, the delay and the loader opacity (full and
+half circle), and one for `aria-hidden` that runs for each of the 8 gradient setups of the colour spec. No case was
+removed; three cases of `use-circle.spec.js` assert the fixed values where they pinned the v2 faults.
+Checked by hand and not kept in the repository: for 213 sets of props, each with and without the `circle-progress`
+slot, the built files before and after the type changes (the `refactor` and `feat(types)` commits) render the same
+server HTML and hand out the same scope, key order included. The built file on `vue` 3.2.0, 3.3, 3.4 and 3.5: TODO.
+The built file is 0.89 kB larger (58.29 kB, 12.70 kB gzip, 11.22 kB brotli).
+
 Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and rules it changes, adds the
 migration guide entry of every behaviour it changes, reports the size of the built file and lists every edited
 or replaced test with its reason. No test is removed without a replacement.
@@ -414,15 +429,15 @@ typed props (ADR 0012); ADR 0017 replaced them with typed props in phase 4.
 - The `circle-progress` slot (experimental in 2.2.0) exposes the internal parsed options object. Its
   contract has to be decided before the internals are redesigned (phase 4).
 - Phase 3 research, behaviour of v2 that phase 4 should look at: the `circle-progress` slot exists only for the
-  full circle (`HalfCircle` has no slot); a `strict` dash with count or spacing 0 renders
+  full circle (`HalfCircle` has no slot); ~~a `strict` dash with count or spacing 0 renders
   `stroke-dasharray="[object Object]"` on the empty circle; a string `angle` such as `"45"` is concatenated in
-  `CircleDot` (`rotate(4590deg)`); a gradient stop with `offset: 0` works but fails the validator;
+  `CircleDot` (`rotate(4590deg)`)~~ (both fixed in PR 4.6); a gradient stop with `offset: 0` works but fails the validator;
   `styles.transitionDuration` in the `Circle` and `HalfCircle` templates and `baseStyles["animation-duration"]`
   in the `circle-progress` slot scope are always `undefined`; `globalDotSize` in `CircleDot` is dead code;
   `null` throws for 14 of the 30 props and `loading: null` warns from the internal counter (list in ADR 0010).
 - PR 3.1 review, more v2 behaviour for phase 4: `progress: null` hides the legend value but the circle is not in the
-  "no data" state (the mixin turns it into `0`), other than ADR 0010 says in its context; `legend: 0` shows the
-  progress and a loader `opacity: 0` becomes `0.55` (falsy checks); `dash` is applied to the empty line only; the
+  "no data" state (the mixin turns it into `0`), other than ADR 0010 says in its context; ~~`legend: 0` shows the
+  progress and a loader `opacity: 0` becomes `0.55` (falsy checks)~~ (fixed in PR 4.6); `dash` is applied to the empty line only; the
   colour validator returns the string instead of a boolean; `legendFormatter` output is inserted with `v-html`
   without sanitising when it looks like markup. That check (`isHTML`) calls the formatter once with
   `defaultCounterTick`, not with each tick, so markup returned only for later ticks is shown as text.
@@ -433,9 +448,9 @@ typed props (ADR 0012); ADR 0017 replaced them with typed props in phase 4.
   (`null` for `size`, `line` and `gap`), the formatter result that the root template gives to `v-html` as a string,
   and three types in `components/internal.ts` (`CircleMixinHost` for the `circumference` the mixin reads from its
   consumers, eight casts; `ParsedLoaderOptions` for the second shape of `options`, four `this` annotations;
-  `CircleStyles` for the two keys that are never set). More v2 behaviour for phase 4: `Gradient.vue` renders
+  `CircleStyles` for the two keys that are never set). More v2 behaviour for phase 4: ~~`Gradient.vue` renders
   `area-hidden="true"`, a typo of `aria-hidden` (kept, and the reason why `gradientComponent` is typed as
-  `string`); `loaderColor` and `halfLoaderColor` return `options.color`, which works only because the loader
+  `string`)~~ (fixed in PR 4.6, and the markers are gone); `loaderColor` and `halfLoaderColor` return `options.color`, which works only because the loader
   colour replaces the circle colour in the options the loaders get; the loaders override the mixin's
   `animationDuration` string with a number, so the mixin's `styles` has a `transition` without a unit there.
 - PR 3.2, why the components are not wrapped in `defineComponent`: the content mapper wraps the plain
@@ -472,8 +487,8 @@ typed props (ADR 0012); ADR 0017 replaced them with typed props in phase 4.
   `animationstart` and `animationend` listeners are never removed, because `unmounted` reads the element from
   `$refs`, which Vue has already emptied (the cleanup of ADR 0016, point 4, is new behaviour, not a port; the
   spec has a `todo` case for it). Both events call one toggle, so an `animationend` without a start would set
-  `ep-animation-playing`. A string `angle` with a unit also breaks the dot's transform
-  (`rotate(45deg90144deg)`), not only the circle's. With `noData` a `progress` change still moves the
+  `ep-animation-playing`. ~~A string `angle` with a unit also breaks the dot's transform
+  (`rotate(45deg90144deg)`), not only the circle's.~~ (Fixed in PR 4.6.) With `noData` a `progress` change still moves the
   `--ep-*` offsets and `--ep-dot-end`. Not part of the redesign: the ported v2 specs depend on their order
   (with `--sequence.shuffle` 2 to 5 of the old spec files fail; the new specs pass shuffled), to fix when the
   unit tests are modernised (ADR 0008).
@@ -482,7 +497,7 @@ typed props (ADR 0012); ADR 0017 replaced them with typed props in phase 4.
   top. `useCircle()` keeps that for these two keys. Whether it stays is a question for the release (it was never
   documented). Other keys of `loader` that are not loader options no longer reach the loader (ADR 0016, point 5).
   In v2 a `data` entry with `thickness: undefined` throws in `calcThickness` and the circle does not render;
-  `useCircle()` throws the same way. Not fixed here, to decide with the fixes of PR 4.6.
+  `useCircle()` throws the same way. Not fixed in PR 4.6 either: it is not one of the approved fixes.
 - The README build badge pointed to a workflow file that does not exist (`build.yml`). Fixed in PR 2.3, it points
   to `build-test.yml` now.
 - `.github/workflows/stale.yml` uses `actions/stale@v3`, a version from 2020 that runs on a retired Node runtime.
@@ -497,3 +512,5 @@ typed props (ADR 0012); ADR 0017 replaced them with typed props in phase 4.
   both lines use the merged props, which hold only the entry's own enumerable keys. An entry that sets `gap` to
   `undefined` used the gap of the component in v2 as well, but showed `undefined` in `previousCircles` of the
   `circle-progress` scope; the scope now shows the gap that is used.
+- PR 4.6: ADR 0016 names two more notes for the documentation site that the migration guide does not list there yet:
+  the internals of the component are not reachable through a ref, and objects have to be reactive or replaced.

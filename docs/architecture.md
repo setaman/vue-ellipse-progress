@@ -66,14 +66,14 @@ what the radius calculation reads. All sources are strict TypeScript
 3. **Circle props and values.** `CircleContainer` calls the two composables (see below).
    `useCircleProps()` gives the props as they apply to its circle (the root props, with the entry's own keys on
    top). `useCircle()` parses the shorthand strings and derives the values, each in its own `computed`, with the
-   pure functions of `optionsParser.ts`:
+   pure functions of `optionsParser.ts` (`angle` is read as a number, `-90` when it is none):
 
    | Prop                                    | Shorthand               | Parsed                                                                                                                                            |
    | --------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
    | `lineMode`                              | `"in 10"`               | `{ mode, offset }`, mode `"multiple"` when several circles                                                                                        |
    | `linePosition`, `emptyLinePosition`     | `"out 5"`               | `{ position, offset }`                                                                                                                            |
    | `animation`                             | `"rs 700 300"`          | `{ type, duration, delay }`, defaults 1000 and 400, negatives become 0                                                                            |
-   | `dash`                                  | `"strict 10 0.5"`       | `{ count, spacing }`; any other string passes through as `stroke-dasharray`                                                                       |
+   | `dash`                                  | `"strict 10 0.5"`       | `{ count, spacing }`, no `stroke-dasharray` when one of the two is zero or no number; any other string passes through as `stroke-dasharray`       |
    | `dot`                                   | `"10 red"` or an object | `{ ...styles, size, color }`; for an object the parsed `color` is always `"white"`, the object's own keys apply through the spread in `CircleDot` |
    | `thickness`, `emptyThickness`, dot size | `"5%"` or `8`           | pixels (percent of `size`)                                                                                                                        |
    | `loader`                                | object                  | line, lineMode and thickness filled from the circle's options; colour: see `loaderColorOption`                                                    |
@@ -95,7 +95,8 @@ what the radius calculation reads. All sources are strict TypeScript
    loading, without data or before initialisation the class is `animation__none`); later changes of `progress`
    are a CSS transition of `stroke-dashoffset`. `ep-animation-playing` switches the transition off while the
    keyframe animation runs (Safari workaround).
-7. **Legend.** For a single circle only (`data` with more than one entry hides it), `Counter` counts from the
+7. **Legend.** For a single circle only (`data` with more than one entry hides it), `Counter` shows `legend`, also
+   `0`, and `progress` when no legend is given. It counts from the
    previous to the new value with `requestAnimationFrame` (`useCounter.ts`) and passes a `counterTick` to the
    slot content of the root: the result of `legendFormatter`, else the default slot of the application, else the
    formatted value. Whether the formatter returns HTML is decided once, from what it returns for a zeroed
