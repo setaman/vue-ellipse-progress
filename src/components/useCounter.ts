@@ -72,8 +72,8 @@ export function useCounter(value: () => number | string, animation: () => Parsed
     }
     if (elapsed.value < duration.value && difference.value > 0.1) {
       requestFrame();
-    }
-    if (elapsed.value >= duration.value) {
+    } else {
+      // the count is over, or the difference is too small to animate
       currentValue.value = end.value;
       reset();
     }

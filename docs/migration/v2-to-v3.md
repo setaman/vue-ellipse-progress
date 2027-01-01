@@ -229,7 +229,7 @@ writes `aria-hidden="true"`.
 
 ### The legend counts once when its value changes during the initial delay
 
-Approved by the owner and recorded in [ADR 0019](../adr/0019-legend-counts-once-during-the-delay.md).
+Approved by the owner and recorded in [ADR 0019](../adr/0019-fixes-of-the-legend-count.md), point 1.
 
 The counter waits for the delay of the `animation` before its first count. When the legend value (`legend`, else
 `progress`) changed during that wait, v2 counted to the new value at once and started a second count when the delay
@@ -237,6 +237,19 @@ was over: from `50` to `60` the legend reached `60`, ran on to about `118` and j
 to the new value.
 
 **Who is affected:** tests or a `legend-formatter` that saw the values of the second count.
+
+**What to do:** nothing.
+
+### A legend value that differs by `0.1` or less is shown
+
+Approved by the owner and recorded in [ADR 0019](../adr/0019-fixes-of-the-legend-count.md), point 2.
+
+v2 did not count over a difference of `0.1` or less and did not show the new value either, unless the duration of
+the `animation` was `0`: `:legend="0.05"` showed `0.00`, and a change from `1.00` to `1.05` stayed at `1.00`. v3
+shows the new value at once, without a count.
+
+**Who is affected:** applications with a legend (or a `progress` without a `legend`) that is `0.1` or less, or that
+changes by `0.1` or less. They now show the value they pass.
 
 **What to do:** nothing.
 

@@ -370,13 +370,14 @@ slot and a formatter on `vue` 3.2.0 and 3.5.48, and mounts, updates and renders 
 
 4.6 is done: the fixes of ADR 0016, point 3, each in its own commit with a test (a string `angle` is parsed,
 `:legend="0"` shows `0`, a loader `opacity: 0` stays `0`, a strict `dash` without count or spacing renders no dash
-array, gradients carry `aria-hidden`), and one more that the owner approved on the way
-([ADR 0019](adr/0019-legend-counts-once-during-the-delay.md)): a legend value that changes during the initial delay
-of the counter counts once. The `// phase 4:` markers are gone, and the `circle-progress`
+array, gradients carry `aria-hidden`), and two more that the owner approved on the way
+([ADR 0019](adr/0019-fixes-of-the-legend-count.md)): a legend value that changes during the initial delay of the
+counter counts once, and a value that differs by `0.1` or less is shown (v2 left `:legend="0.05"` at `0.00`; found
+in the review of this pull request). The `// phase 4:` markers are gone, and the `circle-progress`
 slot scope is typed as `VeProgressCircleAttrs`, the eleventh exported type. The two validator markers and the gradient
 stop with `offset: 0` were done with the typed root props. Migration guide: an entry for each fix and for the slot
 type.
-`pnpm test` runs 605 cases: new cases for the angle, the legend, the dash, the delay and the loader opacity (full and
+`pnpm test` runs 607 cases: new cases for the angle, the legend, the dash, the delay, small differences of the count and the loader opacity (full and
 half circle), and one for `aria-hidden` that runs for each of the 8 gradient setups of the colour spec. No case was
 removed; three cases of `use-circle.spec.js` assert the fixed values where they pinned the v2 faults.
 Checked by hand and not kept in the repository: for 213 sets of props, each with and without the `circle-progress`
@@ -384,9 +385,9 @@ slot, the built files before and after the type changes (the `refactor` and `fea
 server HTML and hand out the same scope, key order included. In the DOM, the built file of `dev` and the built file
 of this pull request differ only where a fix applies (the comparison of PR 4.3 and 4.4 plus sets with `null`, numeric
 strings and the fixed values); a loader `opacity` or `duration` given as a numeric string is written as its number
-(`"0.30"` as `0.3`), which is the same CSS. The built file passes the smoke test and shows the six fixes on `vue`
+(`"0.30"` as `0.3`), which is the same CSS. The built file passes the smoke test and shows the seven fixes on `vue`
 3.2.0, 3.3.13, 3.4.38 and 3.5.48, and renders on the server with all four.
-The built file is 0.89 kB larger (58.29 kB, 12.70 kB gzip, 11.22 kB brotli).
+The built file is 0.86 kB larger (58.26 kB, 12.70 kB gzip, 11.20 kB brotli).
 
 Each pull request updates `docs/architecture.md` and `AGENTS.md` for the files and rules it changes, adds the
 migration guide entry of every behaviour it changes, reports the size of the built file and lists every edited

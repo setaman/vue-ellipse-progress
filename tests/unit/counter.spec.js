@@ -215,6 +215,31 @@ describe("[ Counter.vue ]", () => {
       expect(vi.getTimerCount()).to.equal(0);
       vi.useRealTimers();
     });
+    it("arrives at a value that changes by 0.1 or less during the delay", async () => {
+      vi.useFakeTimers();
+      const wrapper = factory({ legend: 50, animation: "default 500 1000" });
+      vi.advanceTimersByTime(100);
+      await wrapper.setProps({ legend: 0.05 });
+      vi.advanceTimersByTime(100);
+      await nextTick();
+      expect(wrapper.findComponent(Counter).element.textContent).to.equal("0.05");
+      vi.useRealTimers();
+    });
+  });
+  describe("#difference of 0.1 or less", () => {
+    it("shows the value without a count", async () => {
+      vi.useFakeTimers();
+      const wrapper = factory({ legend: 0.05, animation: "default 500 0" });
+      vi.advanceTimersByTime(100);
+      await nextTick();
+      expect(wrapper.findComponent(Counter).element.textContent).to.equal("0.05");
+      await wrapper.setProps({ legend: 0.15 });
+      vi.advanceTimersByTime(100);
+      await nextTick();
+      expect(wrapper.findComponent(Counter).element.textContent).to.equal("0.15");
+      expect(vi.getTimerCount()).to.equal(0);
+      vi.useRealTimers();
+    });
   });
   describe("#unmount", () => {
     it("leaves no frame and no timer pending, during the delay and during the count", () => {
