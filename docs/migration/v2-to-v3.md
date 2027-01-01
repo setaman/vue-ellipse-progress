@@ -191,6 +191,17 @@ v2 took the number `0` as no legend and showed the progress (the string `"0"` wo
 
 **What to do:** pass `null`, or no `legend` at all.
 
+### A loader `opacity` of `0` is kept
+
+Approved by the owner and recorded in [ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 3.
+
+v2 replaced `loader: { opacity: 0 }` with the default `0.55`. v3 draws the loader with opacity `0`, so it is
+invisible. A missing or negative value is still `0.55`. A `duration` of `0` still means that none is set (1000 ms).
+
+**Who is affected:** applications that pass `opacity: 0` and expect to see the loader.
+
+**What to do:** remove the `opacity` to keep the default, or pass the value you want.
+
 ## New: type declarations
 
 v3 ships its own TypeScript declarations (`dist/veprogress.d.ts`), v2 had none. Nothing changes at runtime and

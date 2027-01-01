@@ -243,15 +243,16 @@ export function useCircle(circleProps: CircleProps, container: ContainerProps, u
     key in circleProps.loader
       ? circleProps.loader[key]
       : (circleProps as CircleProps & Pick<VeProgressLoader, LoaderOnlyOption>)[key];
-  // phase 4: `opacity` and `duration` may be strings and are passed on as they are, parse them to numbers
+  // `Number` and not `parseFloat`: a value with a unit, such as `"50%"`, is not valid and gives the default
   const loaderOpacity = computed(() => {
-    const value = loaderOption("opacity") as number | undefined;
-    // phase 4: `0` counts as not set (ADR 0016, point 3)
-    return value && value >= 0 ? value : 0.55;
+    const value = loaderOption("opacity");
+    // `0` is an opacity, an empty string is not set
+    return (value || value === 0) && Number(value) >= 0 ? Number(value) : 0.55;
   });
   const loaderDuration = computed(() => {
-    const value = loaderOption("duration") as number | undefined;
-    return value && value >= 0 ? value : 1000;
+    const value = loaderOption("duration");
+    // a duration of `0` is not set (ADR 0016, point 6)
+    return value && Number(value) >= 0 ? Number(value) : 1000;
   });
   const loaderAnimationDuration = computed(() =>
     half.value ? `${loaderDuration.value}ms` : `${loaderDuration.value * 2}ms, ${loaderDuration.value}ms`,

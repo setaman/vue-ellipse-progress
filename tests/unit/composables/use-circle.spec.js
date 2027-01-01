@@ -178,9 +178,9 @@ describe("useCircle", () => {
       loaderAnimationDuration: "500ms",
     });
     expect(half.loaderPath.value).toBe(" M 17, 100 a 83,83 0 1,1 166,0");
-    // `0` counts as not set, for `opacity` this is the v2 fault of ADR 0016, point 3
+    // `0` counts as not set, except for `opacity`
     const zero = setup({ loader: { opacity: 0, duration: 0, thickness: 0 } });
-    expect(values(zero, ["loaderOpacity", "loaderDuration"])).toEqual({ loaderOpacity: 0.55, loaderDuration: 1000 });
+    expect(values(zero, ["loaderOpacity", "loaderDuration"])).toEqual({ loaderOpacity: 0, loaderDuration: 1000 });
     expect(zero.loader.value.thickness).toBe(10);
   });
 
