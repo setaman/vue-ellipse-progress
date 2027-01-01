@@ -216,6 +216,17 @@ that match the attribute.
 
 **What to do:** slot code finds the parsed object in `attrs.dash`.
 
+### Gradients render `aria-hidden`
+
+Approved by the owner and recorded in [ADR 0016](../adr/0016-behaviour-changes-of-the-redesign.md), point 3.
+
+v2 wrote the attribute `area-hidden="true"`, a typo, on the `<linearGradient>` and `<radialGradient>` elements. v3
+writes `aria-hidden="true"`.
+
+**Who is affected:** snapshot tests and selectors that match the old attribute.
+
+**What to do:** update the snapshot or the selector.
+
 ## New: type declarations
 
 v3 ships its own TypeScript declarations (`dist/veprogress.d.ts`), v2 had none. Nothing changes at runtime and

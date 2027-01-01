@@ -56,6 +56,9 @@ const gradientColorTests = (colorProp, selector, gradientURLPrefix, fill = false
     it("renders Gradient component", () => {
       expect(wrapper.findComponent(Gradient).exists()).to.be.true;
     });
+    it("hides the gradient from assistive technology", () => {
+      expect(wrapper.find("stop").element.parentElement.getAttribute("aria-hidden")).to.equal("true");
+    });
     it(`applies gradient URL to SVG ${fill ? "fill" : "stroke"}`, () => {
       expect(circleWrapper.element.getAttribute(`${fill ? "fill" : "stroke"}`)).to.equal(
         `url(#${gradientURLPrefix}-gradient-${uid})`,

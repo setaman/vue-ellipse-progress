@@ -6,7 +6,7 @@
     y1="100%"
     x2="0%"
     y2="0%"
-    area-hidden="true"
+    aria-hidden="true"
   >
     <stop
       v-for="(col, i) in color.colors"
@@ -29,7 +29,5 @@ const { color } = defineProps<{
   uid: number;
 }>();
 
-// `string` and not the two tag names: the template sets `area-hidden`, which is not an SVG attribute (a typo of
-// `aria-hidden` that v2 renders as it is), and a union of tag names would check the attributes against SVG
-const gradientComponent = computed((): string => (color.radial ? "radialGradient" : "linearGradient"));
+const gradientComponent = computed(() => (color.radial ? "radialGradient" : "linearGradient"));
 </script>
